@@ -9,6 +9,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 
 /** Tracks nights survived, escalates spawns at night, clears the day and runs portal waits. */
@@ -33,6 +36,7 @@ public final class NightwardTracker {
     config = loadedConfig;
     ServerTickEvents.END_WORLD_TICK.register(NightwardTracker::tickNightwardLevel);
     ServerTickEvents.END_SERVER_TICK.register(NightwardTracker::tickServer);
+    ServerEntityEvents.ENTITY_LOAD.register(NightwardTracker::onEntityLoad);
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> resetCaches());
   }
 
@@ -50,6 +54,20 @@ public final class NightwardTracker {
       return;
     }
     PENDING_PORTALS.computeIfAbsent(entity.getUUID(), id -> new PendingPortal(entity, serverLevel));
+  }
+
+  private static void onEntityLoad(Entity entity, ServerLevel level) {
+    if (!NightwardDimension.isNightward(level) || !(entity instanceof Mob mob)) {
+      return;
+    }
+    boolean night = Escalation.isNightTime(level.getDayTime());
+    if (!night) {
+      if (mob instanceof Enemy || mob.getTags().contains(NightwardSpawner.MOB_TAG)) {
+        mob.discard();
+      }
+    } else if (mob instanceof Enemy && !mob.getTags().contains(NightwardSpawner.MOB_TAG)) {
+      mob.addTag(NightwardSpawner.MOB_TAG);
+    }
   }
 
   public static void tickNightwardLevel(ServerLevel level) {
@@ -72,20 +90,28 @@ public final class NightwardTracker {
   }
 
   private static void announceNightfall(ServerLevel level, NightwardState state) {
-    for (ServerPlayer player : playersIn(level)) {
+    List<ServerPlayer> players = playersIn(level);
+    List<UUID> participants = new ArrayList<>();
+    for (ServerPlayer player : players) {
+      participants.add(player.getUUID());
       int night = Escalation.nightNumber(state.getNights(player.getUUID()));
       player.sendSystemMessage(Component.literal("Night " + night + " falls on the Nightward."));
     }
+    state.startNight(participants);
   }
 
   public static void handleDawn(ServerLevel level, NightwardState state) {
     NightwardSpawner.clearAll(level);
     for (ServerPlayer player : playersIn(level)) {
-      int total = state.addNight(player.getUUID());
       SPAWN_TIMERS.put(player.getUUID(), 0);
+      if (!state.isParticipant(player.getUUID())) {
+        continue;
+      }
+      int total = state.addNight(player.getUUID());
       player.sendSystemMessage(
           Component.literal("Dawn breaks. You survived night " + total + " in the Nightward."));
     }
+    state.clearParticipants();
   }
 
   private static void spawnTick(ServerLevel level, NightwardState state) {
@@ -114,12 +140,9 @@ public final class NightwardTracker {
     tickPendingPortals();
     NightwardState state = NightwardState.get(server);
     for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-      int streak = state.getNights(player.getUUID());
-      if (streak <= 0) {
-        continue;
-      }
       if (!NightwardDimension.isNightward(player.level())) {
         int lost = state.resetNights(player.getUUID());
+        state.removeParticipant(player.getUUID());
         SPAWN_TIMERS.remove(player.getUUID());
         if (lost > 0) {
           player.sendSystemMessage(
@@ -128,6 +151,7 @@ public final class NightwardTracker {
         }
       } else if (player.isDeadOrDying()) {
         state.resetNights(player.getUUID());
+        state.removeParticipant(player.getUUID());
         SPAWN_TIMERS.remove(player.getUUID());
       }
     }

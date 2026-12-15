@@ -29,7 +29,6 @@ public final class ModBlocks {
                   .mapColor(MapColor.COLOR_PURPLE)
                   .noCollission()
                   .noLootTable()
-                  .randomTicks()
                   .strength(-1.0F, 3600000.0F)
                   .lightLevel(state -> 11)
                   .pushReaction(PushReaction.BLOCK)));

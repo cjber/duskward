@@ -1,12 +1,16 @@
 package dev.cjber.nightward.world;
 
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -20,6 +24,7 @@ public final class NightwardState extends SavedData {
 
   private final Map<UUID, Integer> nights = new HashMap<>();
   private final Map<UUID, ReturnPoint> returnPoints = new HashMap<>();
+  private final Set<UUID> nightParticipants = new HashSet<>();
   private BlockPos arrivalSurface;
 
   public record ReturnPoint(ResourceKey<Level> dimension, double x, double y, double z) {}
@@ -54,6 +59,13 @@ public final class NightwardState extends SavedData {
                 entry.getDouble("X"),
                 entry.getDouble("Y"),
                 entry.getDouble("Z")));
+      }
+    }
+    ListTag participantList = tag.getList("Participants", Tag.TAG_STRING);
+    for (int i = 0; i < participantList.size(); i++) {
+      UUID id = parseUuid(participantList.getString(i));
+      if (id != null) {
+        state.nightParticipants.add(id);
       }
     }
     if (tag.contains("Arrival", Tag.TAG_COMPOUND)) {
@@ -91,6 +103,12 @@ public final class NightwardState extends SavedData {
     }
     tag.put("Returns", returnList);
 
+    ListTag participantList = new ListTag();
+    for (UUID id : nightParticipants) {
+      participantList.add(StringTag.valueOf(id.toString()));
+    }
+    tag.put("Participants", participantList);
+
     if (arrivalSurface != null) {
       CompoundTag arrival = new CompoundTag();
       arrival.putInt("X", arrivalSurface.getX());
@@ -119,6 +137,29 @@ public final class NightwardState extends SavedData {
       return old;
     }
     return 0;
+  }
+
+  public void startNight(Collection<UUID> players) {
+    nightParticipants.clear();
+    nightParticipants.addAll(players);
+    setDirty();
+  }
+
+  public boolean isParticipant(UUID playerId) {
+    return nightParticipants.contains(playerId);
+  }
+
+  public void removeParticipant(UUID playerId) {
+    if (nightParticipants.remove(playerId)) {
+      setDirty();
+    }
+  }
+
+  public void clearParticipants() {
+    if (!nightParticipants.isEmpty()) {
+      nightParticipants.clear();
+      setDirty();
+    }
   }
 
   public void setReturnPoint(

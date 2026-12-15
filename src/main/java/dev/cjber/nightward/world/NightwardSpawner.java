@@ -44,14 +44,14 @@ public final class NightwardSpawner {
         continue;
       }
       MobKind kind = kinds.get(random.nextInt(kinds.size()));
-      if (spawnMobAt(level, kind, pos, night, config, random)) {
+      if (spawnMobAt(level, kind, pos, night, config, random) != null) {
         spawned++;
       }
     }
     return spawned;
   }
 
-  public static boolean spawnMobAt(
+  public static Mob spawnMobAt(
       ServerLevel level,
       MobKind kind,
       BlockPos pos,
@@ -61,11 +61,15 @@ public final class NightwardSpawner {
     EntityType<? extends Mob> type = entityType(kind);
     Mob mob = type.spawn(level, pos, net.minecraft.world.entity.MobSpawnType.EVENT);
     if (mob == null) {
-      return false;
+      return null;
     }
-    mob.addTag(MOB_TAG);
-    applyEscalation(mob, night, config, random);
-    return true;
+    for (net.minecraft.world.entity.Entity passenger : mob.getSelfAndPassengers().toList()) {
+      if (passenger instanceof Mob part) {
+        part.addTag(MOB_TAG);
+        applyEscalation(part, night, config, random);
+      }
+    }
+    return mob;
   }
 
   public static void applyEscalation(
@@ -93,10 +97,8 @@ public final class NightwardSpawner {
   private static void equip(Mob mob, int tier) {
     mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(swordFor(tier)));
     mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(armorFor(tier, EquipmentSlot.HEAD)));
+    mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(armorFor(tier, EquipmentSlot.CHEST)));
     mob.setItemSlot(EquipmentSlot.FEET, new ItemStack(armorFor(tier, EquipmentSlot.FEET)));
-    if (tier >= 3) {
-      mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(armorFor(tier, EquipmentSlot.CHEST)));
-    }
   }
 
   private static Item swordFor(int tier) {

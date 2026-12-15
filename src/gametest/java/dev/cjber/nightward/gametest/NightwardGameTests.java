@@ -22,7 +22,6 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.PortalInfo;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class NightwardGameTests implements FabricGameTest {
@@ -34,7 +33,7 @@ public class NightwardGameTests implements FabricGameTest {
     return nightward;
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward")
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward_dimension")
   public void dimensionExists(GameTestHelper helper) {
     ServerLevel nightward = requireNightward(helper);
     if (!nightward.dimensionType().hasSkyLight()) {
@@ -52,7 +51,7 @@ public class NightwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward")
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward_portal")
   public void portalFrameLights(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     for (int dx = 1; dx <= 4; dx++) {
@@ -104,7 +103,7 @@ public class NightwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward")
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward_arrival")
   public void arrivalPlatformIsBuilt(GameTestHelper helper) {
     ServerLevel nightward = requireNightward(helper);
     BlockPos surface = NightwardPortalHelper.ensureArrival(helper.getLevel().getServer());
@@ -128,62 +127,76 @@ public class NightwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward")
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward_spawner")
   public void spawnerScalesAndDawnClears(GameTestHelper helper) {
     ServerLevel nightward = requireNightward(helper);
     NightwardConfig config = new NightwardConfig();
     BlockPos surface = NightwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     BlockPos spawnPos = surface.offset(-1, 1, 0);
     helper.getLevel().setDayTime(14000);
-    NightwardSpawner.clearAll(nightward);
-    if (!NightwardSpawner.spawnMobAt(
-        nightward, MobKind.ZOMBIE, spawnPos, 1, config, nightward.random)) {
-      helper.fail("Could not spawn a night 1 zombie");
+    Mob night1 =
+        NightwardSpawner.spawnMobAt(
+            nightward, MobKind.ZOMBIE, spawnPos, 1, config, nightward.random);
+    Mob night6 =
+        NightwardSpawner.spawnMobAt(
+            nightward, MobKind.ZOMBIE, surface.offset(-2, 1, 0), 6, config, nightward.random);
+    if (night1 == null || night6 == null) {
+      helper.fail("Could not spawn test zombies");
     }
-    if (!NightwardSpawner.spawnMobAt(
-        nightward, MobKind.ZOMBIE, surface.offset(-2, 1, 0), 6, config, nightward.random)) {
-      helper.fail("Could not spawn a night 6 zombie");
+    float health1 = night1.getMaxHealth();
+    float health6 = night6.getMaxHealth();
+    if (health1 < 18.0F || health1 > 22.0F) {
+      helper.fail("Night 1 zombie health was " + health1);
     }
-    AABB area = new AABB(surface).inflate(6.0, 6.0, 6.0);
-    int night1 = 0;
-    int night6 = 0;
-    for (Mob mob : nightward.getEntitiesOfClass(Mob.class, area)) {
-      if (!mob.getTags().contains(NightwardSpawner.MOB_TAG)) {
-        continue;
-      }
-      if (mob instanceof Zombie) {
-        float maxHealth = mob.getMaxHealth();
-        if (maxHealth >= 18.0F && maxHealth <= 22.0F) {
-          night1++;
-        } else if (maxHealth > 30.0F && maxHealth < 40.0F) {
-          night6++;
-          double damage = mob.getAttributeValue(Attributes.ATTACK_DAMAGE);
-          if (damage <= 3.0) {
-            helper.fail("Night 6 zombie damage did not scale: " + damage);
-          }
-        }
-      }
+    if (health6 < 30.0F || health6 > 40.0F) {
+      helper.fail("Night 6 zombie health was " + health6);
     }
-    if (night1 != 1 || night6 != 1) {
-      helper.fail(
-          "Expected one night 1 and one night 6 zombie, found " + night1 + " and " + night6);
+    if (night6.getAttributeValue(Attributes.ATTACK_DAMAGE) <= 3.0) {
+      helper.fail("Night 6 zombie damage did not scale");
     }
-    int removed = NightwardSpawner.clearAll(nightward);
-    if (removed < 2) {
-      helper.fail("Dawn did not clear tagged mobs, removed " + removed);
+    if (!night1.getTags().contains(NightwardSpawner.MOB_TAG)
+        || !night6.getTags().contains(NightwardSpawner.MOB_TAG)) {
+      helper.fail("Spawned mobs were not tagged");
     }
-    int left =
-        nightward
-            .getEntitiesOfClass(
-                Mob.class, area, mob -> mob.getTags().contains(NightwardSpawner.MOB_TAG))
-            .size();
-    if (left != 0) {
-      helper.fail("Tagged mobs remained after clearAll: " + left);
+    Zombie clearTarget = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, 1, 3, 1);
+    clearTarget.addTag(NightwardSpawner.MOB_TAG);
+    NightwardSpawner.clearAll(helper.getLevel());
+    if (!clearTarget.isRemoved()) {
+      helper.fail("clearAll did not discard a tagged mob");
     }
+    Mob nightLoad =
+        net.minecraft.world.entity.EntityType.ZOMBIE.spawn(
+            nightward, spawnPos, net.minecraft.world.entity.MobSpawnType.EVENT);
+    if (nightLoad == null) {
+      helper.fail("Could not spawn night load zombie");
+    }
+    net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD
+        .invoker()
+        .onLoad(nightLoad, nightward);
+    if (!nightLoad.getTags().contains(NightwardSpawner.MOB_TAG)) {
+      helper.fail("Hostile loaded at night was not tagged for dawn cleanup");
+    }
+    helper.getLevel().setDayTime(1000);
+    Mob dayMob =
+        NightwardSpawner.spawnMobAt(
+            nightward, MobKind.ZOMBIE, spawnPos, 1, config, nightward.random);
+    if (dayMob == null) {
+      helper.fail("Could not spawn day zombie");
+    }
+    net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD
+        .invoker()
+        .onLoad(dayMob, nightward);
+    if (!dayMob.isRemoved()) {
+      helper.fail("Hostile mob survived in the Nightward during the day");
+    }
+    night1.discard();
+    night6.discard();
+    nightLoad.discard();
+    dayMob.discard();
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward")
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "nightward_streak")
   public void streakTracksNightsAndLeavingResets(GameTestHelper helper) {
     ServerLevel nightward = requireNightward(helper);
     ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -220,6 +233,20 @@ public class NightwardGameTests implements FabricGameTest {
     }
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Leaving the Nightward did not reset the streak");
+    }
+    overworld.setDayTime(1000);
+    NightwardTracker.tickNightwardLevel(nightward);
+    overworld.setDayTime(14000);
+    NightwardTracker.tickNightwardLevel(nightward);
+    Entity reentered =
+        FabricDimensions.teleport(player, nightward, new PortalInfo(target, Vec3.ZERO, 0.0F, 0.0F));
+    if (reentered == null || reentered.level() != nightward) {
+      helper.fail("Mock player could not re-enter the Nightward");
+    }
+    overworld.setDayTime(1000);
+    NightwardTracker.tickNightwardLevel(nightward);
+    if (state.getNights(player.getUUID()) != 0) {
+      helper.fail("A late entrant was credited with surviving the night");
     }
     helper.succeed();
   }

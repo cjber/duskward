@@ -92,11 +92,8 @@ public final class Escalation {
     return Math.min(config.maxSpeedBonus, bonus);
   }
 
-  /** Gear tier: 0 none, 1 leather and stone, 2 iron, 3 diamond, 4 diamond with extras. */
+  /** Gear tier: 0 none, 1 leather and stone, 2 iron, 3 diamond. */
   public static int gearTier(int night) {
-    if (night >= 8) {
-      return 4;
-    }
     if (night >= 6) {
       return 3;
     }

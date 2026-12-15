@@ -4,7 +4,7 @@ Adds a separate dimension that is peaceful by day and grows more dangerous with 
 
 ## Features
 
-- **The Nightward.** A plains dimension with its own day and night cycle. No hostile mobs spawn during the day, and dawn clears the mobs that spawned at night.
+- **The Nightward.** A plains dimension. No hostile mobs spawn during the day, and dawn clears the mobs that spawned at night.
 - **Escalating nights.** The first night brings zombies, skeletons and spiders. Each night you survive raises your streak: the next night spawns mobs faster, with a higher cap, more health and damage, better gear, and new types: creepers, husks, witches, endermen, blazes and wither skeletons.
 - **Streak.** Surviving dusk to dawn in the Nightward adds one night to your streak. Leaving the dimension or dying resets it to zero.
 - **Portal.** Craft Duskslate from obsidian and amethyst shards. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with a Night Ember. Stand in the portal to travel. The arrival platform has a return portal that takes you back where you came from.

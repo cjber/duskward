@@ -132,35 +132,36 @@ public final class NightwardPortalHelper {
     }
     NightwardState state = NightwardState.get(server);
     BlockPos surface = state.getArrivalSurface();
-    if (surface != null && arrivalIntact(level, surface)) {
+    if (surface != null) {
+      level.getChunkAt(surface);
+      if (!arrivalIntact(level, surface)) {
+        buildArrivalPlatform(level, surface, false);
+      }
       return surface;
     }
-    if (surface == null) {
-      level.getChunkAt(BlockPos.ZERO);
-      int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-      surface = new BlockPos(0, y, 0);
-      state.setArrivalSurface(surface);
-    }
-    buildArrivalPlatform(level, surface);
+    level.getChunkAt(BlockPos.ZERO);
+    int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
+    surface = new BlockPos(0, y, 0);
+    state.setArrivalSurface(surface);
+    buildArrivalPlatform(level, surface, true);
     return surface;
   }
 
   private static boolean arrivalIntact(ServerLevel level, BlockPos surface) {
-    if (!level.isLoaded(surface)) {
-      return false;
-    }
     return level.getBlockState(surface).is(Blocks.OBSIDIAN)
         && level.getBlockState(surface.offset(0, 1, -2)).is(ModBlocks.NIGHTWARD_PORTAL);
   }
 
-  private static void buildArrivalPlatform(ServerLevel level, BlockPos surface) {
+  private static void buildArrivalPlatform(ServerLevel level, BlockPos surface, boolean clear) {
     level.getChunkAt(surface);
-    for (int dx = -3; dx <= 3; dx++) {
-      for (int dy = 1; dy <= 7; dy++) {
-        for (int dz = -3; dz <= 3; dz++) {
-          BlockPos pos = surface.offset(dx, dy, dz);
-          if (!level.getBlockState(pos).isAir()) {
-            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+    if (clear) {
+      for (int dx = -3; dx <= 3; dx++) {
+        for (int dy = 1; dy <= 7; dy++) {
+          for (int dz = -3; dz <= 3; dz++) {
+            BlockPos pos = surface.offset(dx, dy, dz);
+            if (!level.getBlockState(pos).isAir()) {
+              level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            }
           }
         }
       }
@@ -194,6 +195,7 @@ public final class NightwardPortalHelper {
       Entity entity, ServerLevel currentLevel, NightwardConfig config) {
     MinecraftServer server = currentLevel.getServer();
     NightwardState state = NightwardState.get(server);
+    BlockPos sourcePos = entity.blockPosition();
     if (NightwardDimension.isNightward(currentLevel)) {
       ServerLevel destination = server.overworld();
       Vec3 target = defaultOverworldSpawn(server);
@@ -207,6 +209,7 @@ public final class NightwardPortalHelper {
           }
         }
         int lost = state.resetNights(player.getUUID());
+        state.removeParticipant(player.getUUID());
         if (lost > 0) {
           player.sendSystemMessage(
               Component.literal(
@@ -215,8 +218,6 @@ public final class NightwardPortalHelper {
       }
       Vec3 safe = safeArrivalPos(destination, target);
       transfer(entity, destination, safe, entity.getYRot(), entity.getXRot(), config);
-      currentLevel.playSound(
-          null, entity.blockPosition(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.0F);
     } else {
       ServerLevel nightward = server.getLevel(NightwardDimension.LEVEL_KEY);
       if (nightward == null) {
@@ -241,6 +242,8 @@ public final class NightwardPortalHelper {
             Component.literal("Welcome to the Nightward. Survive the night to raise your streak."));
       }
     }
+    currentLevel.playSound(
+        null, sourcePos, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.0F);
   }
 
   private static void transfer(
@@ -293,9 +296,7 @@ public final class NightwardPortalHelper {
   }
 
   private static boolean isSafeStanding(ServerLevel level, BlockPos pos) {
-    if (!level.isLoaded(pos)) {
-      return false;
-    }
+    level.getChunkAt(pos);
     BlockState feet = level.getBlockState(pos);
     BlockState head = level.getBlockState(pos.above());
     return !feet.is(ModBlocks.NIGHTWARD_PORTAL)

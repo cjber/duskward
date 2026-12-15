@@ -97,7 +97,7 @@ class EscalationTest {
     Assertions.assertEquals(1, Escalation.gearTier(2));
     Assertions.assertEquals(2, Escalation.gearTier(4));
     Assertions.assertEquals(3, Escalation.gearTier(6));
-    Assertions.assertEquals(4, Escalation.gearTier(8));
+    Assertions.assertEquals(3, Escalation.gearTier(8));
     Assertions.assertEquals(0.0F, Escalation.equipmentChance(1));
     Assertions.assertTrue(Escalation.equipmentChance(2) > 0.0F);
     Assertions.assertEquals(0.85F, Escalation.equipmentChance(50), 1.0E-6);
