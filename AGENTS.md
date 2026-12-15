@@ -9,7 +9,7 @@ https://peon.gg/requests/25.
 ```sh
 ./gradlew spotlessApply   # format (google-java-format)
 ./gradlew spotlessCheck build   # the gate: format, compile with -Xlint:all -Werror, unit tests, jar in build/libs
-./gradlew runGametest     # server game tests in the game
+./gradlew runGameTest     # server game tests in the game
 ./gradlew runClient       # the game with the mod loaded
 ```
 

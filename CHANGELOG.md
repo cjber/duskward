@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) form.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-15
+
+### Added
+
+- The Nightward dimension: plains terrain under an overworld sky, with peaceful days and no hostile spawns while the sun is up.
+- Night escalation: each night survived in the Nightward raises your streak and makes the next night deadlier with faster spawns, more mobs, tougher stats, better gear and new mob types.
+- The streak resets when you leave the Nightward or die.
+- Duskslate frame blocks, lit with a Night Ember into a Nightward portal, and a return portal on the arrival platform.
+- `/nightward status` shows your streak and the next night number.
+- `config/nightward.json` for timings, spawn caps and escalation strength.
