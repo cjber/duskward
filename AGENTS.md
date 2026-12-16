@@ -18,7 +18,7 @@ https://peon.gg/requests/25.
 Set `version` in `gradle.properties`, move the `## [Unreleased]` notes under a dated `## [x.y.z]` heading
 in CHANGELOG.md, merge, then push a signed tag: `git tag -s vx.y.z -m vx.y.z && git push origin vx.y.z`.
 `release.yml` builds the jar, publishes the GitHub release and uploads to CurseForge project
-TODO_PROJECT_ID (secret `CURSEFORGE_TOKEN`). The CurseForge description is `docs/curseforge.md`, pasted
+TODO (fill the numeric project ID before tagging; secret `CURSEFORGE_TOKEN`). The CurseForge description is `docs/curseforge.md`, pasted
 by hand in Markdown mode after it changes.
 
 ## Conventions
