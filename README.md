@@ -19,6 +19,8 @@ and see how many nights you can last.
 | **Streak** | Survive from dusk to dawn in the Nightward to raise your streak by one. Leaving the dimension or dying resets it to zero. |
 | **Portal** | Craft Duskslate from obsidian and amethyst shards, build a rectangular frame of Duskslate (2 to 4 blocks wide, 3 to 5 blocks high inside), then right-click the frame with a Night Ember. Stand in the portal to travel. The arrival platform has a return portal. |
 
+![The Nightward portal at night with the chat showing nightfall and /nightward status](docs/screenshots/nightward-night.png)
+
 Tune spawn timings, caps and scaling in `config/nightward.json`. Run `/nightward status` in game to see
 your current streak and next night number.
 
