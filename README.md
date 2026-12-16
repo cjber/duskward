@@ -8,6 +8,8 @@ and see how many nights you can last.
 
 [![CI](https://github.com/cjber/nightward/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/nightward/actions/workflows/ci.yml)
 
+**[Download on CurseForge](https://www.curseforge.com/minecraft/mc-mods/nightward)**
+
 ![The Duskward portal beside a duskslate frame at night](docs/screenshots/duskward-portal.png)
 
 ## How it works
