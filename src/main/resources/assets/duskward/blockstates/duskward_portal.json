@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "duskward:block/duskward_portal"
+    },
+    "axis=z": {
+      "model": "duskward:block/duskward_portal",
+      "y": 90
+    }
+  }
+}

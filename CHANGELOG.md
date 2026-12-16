@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed the mod from Nightward to Duskward to avoid a name clash with another published project. The mod id, block, item and dimension ids, and the command are now `duskward`, so worlds from 0.1.0 lose the Nightward blocks and dimension. `config/nightward.json` is moved to `config/duskward.json` on first launch.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

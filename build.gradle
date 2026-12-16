@@ -11,7 +11,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"nightward" {
+		"duskward" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -21,7 +21,7 @@ loom {
 fabricApi {
 	configureTests {
 		createSourceSet = true
-		modId = "nightward-gametest"
+		modId = "duskward-gametest"
 		enableGameTests = true
 		enableClientGameTests = false
 		eula = true
