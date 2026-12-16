@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "nightward",
+	"id": "duskward",
 	"version": "${version}",
-	"name": "Nightward",
+	"name": "Duskward",
 	"description": "A dimension that is peaceful by day and grows more dangerous with every consecutive night you stay.",
 	"authors": [
 		"cjber"
@@ -13,18 +13,18 @@
 		"issues": "https://github.com/cjber/nightward/issues"
 	},
 	"license": "MIT",
-	"icon": "assets/nightward/icon.png",
+	"icon": "assets/duskward/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"dev.cjber.nightward.Nightward"
+			"dev.cjber.duskward.Duskward"
 		],
 		"client": [
-			"dev.cjber.nightward.client.NightwardClient"
+			"dev.cjber.duskward.client.DuskwardClient"
 		]
 	},
 	"mixins": [
-		"nightward.mixins.json"
+		"duskward.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

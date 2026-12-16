@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "nightward-gametest",
+  "id": "duskward-gametest",
   "version": "1.0.0",
-  "name": "Nightward game tests",
+  "name": "Duskward game tests",
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "dev.cjber.nightward.gametest.NightwardGameTests"
+      "dev.cjber.duskward.gametest.DuskwardGameTests"
     ]
   },
   "mixins": [
-    "nightward-gametest.mixins.json"
+    "duskward-gametest.mixins.json"
   ]
 }

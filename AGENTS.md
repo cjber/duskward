@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Nightward is a Fabric mod for Minecraft 1.20.1 that adds a dimension which is peaceful by day and grows
+Duskward is a Fabric mod for Minecraft 1.20.1 that adds a dimension which is peaceful by day and grows
 more dangerous with every consecutive night a player stays there. It answers
 https://peon.gg/requests/25.
 
