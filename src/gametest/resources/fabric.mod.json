@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "nightward-gametest",
+  "version": "1.0.0",
+  "name": "Nightward game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.nightward.gametest.NightwardGameTests"
+    ]
+  },
+  "mixins": [
+    "nightward-gametest.mixins.json"
+  ]
+}

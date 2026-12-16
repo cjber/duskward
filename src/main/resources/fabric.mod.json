@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "nightward",
+	"version": "${version}",
+	"name": "Nightward",
+	"description": "A dimension that is peaceful by day and grows more dangerous with every consecutive night you stay.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"homepage": "https://peon.gg/requests/25",
+		"sources": "https://github.com/cjber/nightward",
+		"issues": "https://github.com/cjber/nightward/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/nightward/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.nightward.Nightward"
+		],
+		"client": [
+			"dev.cjber.nightward.client.NightwardClient"
+		]
+	},
+	"mixins": [
+		"nightward.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
+	}
+}
