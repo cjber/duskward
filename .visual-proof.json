@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "2fc5faa18741347a4f58e44f29788491bb7313046498358b7cd4ea1ca8448fd6",
-  "source_commit": "3a146755c98bb5e179e3ebb4d6e68a3b5cc9e915",
+  "input_digest": "fc0f644ee1e856eb3951069ceeab23a3dca206f605ecfd68d945024679688213",
+  "source_commit": "e22a7ef751c3a29e8df99cd17206ce950cf0baec",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/50123485360",
-    "finished_at": "2026-12-17T18:19:33Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/50125580857",
+    "finished_at": "2026-12-17T18:29:40Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-17T18:20:42Z",
+    "reviewed_at": "2026-12-17T18:31:02Z",
     "coverage": {
       "verdict": "pass",
       "note": "Portal, Night Ember, Duskslate block set, peaceful day, escalating nights, night bar, status command, dawn message and advancement are each shown. No two shots repeat a scene."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "513de5881f9e5db1fcb466e5ebd677d3548e87ed3cb1b56f03b69ef5236057f3",
+      "sha256": "3d52de7b0bda198a7196f903a2b37bd93274a560bc4f858bb4599e92ee945360",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Sunrise behind the return portal with the First Dawn toast and the dawn message. Mostly terrain; the chat line crosses one flower and the platform edge."
+      "note": "Sunrise behind the return portal with the First Dawn toast and the dawn message. Mostly terrain; the chat line crosses plain grass and the platform edge."
     },
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "0b47bbe1a5bc456bcfe906d92ae6c70d268ac5540993be44a613ef17cfcbe4cf",
+      "sha256": "f718e13ceb88a89c4240b0f353b6e9a4f07fcabad59a1e58d4076224caab6ca1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "5ca6a1c6802e3c737585cf08182aeb6ccf576db3aa9ad50c347902f314895cb5",
+      "sha256": "36c0e61288191534f4d03dff1d9c72d6319d0beb8805c303ecd59f70ec6fd1fb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "73f036b4933fbe515a5902c31e4b47345f6af23f9edc6015e1e10563be206082",
+      "sha256": "cad13ef7b26cb849498626293fa2ba37d0922c5e368d2fc176f3c3db1d407951",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Seven hostile mobs lit in front of the gatehouse on night 5, with the night bar and the status reply readable. The reply covers grass and path only."
+      "note": "Seven hostile mobs lit in front of the whole gatehouse on night 5, with the night bar and the status reply readable. The enderman is dark against the wall but its eyes and particles read. The reply covers grass and path only."
     },
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "97374a64a7fa69f65a43a65cccd0d364ed1534fb18419b1b11685c2b08f135ca",
+      "sha256": "2c4e1cc462c503c7f1d7bade4b53ad90a187852b5275bf65f6cbdd44720434d7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,7 +95,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lit portal in a Duskslate frame on a natural mountain meadow, large and central, with the Night Ember in an item frame. The ember is small but recognisable. No HUD."
+      "note": "Lit portal in a Duskslate frame on a natural mountain meadow, large and central, with the Night Ember in an item frame on a lantern post in the foreground. The snowy peak is clear behind. No HUD."
     },
     {
       "path": "media/icon-400.png",
