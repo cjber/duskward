@@ -334,8 +334,8 @@ mob zombie -0.6 1 9.8 15 5
 mob zombie 5.2 1 6.8 50 5
 mob zombie -6.8 1 3.2 -25 5
 mob skeleton 1.4 1 1.2 10 5
-mob spider 7.8 1 2.2 65 5
-mob creeper 2.6 1 12.6 -30 5
+mob spider 2.6 1 7.2 40 5
+mob creeper -2.8 1 8.6 20 5
 wait 100
 settle
 cull
