@@ -41,13 +41,13 @@ Other things you will meet:
 
 ## Screenshots
 
-![A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, with sheep and a cow on the grass](docs/screenshots/duskward-duskslate.png)
+![A Duskslate gatehouse in the Duskward at sunset, with a winding Duskslate path between lantern posts across a grassy meadow](docs/screenshots/duskward-duskslate.png)
 
-A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, when nothing hostile spawns.
+A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls and hostile mobs start to spawn.
 
-![Night 5 in the Duskward with a zombie, husk, witch, skeleton, creeper, enderman and spider in front of the gatehouse](docs/screenshots/duskward-night.png)
+![Night 5 in the Duskward, with zombies, a skeleton, a spider and a creeper in the lantern-lit yard of a Duskslate gatehouse under the night bar](docs/screenshots/duskward-night.png)
 
-Night 5 in the Duskward, with hostile mobs, the night bar and `/duskward status` in chat.
+Night 5 in the Duskward with its night bar, and zombies, a skeleton, a spider and a creeper placed for the shot.
 
 ![Night 11 in the Duskward with an evoker, blazes, wither skeletons, a pillager and a phantom around the return portal](docs/screenshots/duskward-escalation.png)
 

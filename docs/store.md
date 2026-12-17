@@ -19,13 +19,13 @@ Spawn timings, caps, scaling, the night bar and bonus drops are all in `config/d
 
 A lit Duskward portal in a Duskslate frame at dusk in the Overworld, with a Night Ember on show beside it.
 
-![A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, with sheep and a cow on the grass](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-duskslate.png)
+![A Duskslate gatehouse in the Duskward at sunset, with a winding Duskslate path between lantern posts across a grassy meadow](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-duskslate.png)
 
-A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, when nothing hostile spawns.
+A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls and hostile mobs start to spawn.
 
-![Night 5 in the Duskward with a zombie, husk, witch, skeleton, creeper, enderman and spider in front of the gatehouse](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-night.png)
+![Night 5 in the Duskward, with zombies, a skeleton, a spider and a creeper in the lantern-lit yard of a Duskslate gatehouse under the night bar](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-night.png)
 
-Night 5 in the Duskward, with hostile mobs, the night bar and `/duskward status` in chat.
+Night 5 in the Duskward with its night bar, and zombies, a skeleton, a spider and a creeper placed for the shot.
 
 ![Night 11 in the Duskward with an evoker, blazes, wither skeletons, a pillager and a phantom around the return portal](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-escalation.png)
 

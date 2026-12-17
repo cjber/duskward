@@ -125,7 +125,7 @@ time set 3000
 # levelled; the path and its lantern posts follow the natural ground out to the south-east.
 origin duskward:duskward -26 63 -14
 time set 12950
-camera 11 2.8 17.5 -2 4.5 -2 62
+camera 7 3.2 14.5 -3.5 4.6 -2 64
 wait 100
 fill ~-14 ~1 ~-5 ~14 ~3 ~3 minecraft:air
 fill ~-14 ~ ~-5 ~14 ~ ~3 minecraft:grass_block replace minecraft:dirt
@@ -274,23 +274,11 @@ execute positioned ~3 ~ ~12 positioned over motion_blocking_no_leaves run fill ~
 execute positioned ~3 ~ ~12 positioned over motion_blocking_no_leaves run setblock ~ ~ ~ minecraft:lantern
 execute positioned ~10 ~ ~16 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ duskward:duskslate_wall
 execute positioned ~10 ~ ~16 positioned over motion_blocking_no_leaves run setblock ~ ~ ~ minecraft:lantern
-fill ~8 ~-3 ~15 ~14 ~6 ~21 minecraft:air replace minecraft:tall_grass
-fill ~11 ~-3 ~20 ~17 ~6 ~26 minecraft:air replace minecraft:tall_grass
 fill ~4 ~-3 ~12 ~10 ~6 ~18 minecraft:air replace minecraft:tall_grass
-fill ~0 ~-3 ~18 ~6 ~6 ~24 minecraft:air replace minecraft:tall_grass
 kill @e[type=item]
 cull
 wait 20
 shot duskward-duskslate
-camera 14 4.6 23 -1 4 -2 58
-wait 40
-shot gatehouse2-b
-camera 7 3.2 14.5 -3.5 4.6 -2 64
-wait 40
-shot gatehouse2-c
-camera 3 2.6 21 -1 4.5 -2 62
-wait 40
-shot gatehouse2-d
 time set 3000
 
 # Dawn at the arrival platform, whose portal leads back.
@@ -331,7 +319,7 @@ shot duskward-dawn
 # Night 5 at the gatehouse, with its yard levelled and a straight path. The mobs are placed for the shot.
 origin duskward:duskward -26 63 -14
 brightness 0.8
-camera -4.5 3.4 17 1.5 2.6 1 58
+camera -1 3.6 16.5 1.5 2.8 3 50
 night 5 13600
 fill ~-14 ~1 ~4 ~14 ~3 ~16 minecraft:air
 fill ~-14 ~ ~4 ~14 ~ ~16 minecraft:grass_block replace minecraft:dirt
@@ -354,10 +342,6 @@ cull
 wait 3
 clear
 shot duskward-night
-camera 5.5 3.2 17.5 -1 2.6 1 58
-wait 20
-clear
-shot night5c-b
 brightness 1
 
 # Night 11 at the return portal.
