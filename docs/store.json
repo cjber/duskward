@@ -1,7 +1,47 @@
 {
   "name": "Duskward",
-  "summary": "Adds a dimension that is peaceful by day and grows more dangerous with every consecutive night you stay there.",
-  "categories": ["adventure", "mobs", "worldgen"],
-  "game_versions": ["1.20.1"],
-  "loaders": ["fabric"]
+  "summary": "A dimension that is peaceful by day and grows more dangerous with every consecutive night you survive in it.",
+  "categories": [
+    "adventure",
+    "mobs",
+    "worldgen"
+  ],
+  "loaders": [
+    "fabric"
+  ],
+  "game_versions": [
+    "1.20.1"
+  ],
+  "license": "MIT",
+  "client_side": "required",
+  "server_side": "required",
+  "curseforge_project_id": 1879285,
+  "icon": "media/icon-400.png",
+  "gallery": [
+    {
+      "file": "docs/screenshots/duskward-portal.png",
+      "caption": "A lit Duskward portal in the Overworld, framed with Duskslate blocks, walls, stairs, slabs and lanterns.",
+      "featured": true
+    },
+    {
+      "file": "docs/screenshots/duskward-duskslate.png",
+      "caption": "Duskslate blocks, walls, stairs and slabs in a small build.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/duskward-night.png",
+      "caption": "Night 5 in the Duskward, with hostile mobs, the night bar and /duskward status in chat.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/duskward-escalation.png",
+      "caption": "Night 11 in the Duskward, with later mobs unlocked by a longer streak.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/duskward-dawn.png",
+      "caption": "Dawn after surviving a night in the Duskward, with the First Dawn advancement.",
+      "featured": false
+    }
+  ]
 }

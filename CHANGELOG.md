@@ -4,6 +4,14 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- `/duskward status` also shows your best streak, which is kept when a streak resets.
+
+### Changed
+
+- New pixel-art icon drawn from the Night Ember sprite.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

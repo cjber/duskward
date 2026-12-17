@@ -1,15 +1,19 @@
 Duskward adds a separate dimension that is peaceful by day and grows more dangerous with every consecutive night you stay there. Build a Duskslate frame, light it with a Night Ember and see how many nights you can last.
 
-## Features
+The Duskward is a plains dimension under an Overworld sky. Nothing hostile spawns during the day, and dawn clears every mob left from the night. Each night you survive from dusk to dawn adds one to your streak, and a higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited. Leaving the dimension or dying resets the streak, and `/duskward status` shows your streak, your best streak and the next night number.
 
-- **The Duskward.** A separate plains dimension with an Overworld sky. Nothing hostile spawns during the day, and dawn clears the mobs that spawned at night.
-- **Escalating nights.** The first night brings zombies, skeletons and spiders. Each night you survive raises your streak: the next night spawns mobs faster, with a higher cap, more health and damage, better gear and new types. Creepers arrive on night 2, husks on night 3, witches on night 4, endermen on night 5, phantoms on night 6, blazes on night 7, pillagers on night 8, wither skeletons on night 9 and evokers on night 11.
-- **Streak.** Surviving dusk to dawn in the Duskward adds one night to your streak. Players who arrive after nightfall are not credited. Leaving the dimension or dying resets the streak to zero.
-- **Night bar.** A boss bar shows the current night number and how much of the night remains. It can be turned off with `showBossBar` in `config/duskward.json`.
-- **Bonus drops.** Duskward mobs have a chance to drop an amethyst shard when killed, rising with the night number.
-- **Portal.** Craft Duskslate from obsidian and amethyst shards. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with a Night Ember. Craft a Night Ember from an amethyst shard, flint and glowstone dust. Stand in the portal to travel. The arrival platform has a return portal that takes you back where you came from.
-- **Building set.** Duskslate blocks, stairs, slabs and walls all share the same dark stone look, with crafting and stonecutter recipes.
-- **Advancements.** Enter the Duskward, light a portal, get Duskslate and survive 1, 7 and 14 nights.
+New mobs join as the streak grows: creepers on night 2, husks on night 3, witches on night 4, endermen on night 5, phantoms on night 6, blazes on night 7, pillagers on night 8, wither skeletons on night 9 and evokers on night 11.
+
+- A boss bar shows the current night number and how much of the night is left. Turn it off with `showBossBar` in `config/duskward.json`.
+- Duskward mobs sometimes drop an amethyst shard, more often on later nights up to a cap.
+- Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutter recipes.
+- Advancements cover entering the Duskward, lighting a portal, getting Duskslate and surviving 1, 7 and 14 nights.
+
+## Getting in
+
+Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and step in. The arrival platform has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame.
+
+Spawn timings, caps, scaling, the night bar and bonus drops are all in `config/duskward.json`, which the mod writes with defaults on first start.
 
 ![A lit Duskward portal in a Duskslate frame with stairs, slabs and walls in the Overworld](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-portal.png)
 
@@ -30,10 +34,6 @@ Night 11 in the Duskward, with later mobs unlocked by a longer streak.
 ![Dawn in the Duskward after a survived night with the First Dawn advancement](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-dawn.png)
 
 Dawn after surviving a night in the Duskward, with the First Dawn advancement.
-
-## Usage
-
-Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame with 2 to 4 blocks wide and 3 to 5 blocks high inside, light it with the Night Ember, then step in. The Night Ember loses one durability each time you light a frame. Tune spawn timings, caps, scaling, the night bar and bonus drops in `config/duskward.json`. Run `/duskward status` to see your streak and next night number.
 
 ## Compatibility
 

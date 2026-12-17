@@ -11,6 +11,7 @@ https://peon.gg/requests/25.
 ./gradlew spotlessCheck build              # format, compile with -Xlint:all -Werror, unit tests, jar in build/libs
 ./gradlew runGametest                      # headless server game tests (alias of runGameTest)
 scripts/capture.sh                         # rebuild docs/screenshots on Xvfb from a fixed-seed world
+uv run tools/make_art.py                   # redraw the icon and the animated portal texture
 ./gradlew runClient                        # the game with the mod loaded
 ```
 
@@ -24,7 +25,7 @@ heading in CHANGELOG.md, merge, then push a signed tag: `git tag -s vx.y.z -m vx
 builds the jar, publishes the GitHub release with the changelog notes and the jar attached, and uploads
 to CurseForge project 1879285 when the `CURSEFORGE_TOKEN` secret is set. The CurseForge description is
 `docs/store.md`, pasted by hand in Markdown mode after it changes; `docs/store.json` holds the store
-name, summary, categories and game versions.
+name, summary, Modrinth categories, loaders, game versions, licence, sides and the gallery list (file and caption). No Modrinth project exists yet; the user creates it.
 
 ## Conventions
 

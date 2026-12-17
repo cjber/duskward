@@ -23,6 +23,7 @@ public final class DuskwardState extends SavedData {
   private static final String DATA_NAME = "duskward_state";
 
   private final Map<UUID, Integer> nights = new HashMap<>();
+  private final Map<UUID, Integer> best = new HashMap<>();
   private final Map<UUID, ReturnPoint> returnPoints = new HashMap<>();
   private final Set<UUID> nightParticipants = new HashSet<>();
   private BlockPos arrivalSurface;
@@ -44,6 +45,14 @@ public final class DuskwardState extends SavedData {
       UUID id = parseUuid(entry.getString("Id"));
       if (id != null) {
         state.nights.put(id, Math.max(0, entry.getInt("Nights")));
+      }
+    }
+    ListTag bestList = tag.getList("Best", Tag.TAG_COMPOUND);
+    for (int i = 0; i < bestList.size(); i++) {
+      CompoundTag entry = bestList.getCompound(i);
+      UUID id = parseUuid(entry.getString("Id"));
+      if (id != null) {
+        state.best.put(id, Math.max(0, entry.getInt("Nights")));
       }
     }
     ListTag returnList = tag.getList("Returns", Tag.TAG_COMPOUND);
@@ -90,6 +99,15 @@ public final class DuskwardState extends SavedData {
     }
     tag.put("Nights", nightList);
 
+    ListTag bestList = new ListTag();
+    for (Map.Entry<UUID, Integer> entry : best.entrySet()) {
+      CompoundTag item = new CompoundTag();
+      item.putString("Id", entry.getKey().toString());
+      item.putInt("Nights", entry.getValue());
+      bestList.add(item);
+    }
+    tag.put("Best", bestList);
+
     ListTag returnList = new ListTag();
     for (Map.Entry<UUID, ReturnPoint> entry : returnPoints.entrySet()) {
       ReturnPoint point = entry.getValue();
@@ -126,8 +144,16 @@ public final class DuskwardState extends SavedData {
   public int addNight(UUID playerId) {
     int total = getNights(playerId) + 1;
     nights.put(playerId, total);
+    if (total > getBest(playerId)) {
+      best.put(playerId, total);
+    }
     setDirty();
     return total;
+  }
+
+  /** The longest streak this player has ever reached; it survives resets. */
+  public int getBest(UUID playerId) {
+    return best.getOrDefault(playerId, 0);
   }
 
   public int resetNights(UUID playerId) {
