@@ -33,7 +33,7 @@ Dawn after surviving a night in the Duskward, with the First Dawn advancement.
 
 ## Usage
 
-Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame with 2 to 4 blocks wide and 3 to 5 blocks high inside, light it with the Night Ember, then step in. Light a frame with a Night Ember, which loses one durability each time. Tune spawn timings, caps, scaling, the night bar and bonus drops in `config/duskward.json`. Run `/duskward status` to see your streak and next night number.
+Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame with 2 to 4 blocks wide and 3 to 5 blocks high inside, light it with the Night Ember, then step in. The Night Ember loses one durability each time you light a frame. Tune spawn timings, caps, scaling, the night bar and bonus drops in `config/duskward.json`. Run `/duskward status` to see your streak and next night number.
 
 ## Compatibility
 
