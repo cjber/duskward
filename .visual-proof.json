@@ -1,0 +1,110 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "2fc5faa18741347a4f58e44f29788491bb7313046498358b7cd4ea1ca8448fd6",
+  "source_commit": "3a146755c98bb5e179e3ebb4d6e68a3b5cc9e915",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "https://github.com/cjber/duskward/actions/runs/50123485360",
+    "finished_at": "2026-12-17T18:19:33Z"
+  },
+  "review": {
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-17T18:20:42Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "Portal, Night Ember, Duskslate block set, peaceful day, escalating nights, night bar, status command, dawn message and advancement are each shown. No two shots repeat a scene."
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/duskward-dawn.png",
+      "kind": "capture",
+      "sha256": "513de5881f9e5db1fcb466e5ebd677d3548e87ed3cb1b56f03b69ef5236057f3",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Sunrise behind the return portal with the First Dawn toast and the dawn message. Mostly terrain; the chat line crosses one flower and the platform edge."
+    },
+    {
+      "path": "docs/screenshots/duskward-duskslate.png",
+      "kind": "capture",
+      "sha256": "0b47bbe1a5bc456bcfe906d92ae6c70d268ac5540993be44a613ef17cfcbe4cf",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Gatehouse of Duskslate blocks, stairs, slabs and walls on natural terrain by day, with sheep and a cow. The blocks are dark by design; the shapes still read against the sky and grass."
+    },
+    {
+      "path": "docs/screenshots/duskward-escalation.png",
+      "kind": "capture",
+      "sha256": "5ca6a1c6802e3c737585cf08182aeb6ccf576db3aa9ad50c347902f314895cb5",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Evoker, two blazes, two wither skeletons, a pillager and a phantom around the return portal on night 11. All readable against a dark sky. No chat or hand."
+    },
+    {
+      "path": "docs/screenshots/duskward-night.png",
+      "kind": "capture",
+      "sha256": "73f036b4933fbe515a5902c31e4b47345f6af23f9edc6015e1e10563be206082",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Seven hostile mobs lit in front of the gatehouse on night 5, with the night bar and the status reply readable. The reply covers grass and path only."
+    },
+    {
+      "path": "docs/screenshots/duskward-portal.png",
+      "kind": "capture",
+      "sha256": "97374a64a7fa69f65a43a65cccd0d364ed1534fb18419b1b11685c2b08f135ca",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Lit portal in a Duskslate frame on a natural mountain meadow, large and central, with the Night Ember in an item frame. The ember is small but recognisable. No HUD."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "cf7f44e275f08bccd24bd8f3214b4c7dc90686dcdc4fcbed3669029f6d4bd7e5",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "Night Ember sprite fills about 85% of a plain dark square and reads at 64 px. No text, frame or gradient."
+    }
+  ]
+}
