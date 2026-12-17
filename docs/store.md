@@ -25,7 +25,7 @@ A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day,
 
 ![Night 5 in the Duskward with a zombie, husk, witch, skeleton, creeper, enderman and spider in front of the gatehouse](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-night.png)
 
-Night 5 in the Duskward, with armoured mobs, the night bar and `/duskward status` in chat.
+Night 5 in the Duskward, with hostile mobs, the night bar and `/duskward status` in chat.
 
 ![Night 11 in the Duskward with an evoker, blazes, wither skeletons, a pillager and a phantom around the return portal](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-escalation.png)
 

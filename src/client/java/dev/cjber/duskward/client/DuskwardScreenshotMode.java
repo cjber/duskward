@@ -10,6 +10,7 @@ import dev.cjber.duskward.world.DuskwardTracker;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -26,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -188,6 +190,7 @@ public final class DuskwardScreenshotMode {
       case "mob" -> server.executeBlocking(() -> spawnMob(words));
       // player <command>: a command the player types, with its reply in chat
       case "player" -> client.player.connection.sendCommand(line.substring("player ".length()));
+      case "cull" -> server.executeBlocking(DuskwardScreenshotMode::cull);
       case "stop" -> stop(client, null);
       default ->
           server.executeBlocking(() ->
@@ -251,6 +254,17 @@ public final class DuskwardScreenshotMode {
     mob.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
     mob.setYHeadRot(yaw);
     mob.setYBodyRot(yaw);
+  }
+
+  /** cull: removes every entity the script did not place with mob, without a death animation. */
+  private static void cull() {
+    List<Entity> strays = new ArrayList<>();
+    for (Entity entity : level.getAllEntities()) {
+      if (!(entity instanceof ServerPlayer) && !entity.getTags().contains("staged")) {
+        strays.add(entity);
+      }
+    }
+    strays.forEach(Entity::discard);
   }
 
   private static void stop(Minecraft client, String failure) {
