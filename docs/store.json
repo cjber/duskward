@@ -1,0 +1,7 @@
+{
+  "name": "Duskward",
+  "summary": "Adds a dimension that is peaceful by day and grows more dangerous with every consecutive night you stay there.",
+  "categories": ["adventure", "mobs", "worldgen"],
+  "game_versions": ["1.20.1"],
+  "loaders": ["fabric"]
+}

@@ -211,9 +211,7 @@ public final class DuskwardPortalHelper {
         int lost = state.resetNights(player.getUUID());
         state.removeParticipant(player.getUUID());
         if (lost > 0) {
-          player.sendSystemMessage(
-              Component.literal(
-                  "You left the Duskward. Your streak of " + lost + " nights is over."));
+          player.sendSystemMessage(Component.translatable("message.duskward.left", lost));
         }
       }
       Vec3 safe = safeArrivalPos(destination, target);
@@ -238,8 +236,8 @@ public final class DuskwardPortalHelper {
       Vec3 target = new Vec3(surface.getX() + 0.5, surface.getY() + 1.0, surface.getZ() + 0.5);
       transfer(entity, duskward, target, 0.0F, 0.0F, config);
       if (entity instanceof ServerPlayer player) {
-        player.sendSystemMessage(
-            Component.literal("Welcome to the Duskward. Survive the night to raise your streak."));
+        DuskwardAdvancements.award(player, DuskwardAdvancements.ROOT);
+        player.sendSystemMessage(Component.translatable("message.duskward.entered"));
       }
     }
     currentLevel.playSound(

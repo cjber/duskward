@@ -4,6 +4,15 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Duskslate stairs, slabs and walls, with crafting, stonecutting and loot tables.
+- Phantoms from night 6, pillagers from night 8 and evokers from night 11 join the escalating nights.
+- A night boss bar showing the current night and how much of the night remains, with a `showBossBar` config option.
+- Advancements for entering the Duskward, lighting a portal, getting Duskslate and surviving 1, 7 and 14 nights.
+- Duskward mobs can drop amethyst shards, with config options for the base chance, chance per night and cap.
+- Scripted capture mode and `scripts/capture.sh` to rebuild the screenshot gallery from a fixed seed world on Xvfb.
+
 ### Changed
 
 - Renamed the mod from Nightward to Duskward to avoid a name clash with another published project. The mod id, block, item and dimension ids, and the command are now `duskward`, so worlds from 0.1.0 lose the Nightward blocks and dimension. `config/nightward.json` is moved to `config/duskward.json` on first launch.

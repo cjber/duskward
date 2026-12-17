@@ -11,6 +11,9 @@ import java.util.List;
 public final class Escalation {
   private Escalation() {}
 
+  public static final long NIGHT_START = 13000L;
+  public static final long NIGHT_END = 23000L;
+
   public enum MobKind {
     ZOMBIE(1),
     SKELETON(1),
@@ -19,8 +22,11 @@ public final class Escalation {
     HUSK(3),
     WITCH(4),
     ENDERMAN(5),
+    PHANTOM(6),
     BLAZE(7),
-    WITHER_SKELETON(9);
+    PILLAGER(8),
+    WITHER_SKELETON(9),
+    EVOKER(11);
 
     private final int unlockNight;
 
@@ -39,7 +45,16 @@ public final class Escalation {
 
   public static boolean isNightTime(long dayTime) {
     long time = Math.floorMod(dayTime, 24000L);
-    return time >= 13000L && time < 23000L;
+    return time >= NIGHT_START && time < NIGHT_END;
+  }
+
+  /** Fraction of the night still remaining: 1 at dusk, falling to 0 at dawn. */
+  public static float nightRemainingFraction(long dayTime) {
+    long time = Math.floorMod(dayTime, 24000L);
+    if (time < NIGHT_START || time >= NIGHT_END) {
+      return 0.0F;
+    }
+    return 1.0F - (float) (time - NIGHT_START) / (float) (NIGHT_END - NIGHT_START);
   }
 
   public static boolean nightJustFell(boolean wasNight, boolean isNight) {
@@ -111,5 +126,11 @@ public final class Escalation {
       return 0.0F;
     }
     return Math.min(0.85F, 0.15F + 0.08F * (night - 2));
+  }
+
+  public static float bonusDropChance(int night, DuskwardConfig config) {
+    double chance =
+        config.bonusDropBaseChance + config.bonusDropChancePerNight * Math.max(0, night - 1);
+    return (float) Math.min(config.bonusDropMaxChance, Math.max(0.0, chance));
   }
 }

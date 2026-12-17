@@ -6,21 +6,23 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 public final class ModBlocks {
-  public static final Block DUSKSLATE =
+  public static final Block DUSKSLATE = register("duskslate", new Block(duskslateProperties()));
+  public static final StairBlock DUSKSLATE_STAIRS =
       register(
-          "duskslate",
-          new Block(
-              BlockBehaviour.Properties.of()
-                  .mapColor(MapColor.COLOR_BLACK)
-                  .sound(SoundType.STONE)
-                  .requiresCorrectToolForDrops()
-                  .strength(35.0F, 1200.0F)));
+          "duskslate_stairs", new StairBlock(DUSKSLATE.defaultBlockState(), duskslateProperties()));
+  public static final SlabBlock DUSKSLATE_SLAB =
+      register("duskslate_slab", new SlabBlock(duskslateProperties()));
+  public static final WallBlock DUSKSLATE_WALL =
+      register("duskslate_wall", new WallBlock(duskslateProperties()));
   public static final DuskwardPortalBlock DUSKWARD_PORTAL =
       register(
           "duskward_portal",
@@ -34,6 +36,14 @@ public final class ModBlocks {
                   .pushReaction(PushReaction.BLOCK)));
 
   private ModBlocks() {}
+
+  private static BlockBehaviour.Properties duskslateProperties() {
+    return BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_BLACK)
+        .sound(SoundType.STONE)
+        .requiresCorrectToolForDrops()
+        .strength(35.0F, 1200.0F);
+  }
 
   private static <T extends Block> T register(String name, T block) {
     return Registry.register(

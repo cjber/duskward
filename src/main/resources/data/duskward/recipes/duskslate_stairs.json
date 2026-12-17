@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "D  ",
+    "DD ",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "duskward:duskslate"
+    }
+  },
+  "result": {
+    "item": "duskward:duskslate_stairs",
+    "count": 4
+  }
+}

@@ -48,9 +48,33 @@ class EscalationTest {
     Assertions.assertTrue(Escalation.unlockedMobs(2).contains(MobKind.CREEPER));
     Assertions.assertTrue(Escalation.unlockedMobs(4).contains(MobKind.WITCH));
     Assertions.assertTrue(Escalation.unlockedMobs(5).contains(MobKind.ENDERMAN));
+    Assertions.assertTrue(Escalation.unlockedMobs(6).contains(MobKind.PHANTOM));
     Assertions.assertTrue(Escalation.unlockedMobs(7).contains(MobKind.BLAZE));
+    Assertions.assertTrue(Escalation.unlockedMobs(8).contains(MobKind.PILLAGER));
     Assertions.assertTrue(Escalation.unlockedMobs(9).contains(MobKind.WITHER_SKELETON));
-    Assertions.assertEquals(MobKind.values().length, Escalation.unlockedMobs(9).size());
+    Assertions.assertTrue(Escalation.unlockedMobs(11).contains(MobKind.EVOKER));
+    Assertions.assertEquals(MobKind.values().length, Escalation.unlockedMobs(11).size());
+  }
+
+  @Test
+  void nightFractionFallsFromDuskToDawn() {
+    Assertions.assertEquals(0.0F, Escalation.nightRemainingFraction(1000), 1.0E-6F);
+    Assertions.assertEquals(1.0F, Escalation.nightRemainingFraction(13000), 1.0E-6F);
+    Assertions.assertEquals(0.5F, Escalation.nightRemainingFraction(18000), 1.0E-6F);
+    Assertions.assertTrue(Escalation.nightRemainingFraction(22999) > 0.0F);
+    Assertions.assertEquals(0.0F, Escalation.nightRemainingFraction(23000), 1.0E-6F);
+    Assertions.assertEquals(0.5F, Escalation.nightRemainingFraction(18000 + 24000L), 1.0E-6F);
+  }
+
+  @Test
+  void bonusDropChanceRisesAndClamps() {
+    DuskwardConfig config = config();
+    Assertions.assertEquals(
+        config.bonusDropBaseChance, Escalation.bonusDropChance(1, config), 1.0E-6F);
+    Assertions.assertTrue(
+        Escalation.bonusDropChance(5, config) > Escalation.bonusDropChance(1, config));
+    Assertions.assertEquals(
+        config.bonusDropMaxChance, Escalation.bonusDropChance(1000, config), 1.0E-6F);
   }
 
   @Test

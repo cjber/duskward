@@ -1,0 +1,36 @@
+{
+  "display": {
+    "icon": {
+      "item": "duskward:night_ember"
+    },
+    "title": {
+      "translate": "advancements.duskward.root.title"
+    },
+    "description": {
+      "translate": "advancements.duskward.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png"
+  },
+  "criteria": {
+    "entered_duskward": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "duskward:duskward"
+      }
+    },
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "entered_duskward",
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

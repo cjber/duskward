@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "duskward:block/duskslate_slab"
+    },
+    "type=double": {
+      "model": "duskward:block/duskslate"
+    },
+    "type=top": {
+      "model": "duskward:block/duskslate_slab_top"
+    }
+  }
+}

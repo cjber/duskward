@@ -25,4 +25,40 @@ class DuskwardConfigTest {
     Assertions.assertEquals("new", Files.readString(dir.resolve("duskward.json")));
     Assertions.assertTrue(Files.exists(dir.resolve("nightward.json")));
   }
+
+  @Test
+  void defaultsSurviveClamping() {
+    DuskwardConfig config = new DuskwardConfig();
+    config.clamp();
+    Assertions.assertTrue(config.showBossBar);
+    Assertions.assertEquals(0.08, config.bonusDropBaseChance, 1.0E-9);
+    Assertions.assertEquals(0.04, config.bonusDropChancePerNight, 1.0E-9);
+    Assertions.assertEquals(0.50, config.bonusDropMaxChance, 1.0E-9);
+  }
+
+  @Test
+  void invalidValuesAreClamped() {
+    DuskwardConfig config = new DuskwardConfig();
+    config.portalWaitTicks = 0;
+    config.baseSpawnCap = 500;
+    config.maxSpawnCap = 10;
+    config.healthPerNight = Double.NaN;
+    config.damagePerNight = -5.0;
+    config.spawnMinRadius = 70;
+    config.spawnMaxRadius = 2;
+    config.bonusDropBaseChance = 2.0;
+    config.bonusDropChancePerNight = -1.0;
+    config.bonusDropMaxChance = 3.0;
+    config.clamp();
+    Assertions.assertEquals(1, config.portalWaitTicks);
+    Assertions.assertEquals(200, config.baseSpawnCap);
+    Assertions.assertEquals(config.baseSpawnCap, config.maxSpawnCap);
+    Assertions.assertEquals(0.15, config.healthPerNight, 1.0E-9);
+    Assertions.assertEquals(0.0, config.damagePerNight, 1.0E-9);
+    Assertions.assertEquals(64, config.spawnMinRadius);
+    Assertions.assertEquals(64, config.spawnMaxRadius);
+    Assertions.assertEquals(1.0, config.bonusDropBaseChance, 1.0E-9);
+    Assertions.assertEquals(0.0, config.bonusDropChancePerNight, 1.0E-9);
+    Assertions.assertEquals(1.0, config.bonusDropMaxChance, 1.0E-9);
+  }
 }

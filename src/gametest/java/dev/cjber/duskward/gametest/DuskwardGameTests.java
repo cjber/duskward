@@ -3,22 +3,36 @@ package dev.cjber.duskward.gametest;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.logic.Escalation.MobKind;
 import dev.cjber.duskward.registry.ModBlocks;
+import dev.cjber.duskward.registry.ModItems;
+import dev.cjber.duskward.world.DuskwardAdvancements;
 import dev.cjber.duskward.world.DuskwardDimension;
+import dev.cjber.duskward.world.DuskwardHud;
 import dev.cjber.duskward.world.DuskwardPortalHelper;
 import dev.cjber.duskward.world.DuskwardSpawner;
 import dev.cjber.duskward.world.DuskwardState;
 import dev.cjber.duskward.world.DuskwardTracker;
+import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.PortalInfo;
@@ -247,5 +261,194 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("A late entrant was credited with surviving the night");
     }
     helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_blocks")
+  public void duskslateBuildingSetCraftsAndRegisters(GameTestHelper helper) {
+    Map<String, Item> expectedItems =
+        Map.of(
+            "duskslate", ModItems.DUSKSLATE,
+            "duskslate_stairs", ModItems.DUSKSLATE_STAIRS,
+            "duskslate_slab", ModItems.DUSKSLATE_SLAB,
+            "duskslate_wall", ModItems.DUSKSLATE_WALL);
+    for (Map.Entry<String, Item> entry : expectedItems.entrySet()) {
+      ResourceLocation id = new ResourceLocation("duskward", entry.getKey());
+      if (!BuiltInRegistries.BLOCK.containsKey(id)
+          || !BuiltInRegistries.ITEM.containsKey(id)
+          || BuiltInRegistries.ITEM.get(id) != entry.getValue()) {
+        helper.fail("Missing registered block or item for " + id);
+      }
+    }
+    RecipeManager recipes = helper.getLevel().getRecipeManager();
+    Map<String, Item> expectedRecipes =
+        Map.of(
+            "duskslate_stairs", ModItems.DUSKSLATE_STAIRS,
+            "duskslate_slab", ModItems.DUSKSLATE_SLAB,
+            "duskslate_wall", ModItems.DUSKSLATE_WALL,
+            "duskslate_stairs_from_duskslate_stonecutting", ModItems.DUSKSLATE_STAIRS,
+            "duskslate_slab_from_duskslate_stonecutting", ModItems.DUSKSLATE_SLAB,
+            "duskslate_wall_from_duskslate_stonecutting", ModItems.DUSKSLATE_WALL);
+    for (Map.Entry<String, Item> entry : expectedRecipes.entrySet()) {
+      ResourceLocation id = new ResourceLocation("duskward", entry.getKey());
+      Recipe<?> recipe =
+          recipes.byKey(id).orElseThrow(() -> new AssertionError("Missing recipe " + id));
+      ItemStack result = recipe.getResultItem(helper.getLevel().registryAccess());
+      if (!result.is(entry.getValue()) || result.getCount() < 1) {
+        helper.fail("Recipe " + id + " has wrong result " + result);
+      }
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_late_mobs")
+  public void lateMobsSpawnAndBonusLootDrops(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    DuskwardConfig config = new DuskwardConfig();
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    MobKind[] lateKinds = {MobKind.PHANTOM, MobKind.PILLAGER, MobKind.EVOKER};
+    for (int i = 0; i < lateKinds.length; i++) {
+      Mob mob =
+          DuskwardSpawner.spawnMobAt(
+              duskward, lateKinds[i], surface.offset(-1 + i, 1, 1), 11, config, duskward.random);
+      if (mob == null) {
+        helper.fail("Could not spawn late-night mob " + lateKinds[i]);
+      }
+      if (!mob.getTags().contains(DuskwardSpawner.MOB_TAG)
+          || !mob.getTags().contains(DuskwardSpawner.nightTag(11))
+          || DuskwardSpawner.storedNight(mob) != 11) {
+        helper.fail("Spawned " + lateKinds[i] + " is missing its mob or night tag");
+      }
+      mob.discard();
+    }
+    Mob dropSource =
+        DuskwardSpawner.spawnMobAt(
+            duskward, MobKind.ZOMBIE, surface.offset(0, 1, 1), 5, config, duskward.random);
+    if (dropSource == null) {
+      helper.fail("Could not spawn bonus loot test zombie");
+    }
+    DuskwardSpawner.dropBonusLoot(duskward, dropSource);
+    List<ItemEntity> drops =
+        duskward.getEntitiesOfClass(
+            ItemEntity.class,
+            dropSource.getBoundingBox().inflate(1.5),
+            item -> item.getItem().is(Items.AMETHYST_SHARD));
+    if (drops.isEmpty()) {
+      helper.fail("Bonus loot did not drop an amethyst shard");
+    }
+    for (ItemEntity drop : drops) {
+      drop.discard();
+    }
+    dropSource.discard();
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_bossbar")
+  public void nightBossBarTracksNightAndClears(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    Vec3 target = new Vec3(surface.getX() + 0.5, surface.getY() + 1.0, surface.getZ() + 0.5);
+    Entity moved =
+        FabricDimensions.teleport(player, duskward, new PortalInfo(target, Vec3.ZERO, 0.0F, 0.0F));
+    if (moved == null || moved.level() != duskward) {
+      helper.fail("Mock player could not enter the Duskward");
+    }
+    overworld.setDayTime(1000);
+    DuskwardTracker.tickDuskwardLevel(duskward);
+    if (DuskwardHud.hasBar(player.getUUID())) {
+      helper.fail("Boss bar appeared during the day");
+    }
+    overworld.setDayTime(14000);
+    DuskwardTracker.tickDuskwardLevel(duskward);
+    if (!DuskwardHud.hasBar(player.getUUID())) {
+      helper.fail("Boss bar did not appear at night");
+    }
+    overworld.setDayTime(1000);
+    DuskwardTracker.tickDuskwardLevel(duskward);
+    if (DuskwardHud.hasBar(player.getUUID())) {
+      helper.fail("Boss bar stayed after dawn");
+    }
+    overworld.setDayTime(14000);
+    DuskwardTracker.tickDuskwardLevel(duskward);
+    DuskwardPortalHelper.sendThroughPortal(player, duskward, new DuskwardConfig());
+    DuskwardTracker.tickServer(helper.getLevel().getServer());
+    if (DuskwardHud.hasBar(player.getUUID())) {
+      helper.fail("Boss bar stayed after leaving the Duskward");
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_advancements")
+  public void advancementsLoadAndAwardWithStreaks(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    String[] paths = {
+      DuskwardAdvancements.ROOT,
+      DuskwardAdvancements.LIGHT_THE_WAY,
+      DuskwardAdvancements.DUSKSLATE,
+      DuskwardAdvancements.FIRST_DAWN,
+      DuskwardAdvancements.ONE_WEEK,
+      DuskwardAdvancements.TWO_WEEKS
+    };
+    for (String path : paths) {
+      if (helper
+              .getLevel()
+              .getServer()
+              .getAdvancements()
+              .getAdvancement(new ResourceLocation("duskward", path))
+          == null) {
+        helper.fail("Missing advancement duskward:" + path);
+      }
+    }
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    DuskwardState state = DuskwardState.get(helper.getLevel().getServer());
+    state.resetNights(player.getUUID());
+    state.removeParticipant(player.getUUID());
+    DuskwardPortalHelper.sendThroughPortal(player, overworld, new DuskwardConfig());
+    assertDone(helper, player, DuskwardAdvancements.ROOT);
+    DuskwardAdvancements.award(player, DuskwardAdvancements.LIGHT_THE_WAY);
+    assertDone(helper, player, DuskwardAdvancements.LIGHT_THE_WAY);
+    state.startNight(List.of(player.getUUID()));
+    overworld.setDayTime(1000);
+    DuskwardTracker.handleDawn(duskward, state);
+    if (state.getNights(player.getUUID()) != 1) {
+      helper.fail("Dawn did not credit the first night");
+    }
+    assertDone(helper, player, DuskwardAdvancements.FIRST_DAWN);
+    for (int i = 1; i < 6; i++) {
+      state.addNight(player.getUUID());
+    }
+    state.startNight(List.of(player.getUUID()));
+    DuskwardTracker.handleDawn(duskward, state);
+    if (state.getNights(player.getUUID()) != 7) {
+      helper.fail("Dawn did not credit the seventh night: " + state.getNights(player.getUUID()));
+    }
+    assertDone(helper, player, DuskwardAdvancements.ONE_WEEK);
+    for (int i = 7; i < 13; i++) {
+      state.addNight(player.getUUID());
+    }
+    state.startNight(List.of(player.getUUID()));
+    DuskwardTracker.handleDawn(duskward, state);
+    if (state.getNights(player.getUUID()) != 14) {
+      helper.fail("Dawn did not credit the fourteenth night");
+    }
+    assertDone(helper, player, DuskwardAdvancements.TWO_WEEKS);
+    helper.succeed();
+  }
+
+  private static void assertDone(GameTestHelper helper, ServerPlayer player, String path) {
+    Advancement advancement =
+        helper
+            .getLevel()
+            .getServer()
+            .getAdvancements()
+            .getAdvancement(new ResourceLocation("duskward", path));
+    if (advancement == null) {
+      helper.fail("Missing advancement duskward:" + path);
+    }
+    if (!player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+      helper.fail("Advancement duskward:" + path + " was not completed");
+    }
   }
 }

@@ -39,6 +39,10 @@ public final class DuskwardConfig {
   public double maxSpeedBonus = 0.10;
   public int spawnMinRadius = 12;
   public int spawnMaxRadius = 32;
+  public boolean showBossBar = true;
+  public double bonusDropBaseChance = 0.08;
+  public double bonusDropChancePerNight = 0.04;
+  public double bonusDropMaxChance = 0.50;
 
   public static DuskwardConfig load() {
     Path dir = FabricLoader.getInstance().getConfigDir();
@@ -74,7 +78,7 @@ public final class DuskwardConfig {
     }
   }
 
-  private void clamp() {
+  void clamp() {
     portalWaitTicks = clamp(portalWaitTicks, 1, 600);
     portalCooldownTicks = clamp(portalCooldownTicks, 0, 1200);
     baseSpawnCap = clamp(baseSpawnCap, 0, 200);
@@ -97,6 +101,9 @@ public final class DuskwardConfig {
     } else {
       spawnMaxRadius = clamp(spawnMaxRadius, 1, 96);
     }
+    bonusDropBaseChance = clampDouble(bonusDropBaseChance, 0.0, 1.0, 0.08);
+    bonusDropChancePerNight = clampDouble(bonusDropChancePerNight, 0.0, 1.0, 0.04);
+    bonusDropMaxChance = clampDouble(bonusDropMaxChance, 0.0, 1.0, 0.50);
   }
 
   private static int clamp(int value, int min, int max) {

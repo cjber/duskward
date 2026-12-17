@@ -9,16 +9,20 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
@@ -37,6 +41,9 @@ public final class DuskwardTracker {
     ServerTickEvents.END_WORLD_TICK.register(DuskwardTracker::tickDuskwardLevel);
     ServerTickEvents.END_SERVER_TICK.register(DuskwardTracker::tickServer);
     ServerEntityEvents.ENTITY_LOAD.register(DuskwardTracker::onEntityLoad);
+    ServerLivingEntityEvents.AFTER_DEATH.register(DuskwardTracker::onDeath);
+    ServerPlayConnectionEvents.DISCONNECT.register(
+        (handler, server) -> DuskwardHud.remove(handler.getPlayer()));
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> resetCaches());
   }
 
@@ -44,6 +51,21 @@ public final class DuskwardTracker {
     PENDING_PORTALS.clear();
     LAST_NIGHT.clear();
     SPAWN_TIMERS.clear();
+    DuskwardHud.clearAll();
+  }
+
+  private static void onDeath(LivingEntity entity, DamageSource source) {
+    if (!(entity instanceof Mob mob)
+        || !mob.getTags().contains(DuskwardSpawner.MOB_TAG)
+        || !(mob.level() instanceof ServerLevel level)
+        || !DuskwardDimension.isDuskward(level)) {
+      return;
+    }
+    int night = DuskwardSpawner.storedNight(mob);
+    float chance = Escalation.bonusDropChance(night, config);
+    if (chance > 0.0F && level.random.nextFloat() < chance) {
+      DuskwardSpawner.dropBonusLoot(level, mob);
+    }
   }
 
   public static void portalInside(Level level, BlockPos pos, Entity entity) {
@@ -74,7 +96,8 @@ public final class DuskwardTracker {
     if (!DuskwardDimension.isDuskward(level)) {
       return;
     }
-    boolean night = Escalation.isNightTime(level.getDayTime());
+    long dayTime = level.getDayTime();
+    boolean night = Escalation.isNightTime(dayTime);
     Boolean wasNight = LAST_NIGHT.put(level.dimension(), night);
     DuskwardState state = DuskwardState.get(level.getServer());
     if (wasNight != null) {
@@ -84,8 +107,13 @@ public final class DuskwardTracker {
         handleDawn(level, state);
       }
     }
+    List<ServerPlayer> players = playersIn(level);
     if (night) {
-      spawnTick(level, state);
+      spawnTick(level, state, players);
+    }
+    for (ServerPlayer player : players) {
+      int nightNumber = Escalation.nightNumber(state.getNights(player.getUUID()));
+      DuskwardHud.update(player, nightNumber, night, dayTime, config.showBossBar);
     }
   }
 
@@ -95,7 +123,7 @@ public final class DuskwardTracker {
     for (ServerPlayer player : players) {
       participants.add(player.getUUID());
       int night = Escalation.nightNumber(state.getNights(player.getUUID()));
-      player.sendSystemMessage(Component.literal("Night " + night + " falls on the Duskward."));
+      player.sendSystemMessage(Component.translatable("message.duskward.nightfall", night));
     }
     state.startNight(participants);
   }
@@ -108,14 +136,27 @@ public final class DuskwardTracker {
         continue;
       }
       int total = state.addNight(player.getUUID());
-      player.sendSystemMessage(
-          Component.literal("Dawn breaks. You survived night " + total + " in the Duskward."));
+      awardNightMilestone(player, total);
+      player.sendSystemMessage(Component.translatable("message.duskward.dawn", total));
     }
     state.clearParticipants();
   }
 
-  private static void spawnTick(ServerLevel level, DuskwardState state) {
-    for (ServerPlayer player : playersIn(level)) {
+  private static void awardNightMilestone(ServerPlayer player, int nights) {
+    if (nights >= 1) {
+      DuskwardAdvancements.award(player, DuskwardAdvancements.FIRST_DAWN);
+    }
+    if (nights >= 7) {
+      DuskwardAdvancements.award(player, DuskwardAdvancements.ONE_WEEK);
+    }
+    if (nights >= 14) {
+      DuskwardAdvancements.award(player, DuskwardAdvancements.TWO_WEEKS);
+    }
+  }
+
+  private static void spawnTick(
+      ServerLevel level, DuskwardState state, List<ServerPlayer> players) {
+    for (ServerPlayer player : players) {
       int night = Escalation.nightNumber(state.getNights(player.getUUID()));
       int timer = SPAWN_TIMERS.merge(player.getUUID(), 1, Integer::sum);
       int interval = Escalation.spawnIntervalTicks(night, config);
@@ -144,15 +185,15 @@ public final class DuskwardTracker {
         int lost = state.resetNights(player.getUUID());
         state.removeParticipant(player.getUUID());
         SPAWN_TIMERS.remove(player.getUUID());
+        DuskwardHud.remove(player);
         if (lost > 0) {
-          player.sendSystemMessage(
-              Component.literal(
-                  "You left the Duskward. Your streak of " + lost + " nights is over."));
+          player.sendSystemMessage(Component.translatable("message.duskward.left", lost));
         }
       } else if (player.isDeadOrDying()) {
         state.resetNights(player.getUUID());
         state.removeParticipant(player.getUUID());
         SPAWN_TIMERS.remove(player.getUUID());
+        DuskwardHud.remove(player);
       }
     }
   }
