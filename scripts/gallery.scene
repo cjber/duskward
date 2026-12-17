@@ -121,13 +121,14 @@ shot duskward-portal
 brightness 1
 time set 3000
 
-# A Duskslate gatehouse in the Duskward at sunset, before night falls at 13000.
+# A Duskslate gatehouse in the Duskward at sunset, before night falls at 13000. Only its footprint is
+# levelled; the path and its lantern posts follow the natural ground out to the south-east.
 origin duskward:duskward -26 63 -14
 time set 12950
-camera 0.8 1.9 17 0 4.6 -2 62
+camera 11 2.8 17.5 -2 4.5 -2 62
 wait 100
-fill ~-14 ~1 ~-5 ~14 ~3 ~16 minecraft:air
-fill ~-14 ~ ~-5 ~14 ~ ~16 minecraft:grass_block replace minecraft:dirt
+fill ~-14 ~1 ~-5 ~14 ~3 ~3 minecraft:air
+fill ~-14 ~ ~-5 ~14 ~ ~3 minecraft:grass_block replace minecraft:dirt
 fill ~-6 ~1 ~-3 ~-3 ~7 ~0 duskward:duskslate
 fill ~-6 ~1 ~1 ~-3 ~1 ~1 duskward:duskslate_stairs[facing=north]
 fill ~-7 ~1 ~-3 ~-7 ~1 ~0 duskward:duskslate_stairs[facing=east]
@@ -170,26 +171,126 @@ fill ~-1 ~4 ~-2 ~-1 ~4 ~-1 duskward:duskslate_stairs[facing=west,half=top]
 fill ~1 ~4 ~-2 ~1 ~4 ~-1 duskward:duskslate_stairs[facing=east,half=top]
 setblock ~ ~4 ~-1 minecraft:lantern[hanging=true]
 fill ~-2 ~6 ~-1 ~2 ~6 ~-1 duskward:duskslate_wall
-fill ~-1 ~ ~-3 ~1 ~ ~13 duskward:duskslate
+fill ~-1 ~ ~-3 ~1 ~ ~3 duskward:duskslate
 fill ~-12 ~1 ~-2 ~-8 ~2 ~-2 duskward:duskslate
 fill ~-12 ~3 ~-2 ~-8 ~3 ~-2 duskward:duskslate_slab
 fill ~8 ~1 ~-2 ~12 ~2 ~-2 duskward:duskslate
 fill ~8 ~3 ~-2 ~12 ~3 ~-2 duskward:duskslate_slab
-fill ~-3 ~1 ~5 ~-3 ~2 ~5 duskward:duskslate_wall
-setblock ~-3 ~3 ~5 minecraft:lantern
-fill ~3 ~1 ~5 ~3 ~2 ~5 duskward:duskslate_wall
-setblock ~3 ~3 ~5 minecraft:lantern
-fill ~-3 ~1 ~10 ~-3 ~2 ~10 duskward:duskslate_wall
-setblock ~-3 ~3 ~10 minecraft:lantern
-fill ~3 ~1 ~10 ~3 ~2 ~10 duskward:duskslate_wall
-setblock ~3 ~3 ~10 minecraft:lantern
+execute positioned ~-1 ~ ~4 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~-1 ~ ~4 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~0 ~ ~4 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~0 ~ ~4 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~1 ~ ~4 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~1 ~ ~4 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~0 ~ ~5 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~0 ~ ~5 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~1 ~ ~5 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~1 ~ ~5 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~2 ~ ~5 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~2 ~ ~5 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~1 ~ ~6 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~1 ~ ~6 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~2 ~ ~6 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~2 ~ ~6 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~3 ~ ~6 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~3 ~ ~6 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~2 ~ ~7 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~2 ~ ~7 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~3 ~ ~7 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~3 ~ ~7 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~4 ~ ~7 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~4 ~ ~7 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~3 ~ ~8 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~3 ~ ~8 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~4 ~ ~8 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~4 ~ ~8 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~5 ~ ~8 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~5 ~ ~8 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~3 ~ ~9 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~3 ~ ~9 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~4 ~ ~9 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~4 ~ ~9 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~5 ~ ~9 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~5 ~ ~9 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~3 ~ ~10 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~3 ~ ~10 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~4 ~ ~10 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~4 ~ ~10 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~5 ~ ~10 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~5 ~ ~10 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~4 ~ ~11 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~4 ~ ~11 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~5 ~ ~11 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~5 ~ ~11 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~6 ~ ~11 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~6 ~ ~11 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~5 ~ ~12 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~5 ~ ~12 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~6 ~ ~12 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~6 ~ ~12 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~7 ~ ~12 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~7 ~ ~12 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~6 ~ ~13 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~6 ~ ~13 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~7 ~ ~13 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~7 ~ ~13 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~8 ~ ~13 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~8 ~ ~13 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~8 ~ ~14 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~8 ~ ~14 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~9 ~ ~14 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~9 ~ ~14 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~10 ~ ~14 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~10 ~ ~14 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~9 ~ ~15 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~9 ~ ~15 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~10 ~ ~15 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~10 ~ ~15 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~11 ~ ~15 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~11 ~ ~15 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~10 ~ ~16 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~10 ~ ~16 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~11 ~ ~16 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~11 ~ ~16 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~12 ~ ~16 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~12 ~ ~16 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~11 ~ ~17 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~11 ~ ~17 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~12 ~ ~17 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~12 ~ ~17 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~13 ~ ~17 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~13 ~ ~17 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~12 ~ ~18 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~12 ~ ~18 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~13 ~ ~18 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~13 ~ ~18 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~14 ~ ~18 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ minecraft:air
+execute positioned ~14 ~ ~18 positioned over motion_blocking_no_leaves run setblock ~ ~-1 ~ duskward:duskslate
+execute positioned ~-2 ~ ~6 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ duskward:duskslate_wall
+execute positioned ~-2 ~ ~6 positioned over motion_blocking_no_leaves run setblock ~ ~ ~ minecraft:lantern
+execute positioned ~6 ~ ~9 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ duskward:duskslate_wall
+execute positioned ~6 ~ ~9 positioned over motion_blocking_no_leaves run setblock ~ ~ ~ minecraft:lantern
+execute positioned ~3 ~ ~12 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ duskward:duskslate_wall
+execute positioned ~3 ~ ~12 positioned over motion_blocking_no_leaves run setblock ~ ~ ~ minecraft:lantern
+execute positioned ~10 ~ ~16 positioned over motion_blocking_no_leaves run fill ~ ~ ~ ~ ~1 ~ duskward:duskslate_wall
+execute positioned ~10 ~ ~16 positioned over motion_blocking_no_leaves run setblock ~ ~ ~ minecraft:lantern
+fill ~8 ~-3 ~15 ~14 ~6 ~21 minecraft:air replace minecraft:tall_grass
+fill ~11 ~-3 ~20 ~17 ~6 ~26 minecraft:air replace minecraft:tall_grass
+fill ~4 ~-3 ~12 ~10 ~6 ~18 minecraft:air replace minecraft:tall_grass
+fill ~0 ~-3 ~18 ~6 ~6 ~24 minecraft:air replace minecraft:tall_grass
+kill @e[type=item]
 cull
 wait 20
 shot duskward-duskslate
-time set 12850
-camera 9.5 2.2 13 -3 4.5 -3 62
+camera 14 4.6 23 -1 4 -2 58
 wait 40
-shot gatehouse-b
+shot gatehouse2-b
+camera 7 3.2 14.5 -3.5 4.6 -2 64
+wait 40
+shot gatehouse2-c
+camera 3 2.6 21 -1 4.5 -2 62
+wait 40
+shot gatehouse2-d
 time set 3000
 
 # Dawn at the arrival platform, whose portal leads back.
@@ -227,35 +328,36 @@ dawn 23350
 wait 20
 shot duskward-dawn
 
-# Night 5 at the gatehouse.
+# Night 5 at the gatehouse, with its yard levelled and a straight path. The mobs are placed for the shot.
 origin duskward:duskward -26 63 -14
-brightness 0.5
-camera 2.5 2.6 17.5 0 3.4 0 55
+brightness 0.8
+camera -4.5 3.4 17 1.5 2.6 1 58
 night 5 13600
-mob creeper 5.2 1 11.6 50 5
-mob zombie 0.4 1 8.4 -15 5
-mob husk -2.3 1 5.8 35 5
-mob skeleton 0.2 1 -1.2 10 5
-mob witch -4.6 1 3.4 -40 5
-mob spider 8.6 1 3.8 70 5
-mob enderman -9 1 1 20 5
+fill ~-14 ~1 ~4 ~14 ~3 ~16 minecraft:air
+fill ~-14 ~ ~4 ~14 ~ ~16 minecraft:grass_block replace minecraft:dirt
+fill ~-14 ~ ~4 ~14 ~ ~16 minecraft:grass_block replace duskward:duskslate
+fill ~-1 ~ ~4 ~1 ~ ~13 duskward:duskslate
+fill ~-3 ~1 ~5 ~-3 ~2 ~5 duskward:duskslate_wall
+setblock ~-3 ~3 ~5 minecraft:lantern
+fill ~3 ~1 ~5 ~3 ~2 ~5 duskward:duskslate_wall
+setblock ~3 ~3 ~5 minecraft:lantern
+kill @e[type=item]
+mob zombie -0.6 1 9.8 15 5
+mob zombie 5.2 1 6.8 50 5
+mob zombie -6.8 1 3.2 -25 5
+mob skeleton 1.4 1 1.2 10 5
+mob spider 7.8 1 2.2 65 5
+mob creeper 2.6 1 12.6 -30 5
 wait 100
 settle
 cull
 wait 3
-gamerule sendCommandFeedback true
-wait 2
 clear
-player duskward status
-wait 5
 shot duskward-night
-brightness 0.8
-camera -4.5 2.4 16.5 1.5 3.4 1 58
+camera 5.5 3.2 17.5 -1 2.6 1 58
 wait 20
 clear
-player duskward status
-wait 5
-shot night5-b
+shot night5c-b
 brightness 1
 
 # Night 11 at the return portal.
