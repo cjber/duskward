@@ -21,12 +21,12 @@
   "gallery": [
     {
       "file": "docs/screenshots/duskward-portal.png",
-      "title": "A lit Duskward portal in the Overworld, framed with Duskslate blocks, walls, stairs, slabs and lanterns.",
+      "title": "A lit Duskward portal in the Overworld, in a Duskslate frame with a Night Ember on show beside it.",
       "featured": true
     },
     {
       "file": "docs/screenshots/duskward-duskslate.png",
-      "title": "Duskslate blocks, walls, stairs and slabs in a small build.",
+      "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, when nothing hostile spawns.",
       "featured": false
     },
     {
@@ -36,12 +36,12 @@
     },
     {
       "file": "docs/screenshots/duskward-escalation.png",
-      "title": "Night 11 in the Duskward, with later mobs unlocked by a longer streak.",
+      "title": "Night 11 at the return portal, with the evoker, blazes, wither skeletons, pillager and phantom that a longer streak brings.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-dawn.png",
-      "title": "Dawn after surviving a night in the Duskward, with the First Dawn advancement.",
+      "title": "Dawn after the first night survived, with the First Dawn advancement.",
       "featured": false
     }
   ]

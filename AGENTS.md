@@ -10,7 +10,7 @@ https://peon.gg/requests/25.
 ./gradlew spotlessApply                    # format (google-java-format)
 ./gradlew spotlessCheck build              # format, compile with -Xlint:all -Werror, unit tests, jar in build/libs
 ./gradlew runGametest                      # headless server game tests (alias of runGameTest)
-scripts/capture.sh                         # rebuild docs/screenshots on Xvfb from a fixed-seed world
+scripts/capture.sh                         # rebuild docs/screenshots by playing scripts/gallery.scene on Xvfb
 uv run tools/make_art.py                   # redraw the icon and the animated portal texture
 ./gradlew runClient                        # the game with the mod loaded
 ```
@@ -30,6 +30,8 @@ licence, sides and the gallery list (file and title). `store-drift.yml` compares
 ## Conventions
 
 - Common code (`src/main`) never imports client classes; client-only code lives in `src/client`.
+- `src/capture` is a separate development mod that takes the screenshots; the published jar never
+  includes it.
 - Escalation rules live in pure Java under `logic/`, with defaults in the config, so JUnit covers them
   without a game.
 - Every tunable value lives in the config with a default; the mod works with no config file present.

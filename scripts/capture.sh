@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Rebuild docs/screenshots from a fresh fixed-seed world with the mod loaded.
-# Needs Xvfb and Java 21. Removes the local capture world first.
+# Rebuild docs/screenshots by playing scripts/gallery.scene in a fresh fixed-seed world with the mod
+# loaded, muted and on its own Xvfb. Needs Xvfb and Java 21. Removes the local capture world first.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+scene="$PWD/scripts/gallery.scene"
+mapfile -t shots < <(sed -n 's/^shot //p' "$scene")
+
 rm -rf run/saves/duskward-capture
-rm -f run/screenshots/duskward-portal.png \
-  run/screenshots/duskward-duskslate.png \
-  run/screenshots/duskward-night.png \
-  run/screenshots/duskward-escalation.png \
-  run/screenshots/duskward-dawn.png
-mkdir -p run run/screenshots docs/screenshots
+mkdir -p run/screenshots docs/screenshots
+for shot in "${shots[@]}"; do
+  rm -f "run/screenshots/${shot}.png"
+done
 
 pid=
 cleanup() {
@@ -25,9 +26,9 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-setsid env DUSKWARD_SCREENSHOT=1 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null \
-  timeout --signal=TERM --kill-after=15s 600s \
-  xvfb-run -a -s "-screen 0 1280x720x24" nice ./gradlew --no-daemon runClient --console=plain \
+setsid env DUSKWARD_SCREENSHOT="$scene" LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
+  timeout --signal=TERM --kill-after=15s 1500s \
+  xvfb-run -a -s "-screen 0 1920x1080x24" nice ./gradlew --no-daemon runCaptureClient --console=plain \
   > run/capture.log 2>&1 &
 pid=$!
 if ! wait "$pid"; then
@@ -36,9 +37,10 @@ if ! wait "$pid"; then
 fi
 pid=
 
-for shot in duskward-portal duskward-duskslate duskward-night duskward-escalation duskward-dawn; do
+for shot in "${shots[@]}"; do
   if [ ! -s "run/screenshots/${shot}.png" ]; then
     echo "Missing run/screenshots/${shot}.png" >&2
+    tail -n 80 run/capture.log >&2
     exit 1
   fi
   mv "run/screenshots/${shot}.png" "docs/screenshots/${shot}.png"

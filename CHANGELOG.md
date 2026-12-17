@@ -4,6 +4,14 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The mod icon is drawn larger, so it is easier to make out in mod lists.
+
+### Removed
+
+- The mod jar no longer contains the screenshot tool used to make the store images.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

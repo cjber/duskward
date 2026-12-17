@@ -18,6 +18,36 @@ loom {
 	}
 }
 
+// The screenshot client for scripts/capture.sh. No published jar includes it.
+sourceSets {
+	capture {
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+		compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+		runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
+		runtimeClasspath += sourceSets.client.runtimeClasspath
+	}
+}
+
+loom {
+	mods {
+		"duskward_capture" {
+			sourceSet sourceSets.capture
+		}
+	}
+	runs {
+		captureClient {
+			client()
+			name 'Duskward Capture Client'
+			source sourceSets.capture
+			runDir 'run'
+		}
+	}
+}
+
+tasks.named('check') {
+	dependsOn 'captureClasses'
+}
+
 fabricApi {
 	configureTests {
 		createSourceSet = true
