@@ -4,13 +4,16 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
 ### Added
 
-- `/duskward status` also shows your best streak, which is kept when a streak resets.
+- `/duskward status` now also shows your best streak. It is kept when a streak resets and is saved with the world.
 
 ### Changed
 
-- New pixel-art icon drawn from the Night Ember sprite.
+- The Duskward portal has a new animated pixel-art texture.
+- The mod has a new pixel-art icon.
 
 ## [0.2.0] - 2026-12-17
 
