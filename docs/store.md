@@ -15,25 +15,25 @@ Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Dusk
 
 Spawn timings, caps, scaling, the night bar and bonus drops are all in `config/duskward.json`, which the mod writes with defaults on first start.
 
-![A lit Duskward portal in a Duskslate frame with stairs, slabs and walls in the Overworld](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-portal.png)
+![A glowing Duskward portal in a Duskslate frame on a hillside in the Overworld, below snowy mountains](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-portal.png)
 
-A lit Duskward portal in the Overworld, framed with Duskslate blocks, walls, stairs, slabs and lanterns.
+A lit Duskward portal in the Overworld, in a Duskslate frame with a Night Ember on show beside it.
 
-![Duskslate blocks, walls, stairs and slabs in a small build](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-duskslate.png)
+![A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, with sheep and a cow on the grass](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-duskslate.png)
 
-Duskslate blocks, walls, stairs and slabs in a small build.
+A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, when nothing hostile spawns.
 
-![Night 5 in the Duskward with hostile mobs, the night bar and chat showing the streak](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-night.png)
+![Night 5 in the Duskward with a zombie, husk, witch, skeleton, creeper, enderman and spider in front of the gatehouse](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-night.png)
 
-Night 5 in the Duskward, with hostile mobs, the night bar and `/duskward status` in chat.
+Night 5 in the Duskward, with armoured mobs, the night bar and `/duskward status` in chat.
 
-![Night 11 in the Duskward with wither skeletons, blazes, pillagers, an evoker and a phantom](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-escalation.png)
+![Night 11 in the Duskward with an evoker, blazes, wither skeletons, a pillager and a phantom around the return portal](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-escalation.png)
 
-Night 11 in the Duskward, with later mobs unlocked by a longer streak.
+Night 11 at the return portal, with the evoker, blazes, wither skeletons, pillager and phantom that a longer streak brings.
 
-![Dawn in the Duskward after a survived night with the First Dawn advancement](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-dawn.png)
+![Sunrise over the return portal in the Duskward with the First Dawn advancement](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-dawn.png)
 
-Dawn after surviving a night in the Duskward, with the First Dawn advancement.
+Dawn after the first night survived, with the First Dawn advancement.
 
 ## Compatibility
 

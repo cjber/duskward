@@ -186,6 +186,8 @@ public final class DuskwardScreenshotMode {
               () -> startNight(server, Integer.parseInt(words[1]), Integer.parseInt(words[2])));
       case "dawn" -> server.executeBlocking(() -> passTime(server, Integer.parseInt(words[1])));
       case "mob" -> server.executeBlocking(() -> spawnMob(words));
+      // player <command>: a command the player types, with its reply in chat
+      case "player" -> client.player.connection.sendCommand(line.substring("player ".length()));
       case "stop" -> stop(client, null);
       default ->
           server.executeBlocking(() ->

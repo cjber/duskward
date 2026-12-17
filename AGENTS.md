@@ -10,7 +10,7 @@ https://peon.gg/requests/25.
 ./gradlew spotlessApply                    # format (google-java-format)
 ./gradlew spotlessCheck build              # format, compile with -Xlint:all -Werror, unit tests, jar in build/libs
 ./gradlew runGametest                      # headless server game tests (alias of runGameTest)
-scripts/capture.sh                         # rebuild docs/screenshots on Xvfb from a fixed-seed world
+scripts/capture.sh                         # rebuild docs/screenshots by playing scripts/gallery.scene on Xvfb
 uv run tools/make_art.py                   # redraw the icon and the animated portal texture
 ./gradlew runClient                        # the game with the mod loaded
 ```
