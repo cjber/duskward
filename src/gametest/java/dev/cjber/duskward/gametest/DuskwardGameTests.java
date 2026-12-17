@@ -246,6 +246,9 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Leaving the Duskward did not reset the streak");
     }
+    if (state.getBest(player.getUUID()) != 1) {
+      helper.fail("Best streak was lost when the streak reset: " + state.getBest(player.getUUID()));
+    }
     overworld.setDayTime(1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     overworld.setDayTime(14000);

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/icon.png" width="96" height="96" alt=""></p>
+<p align="center"><img src="media/icon-400.png" width="96" height="96" alt=""></p>
 
 # Duskward
 
@@ -15,16 +15,29 @@ A lit Duskward portal in the Overworld, framed with Duskslate blocks, walls, sta
 
 ## How it works
 
-| | |
-|---|---|
-| **The Duskward** | A separate plains dimension with an Overworld sky. Nothing hostile spawns during the day, and dawn clears the mobs that spawned at night. |
-| **Escalating nights** | The first night brings zombies, skeletons and spiders. Every night you survive raises your streak, so the next night spawns more mobs, faster, with more health and damage, better gear and new mobs. Creepers arrive on night 2, husks on night 3, witches on night 4, endermen on night 5, phantoms on night 6, blazes on night 7, pillagers on night 8, wither skeletons on night 9 and evokers on night 11. |
-| **Streak** | Survive from dusk to dawn in the Duskward to raise your streak by one. Players who arrive after nightfall are not credited. Leaving the dimension or dying resets your streak to zero. |
-| **Night bar** | During the night, a boss bar shows the current night number and how much of the night remains. It disappears at dawn. Set `showBossBar` to `false` in the config to turn it off. |
-| **Bonus drops** | Duskward mobs have a chance to drop an amethyst shard when killed. The chance rises with the night number up to a cap. |
-| **Portal** | Craft Duskslate from obsidian and amethyst shards, build a rectangular frame of Duskslate (2 to 4 blocks wide, 3 to 5 blocks high inside), then right-click any frame block with a Night Ember. Stand in the portal to travel. The arrival platform has a return portal. |
-| **Building set** | Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutter recipes. |
-| **Advancements** | Follow the Duskward tab: enter the dimension, light a portal, get Duskslate and survive 1, 7 and 14 nights. |
+The Duskward is a plains dimension under an Overworld sky. Nothing hostile spawns during the day, and dawn clears every mob left from the night.
+
+Each night you survive from dusk to dawn adds one to your streak. A higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited, and leaving the dimension or dying resets the streak to zero. Your best streak is kept and shown by `/duskward status`.
+
+New mobs join as the streak grows:
+
+- Night 1: zombies, skeletons and spiders
+- Night 2: creepers
+- Night 3: husks
+- Night 4: witches
+- Night 5: endermen
+- Night 6: phantoms
+- Night 7: blazes
+- Night 8: pillagers
+- Night 9: wither skeletons
+- Night 11: evokers
+
+Other things you will meet:
+
+- A boss bar shows the current night number and how much of the night is left. Set `showBossBar` to `false` to hide it.
+- Duskward mobs sometimes drop an amethyst shard, more often on later nights up to a cap.
+- Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutter recipes.
+- Advancements cover entering the dimension, lighting a portal, getting Duskslate and surviving 1, 7 and 14 nights.
 
 ## Screenshots
 
@@ -50,7 +63,7 @@ Dawn after surviving a night in the Duskward, with the First Dawn advancement.
 2. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Stairs, slabs and walls use the normal stone recipes or a stonecutter.
 3. Build a rectangular Duskslate frame with 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with a Night Ember.
 4. Step into the portal. The arrival platform in the Duskward has a return portal that takes you back where you came from.
-5. Run `/duskward status` in game to see your current streak and the next night number.
+5. Run `/duskward status` in game to see your current streak, your best streak and the next night number.
 
 The Night Ember loses one durability each time it lights a portal.
 
@@ -89,7 +102,7 @@ Needs Minecraft 1.20.1 with [Fabric Loader](https://fabricmc.net/use/) and [Fabr
 
 ## Compatibility
 
-- Requires Java 17 or newer and Fabric API.
+- Minecraft 1.20.1 only, with Java 17 or newer and Fabric API.
 - Works in singleplayer and on multiplayer servers. Install the mod on the server and on every client that joins it, because the block, item and dimension registry entries must match on both sides.
 - Streaks and return points are saved per player and survive a save and reload. Removing the mod leaves existing worlds loadable; Duskward blocks and the portal disappear from those worlds.
 - The Duskward shares the Overworld day and night clock. Sleeping or running `/time` in the Overworld also changes the time in the Duskward.
