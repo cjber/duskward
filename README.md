@@ -9,9 +9,9 @@ Duskward is a Fabric mod for Minecraft 1.20.1 that adds a separate dimension whi
 
 **Download on [Modrinth](https://modrinth.com/mod/duskward) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nightward)**
 
-![A glowing Duskward portal in a Duskslate frame on a hillside in the Overworld, below snowy mountains](docs/screenshots/duskward-portal.png)
+![A lit Duskward portal in a Duskslate frame at dusk, with lanterns beside a Duskslate path, a cherry tree behind and snowy mountains beyond](docs/screenshots/duskward-portal.png)
 
-A lit Duskward portal in the Overworld, in a Duskslate frame with a Night Ember on show beside it.
+A lit Duskward portal in a Duskslate frame at dusk in the Overworld, with a Night Ember on show beside it.
 
 ## How it works
 

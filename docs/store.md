@@ -15,9 +15,9 @@ Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Dusk
 
 Spawn timings, caps, scaling, the night bar and bonus drops are all in `config/duskward.json`, which the mod writes with defaults on first start.
 
-![A glowing Duskward portal in a Duskslate frame on a hillside in the Overworld, below snowy mountains](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-portal.png)
+![A lit Duskward portal in a Duskslate frame at dusk, with lanterns beside a Duskslate path, a cherry tree behind and snowy mountains beyond](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-portal.png)
 
-A lit Duskward portal in the Overworld, in a Duskslate frame with a Night Ember on show beside it.
+A lit Duskward portal in a Duskslate frame at dusk in the Overworld, with a Night Ember on show beside it.
 
 ![A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, with sheep and a cow on the grass](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-duskslate.png)
 

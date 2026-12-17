@@ -11,13 +11,13 @@ weather clear
 time set 3000
 hud off
 
+# The Overworld portal at dusk, on a grassy crest below a cherry tree. The frame, path and lanterns
+# are placed here, and brightness 0.5 lets the lanterns and the portal carry the light.
 brightness 0.5
-# Scout d
 origin minecraft:overworld -1130 118 -319
-camera 8.4 4.9 15 1.3 3.8 0 47
+camera 4 3 13 0.6 4.3 0 47
 wait 200
 cull
-clone -1135 112 -322 -1116 128 -300 -1135 182 -322
 fill ~-9 ~-4 ~-2 ~12 ~7 ~18 minecraft:air replace minecraft:tall_grass
 fill ~-9 ~-4 ~-2 ~12 ~7 ~18 minecraft:air replace minecraft:grass
 fill ~-4 ~1 ~-1 ~7 ~8 ~3 minecraft:air
@@ -112,175 +112,14 @@ setblock ~-1 ~2 ~1 minecraft:lantern
 setblock ~4 ~2 ~1 minecraft:lantern
 setblock ~8 ~3 ~6 duskward:duskslate_wall
 setblock ~8 ~4 ~6 minecraft:lantern
-kill @e[type=item]
-camera 8.4 4.9 15 1.3 3.8 0 47
-wait 60
-time set 12900
-wait 40
-shot scout-d1-1
-time set 13200
-wait 40
-shot scout-d1-2
 setblock ~5 ~2 ~8 duskward:duskslate_wall
 setblock ~5 ~3 ~8 minecraft:lantern
-camera 4 3 13 0.6 4.3 0 47
-wait 60
-time set 13050
-wait 40
-shot scout-e1-1
-time set 13350
-wait 40
-shot scout-e1-2
-clone -1135 182 -322 -1116 198 -300 -1135 112 -322
-fill -1135 182 -322 -1116 198 -300 minecraft:air
-kill @e[type=item_frame]
-# Scout a
-origin minecraft:overworld -1131 119 -311
-camera 11.5 4 2.3 0 3.3 -0.4 54
-wait 200
-cull
-fill ~-2 ~-4 ~-12 ~18 ~7 ~9 minecraft:air replace minecraft:tall_grass
-fill ~-2 ~-4 ~-12 ~18 ~7 ~9 minecraft:air replace minecraft:grass
-fill ~-1 ~1 ~4 ~3 ~8 ~-7 minecraft:air
-fill ~ ~-5 ~3 ~ ~ ~-6 duskward:duskslate
-fill ~1 ~-5 ~1 ~2 ~ ~-4 duskward:duskslate
-fill ~ ~ ~1 ~ ~6 ~-4 duskward:duskslate
-fill ~ ~1 ~ ~ ~5 ~-3 duskward:duskward_portal[axis=z]
-fill ~ ~7 ~ ~ ~7 ~-3 duskward:duskslate_slab
-setblock ~ ~7 ~1 duskward:duskslate_wall
-setblock ~ ~8 ~1 minecraft:lantern
-setblock ~ ~7 ~-4 duskward:duskslate_wall
-setblock ~ ~8 ~-4 minecraft:lantern
-fill ~ ~1 ~2 ~ ~4 ~2 duskward:duskslate
-setblock ~ ~5 ~2 duskward:duskslate_stairs[facing=north]
-fill ~ ~1 ~-5 ~ ~3 ~-5 duskward:duskslate
-setblock ~ ~4 ~-5 duskward:duskslate_stairs[facing=south]
-fill ~ ~1 ~3 ~ ~2 ~3 duskward:duskslate
-setblock ~ ~3 ~3 duskward:duskslate_stairs[facing=north]
-setblock ~ ~1 ~-6 duskward:duskslate
-setblock ~ ~2 ~-6 duskward:duskslate_stairs[facing=south]
-fill ~1 ~1 ~ ~1 ~1 ~-3 duskward:duskslate_slab
-setblock ~1 ~1 ~1 duskward:duskslate_stairs[facing=west]
-setblock ~1 ~1 ~-4 duskward:duskslate_stairs[facing=west]
-fill ~3 ~1 ~-1 ~3 ~3 ~-1 minecraft:air
-setblock ~3 ~ ~-1 duskward:duskslate
-fill ~3 ~1 ~-2 ~3 ~3 ~-2 minecraft:air
-setblock ~3 ~ ~-2 duskward:duskslate
-fill ~4 ~1 ~-1 ~4 ~3 ~-1 minecraft:air
-setblock ~4 ~ ~-1 duskward:duskslate
-fill ~4 ~1 ~-2 ~4 ~3 ~-2 minecraft:air
-setblock ~4 ~ ~-2 duskward:duskslate
-setblock ~4 ~1 ~-4 duskward:duskslate_wall
-setblock ~4 ~2 ~-4 minecraft:lantern
-fill ~5 ~1 ~-1 ~5 ~3 ~-1 minecraft:air
-setblock ~5 ~ ~-1 duskward:duskslate
-fill ~5 ~1 ~-2 ~5 ~3 ~-2 minecraft:air
-setblock ~5 ~ ~-2 duskward:duskslate
-fill ~6 ~1 ~-1 ~6 ~3 ~-1 minecraft:air
-setblock ~6 ~ ~-1 duskward:duskslate
-fill ~6 ~1 ~-2 ~6 ~3 ~-2 minecraft:air
-setblock ~6 ~ ~-2 duskward:duskslate
-fill ~7 ~1 ~-1 ~7 ~3 ~-1 minecraft:air
-setblock ~7 ~ ~-1 duskward:duskslate
-fill ~7 ~1 ~-2 ~7 ~3 ~-2 minecraft:air
-setblock ~7 ~ ~-2 duskward:duskslate
-fill ~8 ~1 ~-1 ~8 ~3 ~-1 minecraft:air
-setblock ~8 ~ ~-1 duskward:duskslate
-fill ~8 ~1 ~-2 ~8 ~3 ~-2 minecraft:air
-setblock ~8 ~ ~-2 duskward:duskslate
-setblock ~8 ~1 ~1 duskward:duskslate_wall
-setblock ~8 ~2 ~1 minecraft:lantern
-fill ~9 ~2 ~-1 ~9 ~4 ~-1 minecraft:air
-setblock ~9 ~1 ~-1 duskward:duskslate_stairs[facing=east]
-fill ~9 ~2 ~-2 ~9 ~4 ~-2 minecraft:air
-setblock ~9 ~1 ~-2 duskward:duskslate_stairs[facing=east]
-fill ~10 ~2 ~-1 ~10 ~4 ~-1 minecraft:air
-setblock ~10 ~1 ~-1 duskward:duskslate
-fill ~10 ~2 ~-2 ~10 ~4 ~-2 minecraft:air
-setblock ~10 ~1 ~-2 duskward:duskslate
-fill ~11 ~3 ~-1 ~11 ~5 ~-1 minecraft:air
-setblock ~11 ~2 ~-1 duskward:duskslate_stairs[facing=east]
-fill ~11 ~3 ~-2 ~11 ~5 ~-2 minecraft:air
-setblock ~11 ~2 ~-2 duskward:duskslate_stairs[facing=east]
-fill ~12 ~3 ~-1 ~12 ~5 ~-1 minecraft:air
-setblock ~12 ~2 ~-1 duskward:duskslate
-fill ~12 ~3 ~-2 ~12 ~5 ~-2 minecraft:air
-setblock ~12 ~2 ~-2 duskward:duskslate
-fill ~13 ~4 ~-1 ~13 ~6 ~-1 minecraft:air
-setblock ~13 ~3 ~-1 duskward:duskslate_stairs[facing=east]
-fill ~13 ~4 ~-2 ~13 ~6 ~-2 minecraft:air
-setblock ~13 ~3 ~-2 duskward:duskslate_stairs[facing=east]
-fill ~14 ~5 ~-1 ~14 ~7 ~-1 minecraft:air
-setblock ~14 ~4 ~-1 duskward:duskslate_stairs[facing=east]
-fill ~14 ~5 ~-2 ~14 ~7 ~-2 minecraft:air
-setblock ~14 ~4 ~-2 duskward:duskslate_stairs[facing=east]
-fill ~15 ~5 ~-1 ~15 ~7 ~-1 minecraft:air
-setblock ~15 ~4 ~-1 duskward:duskslate
-fill ~15 ~5 ~-2 ~15 ~7 ~-2 minecraft:air
-setblock ~15 ~4 ~-2 duskward:duskslate
-fill ~4 ~1 ~4 ~4 ~2 ~4 duskward:duskslate
-setblock ~4 ~3 ~4 minecraft:lantern
-summon minecraft:item_frame ~5 ~2 ~4 {Facing:5b,Fixed:1b,Item:{id:"duskward:night_ember",Count:1b}}
-setblock ~5 ~1 ~ minecraft:pink_petals[flower_amount=4]
-setblock ~4 ~1 ~-4 minecraft:pink_petals[flower_amount=3]
-setblock ~6 ~1 ~-5 minecraft:pink_petals[flower_amount=4]
-setblock ~8 ~1 ~1 minecraft:pink_petals[flower_amount=4]
-setblock ~8 ~1 ~-3 minecraft:pink_petals[flower_amount=2]
-setblock ~10 ~2 ~ minecraft:pink_petals[flower_amount=3]
-setblock ~1 ~2 ~1 minecraft:lantern
-setblock ~1 ~2 ~-4 minecraft:lantern
-setblock ~5 ~1 ~-5 duskward:duskslate_wall
-setblock ~5 ~2 ~-5 minecraft:lantern
-clone -1113 118 -351 -1101 127 -345 -1143 120 -306 filtered #minecraft:leaves
-clone -1113 118 -351 -1101 127 -345 -1143 120 -306 filtered #minecraft:logs
 kill @e[type=item]
-camera 11.5 4 2.3 0 3.3 -0.4 54
+time set 13050
 wait 60
-time set 13000
-wait 40
-shot scout-a1-1
-time set 13200
-wait 40
-shot scout-a1-2
+shot duskward-portal
 brightness 1
 time set 3000
-
-# The Overworld portal, on a shelf below a cherry grove.
-origin minecraft:overworld -1117 111 -355
-camera -3.3 3.8 10.5 0.8 3 0 55
-wait 400
-fill ~-4 ~1 ~-1 ~4 ~9 ~11 minecraft:air
-fill ~-4 ~ ~-1 ~4 ~ ~9 minecraft:grass_block replace #minecraft:replaceable
-fill ~-4 ~ ~-1 ~4 ~ ~9 minecraft:grass_block replace minecraft:dirt
-fill ~-2 ~ ~ ~2 ~5 ~ duskward:duskslate
-fill ~-1 ~1 ~ ~1 ~4 ~ duskward:duskward_portal[axis=x]
-fill ~-1 ~6 ~ ~1 ~6 ~ duskward:duskslate_slab
-setblock ~-2 ~6 ~ duskward:duskslate_wall
-setblock ~2 ~6 ~ duskward:duskslate_wall
-setblock ~-2 ~7 ~ minecraft:lantern
-setblock ~2 ~7 ~ minecraft:lantern
-fill ~-3 ~1 ~ ~-3 ~3 ~ duskward:duskslate
-fill ~3 ~1 ~ ~3 ~2 ~ duskward:duskslate
-setblock ~-3 ~4 ~ duskward:duskslate_stairs[facing=east]
-setblock ~3 ~3 ~ duskward:duskslate_stairs[facing=west]
-setblock ~-4 ~1 ~ duskward:duskslate_stairs[facing=east]
-setblock ~4 ~1 ~ duskward:duskslate_wall
-fill ~-1 ~ ~1 ~1 ~ ~9 duskward:duskslate
-fill ~-1 ~1 ~1 ~1 ~1 ~1 duskward:duskslate_slab
-setblock ~-2 ~1 ~1 duskward:duskslate_stairs[facing=north]
-setblock ~2 ~1 ~1 duskward:duskslate_stairs[facing=north]
-fill ~-4 ~1 ~4 ~-4 ~2 ~4 duskward:duskslate
-setblock ~-4 ~3 ~4 minecraft:lantern
-setblock ~3 ~1 ~4 duskward:duskslate_wall
-setblock ~3 ~2 ~4 minecraft:lantern
-setblock ~-3 ~1 ~2 minecraft:pink_petals[flower_amount=4]
-setblock ~-2 ~1 ~5 minecraft:pink_petals[flower_amount=3]
-setblock ~3 ~1 ~2 minecraft:pink_petals[flower_amount=4]
-setblock ~2 ~1 ~6 minecraft:pink_petals[flower_amount=4]
-setblock ~3 ~1 ~7 minecraft:pink_petals[flower_amount=2]
-summon minecraft:item_frame ~-4 ~2 ~5 {Facing:3b,Fixed:1b,Item:{id:"duskward:night_ember",Count:1b}}
-kill @e[type=item]
-shot duskward-portal
 
 # A Duskslate gatehouse in the Duskward by day.
 origin duskward:duskward -26 63 -14
