@@ -41,6 +41,10 @@ test {
 	useJUnitPlatform()
 }
 
+tasks.register('runGametest') {
+	dependsOn 'runGameTest'
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version
