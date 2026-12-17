@@ -123,8 +123,8 @@ time set 3000
 
 # A Duskslate gatehouse in the Duskward at sunset, before night falls at 13000.
 origin duskward:duskward -26 63 -14
-time set 12250
-camera 3.2 2 16 0 4.6 -2 62
+time set 12950
+camera 0.8 1.9 17 0 4.6 -2 62
 wait 100
 fill ~-14 ~1 ~-5 ~14 ~3 ~16 minecraft:air
 fill ~-14 ~ ~-5 ~14 ~ ~16 minecraft:grass_block replace minecraft:dirt
@@ -179,15 +179,15 @@ fill ~-3 ~1 ~5 ~-3 ~2 ~5 duskward:duskslate_wall
 setblock ~-3 ~3 ~5 minecraft:lantern
 fill ~3 ~1 ~5 ~3 ~2 ~5 duskward:duskslate_wall
 setblock ~3 ~3 ~5 minecraft:lantern
-fill ~-2 ~1 ~10 ~-2 ~2 ~10 duskward:duskslate_wall
-setblock ~-2 ~3 ~10 minecraft:lantern
-fill ~2 ~1 ~10 ~2 ~2 ~10 duskward:duskslate_wall
-setblock ~2 ~3 ~10 minecraft:lantern
+fill ~-3 ~1 ~10 ~-3 ~2 ~10 duskward:duskslate_wall
+setblock ~-3 ~3 ~10 minecraft:lantern
+fill ~3 ~1 ~10 ~3 ~2 ~10 duskward:duskslate_wall
+setblock ~3 ~3 ~10 minecraft:lantern
 cull
 wait 20
 shot duskward-duskslate
-time set 12650
-camera -5.5 2.3 14 1.5 4.4 -2 58
+time set 12850
+camera 9.5 2.2 13 -3 4.5 -3 62
 wait 40
 shot gatehouse-b
 time set 3000
