@@ -21,17 +21,17 @@
   "gallery": [
     {
       "file": "docs/screenshots/duskward-portal.png",
-      "title": "A lit Duskward portal in the Overworld, in a Duskslate frame with a Night Ember on show beside it.",
+      "title": "A lit Duskward portal in a Duskslate frame at dusk in the Overworld, with a Night Ember on show beside it.",
       "featured": true
     },
     {
       "file": "docs/screenshots/duskward-duskslate.png",
-      "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward by day, when nothing hostile spawns.",
+      "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls and hostile mobs start to spawn.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-night.png",
-      "title": "Night 5 in the Duskward, with hostile mobs, the night bar and /duskward status in chat.",
+      "title": "Night 5 in the Duskward with its night bar, and zombies, a skeleton, a spider and a creeper placed for the shot.",
       "featured": false
     },
     {

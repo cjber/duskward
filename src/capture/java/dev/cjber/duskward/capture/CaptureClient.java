@@ -178,6 +178,8 @@ public final class CaptureClient implements ClientModInitializer {
           player.teleportTo(level, eye.x, eye.y - player.getEyeHeight(), eye.z, angles.y, angles.x);
         });
       }
+      // brightness <0 to 1>: the video setting, which starts at its brightest
+      case "brightness" -> client.options.gamma().set(Double.parseDouble(words[1]));
       case "hud" -> client.options.hideGui = words[1].equals("off");
       case "arrival" -> server.executeBlocking(() -> DuskwardPortalHelper.ensureArrival(server));
       case "clear" -> {
