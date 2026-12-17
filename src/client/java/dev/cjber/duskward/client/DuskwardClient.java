@@ -9,6 +9,5 @@ public final class DuskwardClient implements ClientModInitializer {
   @Override
   public void onInitializeClient() {
     BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DUSKWARD_PORTAL, RenderType.translucent());
-    DuskwardScreenshotMode.init();
   }
 }

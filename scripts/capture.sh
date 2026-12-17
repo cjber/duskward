@@ -28,7 +28,7 @@ trap cleanup EXIT INT TERM
 
 setsid env DUSKWARD_SCREENSHOT="$scene" LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
   timeout --signal=TERM --kill-after=15s 1500s \
-  xvfb-run -a -s "-screen 0 1920x1080x24" nice ./gradlew --no-daemon runClient --console=plain \
+  xvfb-run -a -s "-screen 0 1920x1080x24" nice ./gradlew --no-daemon runCaptureClient --console=plain \
   > run/capture.log 2>&1 &
 pid=$!
 if ! wait "$pid"; then

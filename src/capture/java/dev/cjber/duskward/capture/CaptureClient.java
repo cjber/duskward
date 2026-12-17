@@ -1,4 +1,4 @@
-package dev.cjber.duskward.client;
+package dev.cjber.duskward.capture;
 
 import dev.cjber.duskward.Duskward;
 import dev.cjber.duskward.config.DuskwardConfig;
@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -40,12 +41,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Plays the scene script named by DUSKWARD_SCREENSHOT in a fresh fixed-seed world and saves its
- * screenshots. Development aid only; it stays inactive otherwise.
+ * screenshots. It lives in the capture source set, outside the published jar.
  *
  * <p>A script line is one of the directives in {@link #run} or a Minecraft command, which runs at
  * the current origin. The client reads lines appended while it runs, until a line says stop.
  */
-public final class DuskwardScreenshotMode {
+public final class CaptureClient implements ClientModInitializer {
   private static final String WORLD_NAME = "duskward-capture";
   private static final long SEED = 20261217L;
   private static final int SCRIPT_TIMEOUT = 6000;
@@ -63,13 +64,12 @@ public final class DuskwardScreenshotMode {
   private static ServerLevel level;
   private static Vec3 origin;
 
-  private DuskwardScreenshotMode() {}
-
-  public static void init() {
+  @Override
+  public void onInitializeClient() {
     String path = System.getenv("DUSKWARD_SCREENSHOT");
     if (path != null) {
       script = Path.of(path);
-      ClientTickEvents.END_CLIENT_TICK.register(DuskwardScreenshotMode::tick);
+      ClientTickEvents.END_CLIENT_TICK.register(CaptureClient::tick);
     }
   }
 
@@ -195,7 +195,7 @@ public final class DuskwardScreenshotMode {
       case "mob" -> server.executeBlocking(() -> spawnMob(words));
       // player <command>: a command the player types, with its reply in chat
       case "player" -> client.player.connection.sendCommand(line.substring("player ".length()));
-      case "cull" -> server.executeBlocking(DuskwardScreenshotMode::cull);
+      case "cull" -> server.executeBlocking(CaptureClient::cull);
       case "stop" -> stop(client, null);
       default ->
           server.executeBlocking(() ->

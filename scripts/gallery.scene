@@ -1,5 +1,5 @@
 # Scenes for docs/screenshots. scripts/capture.sh plays them in the game; the directives are
-# described in DuskwardScreenshotMode.java, and every other line is a Minecraft command at the origin.
+# described in CaptureClient.java, and every other line is a Minecraft command at the origin.
 origin minecraft:overworld 0 80 0
 gamerule doDaylightCycle false
 gamerule doWeatherCycle false
@@ -35,8 +35,8 @@ fill ~-1 ~ ~1 ~1 ~ ~9 duskward:duskslate
 fill ~-1 ~1 ~1 ~1 ~1 ~1 duskward:duskslate_slab
 setblock ~-2 ~1 ~1 duskward:duskslate_stairs[facing=north]
 setblock ~2 ~1 ~1 duskward:duskslate_stairs[facing=north]
-setblock ~-3 ~1 ~4 duskward:duskslate_wall
-setblock ~-3 ~2 ~4 minecraft:lantern
+fill ~-4 ~1 ~4 ~-4 ~2 ~4 duskward:duskslate
+setblock ~-4 ~3 ~4 minecraft:lantern
 setblock ~3 ~1 ~4 duskward:duskslate_wall
 setblock ~3 ~2 ~4 minecraft:lantern
 setblock ~-3 ~1 ~2 minecraft:pink_petals[flower_amount=4]
@@ -44,7 +44,7 @@ setblock ~-2 ~1 ~5 minecraft:pink_petals[flower_amount=3]
 setblock ~3 ~1 ~2 minecraft:pink_petals[flower_amount=4]
 setblock ~2 ~1 ~6 minecraft:pink_petals[flower_amount=4]
 setblock ~3 ~1 ~7 minecraft:pink_petals[flower_amount=2]
-summon minecraft:item_frame ~3 ~2 ~1 {Facing:3b,Fixed:1b,Item:{id:"duskward:night_ember",Count:1b}}
+summon minecraft:item_frame ~-4 ~2 ~5 {Facing:3b,Fixed:1b,Item:{id:"duskward:night_ember",Count:1b}}
 kill @e[type=item]
 shot duskward-portal
 
@@ -128,8 +128,12 @@ setblock ~-2 ~1 ~-2 duskward:duskslate_wall
 setblock ~-2 ~2 ~-2 minecraft:lantern
 setblock ~3 ~1 ~-2 duskward:duskslate_wall
 setblock ~3 ~2 ~-2 minecraft:lantern
-fill ~-5 ~-1 ~4 ~5 ~3 ~9 minecraft:air replace minecraft:tall_grass
-fill ~-5 ~-1 ~4 ~5 ~3 ~9 minecraft:air replace minecraft:grass
+fill ~-9 ~-2 ~-6 ~-4 ~3 ~3 minecraft:air replace minecraft:tall_grass
+fill ~-9 ~-2 ~4 ~5 ~3 ~9 minecraft:air replace minecraft:tall_grass
+fill ~-9 ~-2 ~-6 ~-4 ~3 ~3 minecraft:air replace minecraft:grass
+fill ~-9 ~-2 ~4 ~5 ~3 ~9 minecraft:air replace minecraft:grass
+fill ~-9 ~-2 ~-6 ~-4 ~3 ~3 minecraft:air replace #minecraft:small_flowers
+fill ~-9 ~-2 ~4 ~5 ~3 ~9 minecraft:air replace #minecraft:small_flowers
 cull
 wait 100
 settle
@@ -144,15 +148,15 @@ shot duskward-dawn
 
 # Night 5 at the gatehouse.
 origin duskward:duskward -26 63 -14
-camera 1.8 3.2 14.2 1 2.6 0 50
+camera 1.8 3.2 16.5 1 3.2 0 50
 night 5 13250
-mob zombie 0.2 1 4.6 10 5
-mob husk -1 1 7.2 -20 5
-mob witch 2.2 1 7.2 10 5
-mob skeleton -4.2 1 4.6 -35 5
-mob creeper 4.9 1 6.4 25 5
-mob enderman -1.6 1 2.6 -10 5
-mob spider 7.6 1 3.6 35 5
+mob zombie 0.2 1 5.2 10 5
+mob husk -1 1 7.8 -20 5
+mob witch 2.2 1 7.8 10 5
+mob skeleton -4.2 1 5.2 -35 5
+mob creeper 4.9 1 7 25 5
+mob enderman -1.6 1 3.2 -10 5
+mob spider 7.6 1 4.2 35 5
 wait 100
 settle
 cull
