@@ -23,9 +23,9 @@ Set `version` in `gradle.properties`, move the `## [Unreleased]` notes under a d
 heading in CHANGELOG.md, merge, then push a signed tag: `git tag -s vx.y.z -m vx.y.z && git push origin vx.y.z`.
 `release.yml` checks the tag against `gradle.properties` and the `fabric.mod.json` version placeholder,
 builds the jar, publishes the GitHub release with the changelog notes and the jar attached, and uploads
-to CurseForge project 1879285 when the `CURSEFORGE_TOKEN` secret is set. The CurseForge description is
-`docs/store.md`, pasted by hand in Markdown mode after it changes; `docs/store.json` holds the store
-name, summary, Modrinth categories, loaders, game versions, licence, sides and the gallery list (file and caption). No Modrinth project exists yet; the user creates it.
+to CurseForge project 1879285 when the `CURSEFORGE_TOKEN` secret is set. The store description is
+`docs/store.md`; `docs/store.json` holds the store name, summary, Modrinth categories, loaders, game versions,
+licence, sides and the gallery list (file and title). `store-drift.yml` compares this copy with the live store pages and reports any difference in the `store-drift` issue. No Modrinth project exists yet; the user creates it.
 
 ## Conventions
 

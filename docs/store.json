@@ -20,27 +20,27 @@
   "gallery": [
     {
       "file": "docs/screenshots/duskward-portal.png",
-      "caption": "A lit Duskward portal in the Overworld, framed with Duskslate blocks, walls, stairs, slabs and lanterns.",
+      "title": "A lit Duskward portal in the Overworld, framed with Duskslate blocks, walls, stairs, slabs and lanterns.",
       "featured": true
     },
     {
       "file": "docs/screenshots/duskward-duskslate.png",
-      "caption": "Duskslate blocks, walls, stairs and slabs in a small build.",
+      "title": "Duskslate blocks, walls, stairs and slabs in a small build.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-night.png",
-      "caption": "Night 5 in the Duskward, with hostile mobs, the night bar and /duskward status in chat.",
+      "title": "Night 5 in the Duskward, with hostile mobs, the night bar and /duskward status in chat.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-escalation.png",
-      "caption": "Night 11 in the Duskward, with later mobs unlocked by a longer streak.",
+      "title": "Night 11 in the Duskward, with later mobs unlocked by a longer streak.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-dawn.png",
-      "caption": "Dawn after surviving a night in the Duskward, with the First Dawn advancement.",
+      "title": "Dawn after surviving a night in the Duskward, with the First Dawn advancement.",
       "featured": false
     }
   ]
