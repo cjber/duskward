@@ -1,5 +1,27 @@
 {
   "block.duskward.duskslate": "Duskslate",
+  "block.duskward.duskslate_stairs": "Duskslate Stairs",
+  "block.duskward.duskslate_slab": "Duskslate Slab",
+  "block.duskward.duskslate_wall": "Duskslate Wall",
   "block.duskward.duskward_portal": "Duskward Portal",
-  "item.duskward.night_ember": "Night Ember"
+  "item.duskward.night_ember": "Night Ember",
+  "boss.duskward.night": "Night %s",
+  "command.duskward.status.in": "You are in the Duskward. Nights survived: %s. Next night: %s.",
+  "command.duskward.status.out": "You are outside the Duskward. Nights survived: %s. Next night: %s.",
+  "message.duskward.nightfall": "Night %s falls on the Duskward.",
+  "message.duskward.dawn": "Dawn breaks. You survived night %s in the Duskward.",
+  "message.duskward.left": "You left the Duskward. Your streak of %s nights is over.",
+  "message.duskward.entered": "Welcome to the Duskward. Survive the night to raise your streak.",
+  "advancements.duskward.root.title": "The Duskward",
+  "advancements.duskward.root.description": "Step through a Duskslate portal into the Duskward.",
+  "advancements.duskward.light_the_way.title": "Light the Way",
+  "advancements.duskward.light_the_way.description": "Light a Duskslate frame with a Night Ember.",
+  "advancements.duskward.duskslate.title": "Set in Stone",
+  "advancements.duskward.duskslate.description": "Get a block of Duskslate.",
+  "advancements.duskward.first_dawn.title": "First Dawn",
+  "advancements.duskward.first_dawn.description": "Survive your first night in the Duskward.",
+  "advancements.duskward.one_week.title": "One Week",
+  "advancements.duskward.one_week.description": "Survive seven nights in the Duskward.",
+  "advancements.duskward.two_weeks.title": "Two Weeks",
+  "advancements.duskward.two_weeks.description": "Survive fourteen nights in the Duskward."
 }

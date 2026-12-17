@@ -13,6 +13,13 @@ import net.minecraft.world.item.Item;
 public final class ModItems {
   public static final Item DUSKSLATE =
       register("duskslate", new BlockItem(ModBlocks.DUSKSLATE, new Item.Properties()));
+  public static final Item DUSKSLATE_STAIRS =
+      register(
+          "duskslate_stairs", new BlockItem(ModBlocks.DUSKSLATE_STAIRS, new Item.Properties()));
+  public static final Item DUSKSLATE_SLAB =
+      register("duskslate_slab", new BlockItem(ModBlocks.DUSKSLATE_SLAB, new Item.Properties()));
+  public static final Item DUSKSLATE_WALL =
+      register("duskslate_wall", new BlockItem(ModBlocks.DUSKSLATE_WALL, new Item.Properties()));
   public static final Item NIGHT_EMBER =
       register("night_ember", new NightEmberItem(new Item.Properties().stacksTo(1).durability(64)));
 
@@ -25,7 +32,12 @@ public final class ModItems {
 
   public static void init() {
     ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.BUILDING_BLOCKS)
-        .register(entries -> entries.accept(DUSKSLATE));
+        .register(entries -> {
+          entries.accept(DUSKSLATE);
+          entries.accept(DUSKSLATE_STAIRS);
+          entries.accept(DUSKSLATE_SLAB);
+          entries.accept(DUSKSLATE_WALL);
+        });
     ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
         .register(entries -> entries.accept(NIGHT_EMBER));
   }

@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "duskward:duskslate_stairs"
+    },
+    "title": {
+      "translate": "advancements.duskward.first_dawn.title"
+    },
+    "description": {
+      "translate": "advancements.duskward.first_dawn.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true,
+  "parent": "duskward:root"
+}

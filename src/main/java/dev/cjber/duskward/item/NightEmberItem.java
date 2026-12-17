@@ -1,7 +1,9 @@
 package dev.cjber.duskward.item;
 
+import dev.cjber.duskward.world.DuskwardAdvancements;
 import dev.cjber.duskward.world.DuskwardPortalHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -28,6 +30,9 @@ public class NightEmberItem extends Item {
     BlockPos clicked = context.getClickedPos();
     if (!DuskwardPortalHelper.tryLight(level, clicked)) {
       return InteractionResult.PASS;
+    }
+    if (player instanceof ServerPlayer serverPlayer) {
+      DuskwardAdvancements.award(serverPlayer, DuskwardAdvancements.LIGHT_THE_WAY);
     }
     if (!player.isCreative()) {
       ItemStack stack = context.getItemInHand();

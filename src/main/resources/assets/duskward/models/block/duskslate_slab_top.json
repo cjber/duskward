@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "duskward:block/duskslate",
+    "side": "duskward:block/duskslate",
+    "top": "duskward:block/duskslate"
+  }
+}

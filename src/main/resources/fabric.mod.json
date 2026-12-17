@@ -8,9 +8,9 @@
 		"cjber"
 	],
 	"contact": {
-		"homepage": "https://peon.gg/requests/25",
-		"sources": "https://github.com/cjber/nightward",
-		"issues": "https://github.com/cjber/nightward/issues"
+		"homepage": "https://github.com/cjber/duskward",
+		"sources": "https://github.com/cjber/duskward",
+		"issues": "https://github.com/cjber/duskward/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/duskward/icon.png",

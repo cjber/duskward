@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,8 +25,34 @@ import net.minecraft.world.phys.AABB;
 /** Spawns and clears the Duskward's escalating hostile mobs. */
 public final class DuskwardSpawner {
   public static final String MOB_TAG = "duskward_mob";
+  private static final String NIGHT_TAG_PREFIX = "duskward_night_";
 
   private DuskwardSpawner() {}
+
+  public static String nightTag(int night) {
+    return NIGHT_TAG_PREFIX + Math.max(1, night);
+  }
+
+  public static int storedNight(Mob mob) {
+    for (String tag : mob.getTags()) {
+      if (tag.startsWith(NIGHT_TAG_PREFIX)) {
+        try {
+          return Math.max(1, Integer.parseInt(tag.substring(NIGHT_TAG_PREFIX.length())));
+        } catch (NumberFormatException ignored) {
+          return 1;
+        }
+      }
+    }
+    return 1;
+  }
+
+  public static void dropBonusLoot(ServerLevel level, Mob mob) {
+    ItemEntity drop =
+        new ItemEntity(
+            level, mob.getX(), mob.getY() + 0.5, mob.getZ(), new ItemStack(Items.AMETHYST_SHARD));
+    drop.setDefaultPickUpDelay();
+    level.addFreshEntity(drop);
+  }
 
   public static int spawnCycleForPlayer(
       ServerLevel level,
@@ -66,6 +93,7 @@ public final class DuskwardSpawner {
     for (net.minecraft.world.entity.Entity passenger : mob.getSelfAndPassengers().toList()) {
       if (passenger instanceof Mob part) {
         part.addTag(MOB_TAG);
+        part.addTag(nightTag(night));
         applyEscalation(part, night, config, random);
       }
     }
@@ -142,8 +170,11 @@ public final class DuskwardSpawner {
       case HUSK -> EntityType.HUSK;
       case WITCH -> EntityType.WITCH;
       case ENDERMAN -> EntityType.ENDERMAN;
+      case PHANTOM -> EntityType.PHANTOM;
       case BLAZE -> EntityType.BLAZE;
+      case PILLAGER -> EntityType.PILLAGER;
       case WITHER_SKELETON -> EntityType.WITHER_SKELETON;
+      case EVOKER -> EntityType.EVOKER;
     };
   }
 

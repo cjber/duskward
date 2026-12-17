@@ -29,19 +29,11 @@ public final class DuskwardCommand {
     ServerPlayer player = source.getPlayerOrException();
     int nights = DuskwardState.get(source.getServer()).getNights(player.getUUID());
     int nextNight = Escalation.nightNumber(nights);
-    String where =
-        DuskwardTracker.isInDuskward(player) ? "in the Duskward" : "outside the Duskward";
-    source.sendSuccess(
-        () ->
-            Component.literal(
-                "You are "
-                    + where
-                    + ". Nights survived: "
-                    + nights
-                    + ". Next night: "
-                    + nextNight
-                    + "."),
-        false);
+    String key =
+        DuskwardTracker.isInDuskward(player)
+            ? "command.duskward.status.in"
+            : "command.duskward.status.out";
+    source.sendSuccess(() -> Component.translatable(key, nights, nextNight), false);
     return nights;
   }
 }

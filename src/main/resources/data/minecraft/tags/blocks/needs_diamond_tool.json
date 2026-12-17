@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "duskward:duskslate"
+    "duskward:duskslate",
+    "duskward:duskslate_stairs",
+    "duskward:duskslate_slab",
+    "duskward:duskslate_wall"
   ]
 }
