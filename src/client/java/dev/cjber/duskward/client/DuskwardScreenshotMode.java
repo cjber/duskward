@@ -56,6 +56,7 @@ public final class DuskwardScreenshotMode {
   private static int nextLine;
   private static int idleTicks;
   private static int waitTicks;
+  private static boolean settling;
   private static String pendingShot;
   private static int settledTicks;
   private static int loadedChunks;
@@ -89,6 +90,8 @@ public final class DuskwardScreenshotMode {
       stop(client, "no progress after line " + nextLine);
     } else if (waitTicks > 0) {
       waitTicks--;
+    } else if (settling) {
+      settling = settledTicks < SETTLED_TICKS;
     } else if (pendingShot != null) {
       if (settledTicks >= SETTLED_TICKS) {
         Screenshot.grab(
@@ -182,6 +185,8 @@ public final class DuskwardScreenshotMode {
         client.getToasts().clear();
       }
       case "wait" -> waitTicks = Integer.parseInt(words[1]);
+      // settle: waits for the view to finish loading, before a message that fades
+      case "settle" -> settling = true;
       case "shot" -> pendingShot = words[1];
       case "night" ->
           server.executeBlocking(
