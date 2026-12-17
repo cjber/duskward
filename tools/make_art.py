@@ -17,6 +17,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/duskward"
 BACKGROUND = (24, 20, 46, 255)  # the dark end of the Duskslate texture
+ICON_FILL = 0.85  # share of the icon the sprite may take up
 GRID = 16
 
 PORTAL_COLOURS = {
@@ -59,26 +60,20 @@ def portal() -> Image.Image:
     return strip
 
 
-def icon() -> Image.Image:
+def icon(size: int) -> Image.Image:
     sprite = Image.open(ASSETS / "textures/item/night_ember.png").convert("RGBA")
     box = sprite.getbbox()
     cropped = sprite.crop(box)
-    canvas = Image.new("RGBA", (GRID, GRID), BACKGROUND)
-    left = (GRID - cropped.width) // 2
-    top = (GRID - cropped.height) // 2
-    canvas.alpha_composite(cropped, (left, top))
+    scale = int(size * ICON_FILL) // max(cropped.size)
+    scaled = cropped.resize((cropped.width * scale, cropped.height * scale), Image.NEAREST)
+    canvas = Image.new("RGBA", (size, size), BACKGROUND)
+    canvas.alpha_composite(scaled, ((size - scaled.width) // 2, (size - scaled.height) // 2))
     return canvas
 
 
-def save(grid: Image.Image, path: Path, size: int) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    grid.resize((size, size), Image.NEAREST).save(path)
-
-
 if __name__ == "__main__":
-    art = icon()
-    save(art, ROOT / "media/icon-400.png", 400)
-    save(art, ASSETS / "icon.png", 128)
+    icon(400).save(ROOT / "media/icon-400.png")
+    icon(128).save(ASSETS / "icon.png")
     block = ASSETS / "textures/block/duskward_portal.png"
     portal().save(block)
     (block.parent / "duskward_portal.png.mcmeta").write_text(
