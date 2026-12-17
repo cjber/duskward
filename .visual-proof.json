@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "01fa1a9bea2295c1c55542ff874e5458ca9952cf892adfa6f7f51135791ebe0e",
-  "source_commit": "6a79ca548d6e1b48a39a1e29a29167a9e0629efe",
+  "input_digest": "960374b14e8f8ba9e102c9f3c601664b21ec67146e5c88f17e37ffd97ebb76bd",
+  "source_commit": "ae0f536ba9d3d5a28cad9d0bd2b0b3b7cdf98b8f",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/50163690831",
-    "finished_at": "2026-12-17T21:43:50Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/50172158093",
+    "finished_at": "2026-12-17T22:29:30Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-17T21:44:38Z",
+    "reviewed_at": "2026-12-17T22:30:46Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Portal, Night Ember, Duskslate block set, peaceful day, escalating nights, night bar, status command, dawn message and advancement are each shown. No two shots repeat a scene."
+      "note": "Portal, Night Ember, Duskslate block set, the dimension before nightfall, escalating nights with their gear, night bar, dawn message and advancement are each shown. No two shots repeat a scene."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "273e34531fd8280c198dde383c8901b5fec72c73c162ed5a41df266abd6c8d87",
+      "sha256": "de03040b8f07e14eb8be0eed9231f246b4151e6e442f5e60de9e58b203f38208",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +36,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "a6f6ec373ea118440e84207c40f4755e8358f57be281abfe1e9cdde8bc882587",
+      "sha256": "553b2f035908363b3bbf15857abe6cd5f02c2a823024299a10b3448b98f6c1e5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +47,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Gatehouse of Duskslate blocks, stairs, slabs and walls on natural terrain by day, with sheep and a cow. The blocks are dark by design; the shapes still read against the sky and grass."
+      "note": "Gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, with a winding Duskslate path between lantern posts across a natural meadow. The dark blocks read against the orange sky and grass. No HUD or cursor."
     },
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "4678d55abac965fbe77d91f127f7b63909f5ba2bb912513cf1bc8decb7268cd7",
+      "sha256": "57adcd0d3a53ce325d1e6b6f7783e4e3c8ea7ea73796ee20677fee9d634662df",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "87370687cb6905505c6af651b1b24e36cf3166d276094d57b51588dd658cf74e",
+      "sha256": "3aa291d23f93ec3e000abf20f5f6baf92024794f791408012ad10aaa2806f5af",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Seven hostile mobs lit in front of the whole gatehouse on night 5, with the night bar and the status reply readable. The enderman is dark against the wall but its eyes and particles read. The reply covers grass and path only."
+      "note": "Night 5 at the gatehouse: three zombies (two armoured), a skeleton, a spider and a creeper, all whole and separate, with no post on any of them. The night bar is fully in frame and no chat shows."
     },
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "05b7275950230265ae67f1e25078e3fba1875259ea041ce8051eccad4d9a9579",
+      "sha256": "05c6acf043dac6f2ffdcd7423c3cb62952a8663c39ce93f57cb2b658e8367eac",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
