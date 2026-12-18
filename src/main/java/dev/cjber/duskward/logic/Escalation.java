@@ -15,7 +15,7 @@ public final class Escalation {
   public static final long NIGHT_END = 23000L;
 
   /** The draw weight of the Duskward's own mobs, so they carry the night over the vanilla ones. */
-  private static final int OWN_WEIGHT = 3;
+  private static final int OWN_WEIGHT = 7;
 
   public enum MobKind {
     ZOMBIE(1, 1),
