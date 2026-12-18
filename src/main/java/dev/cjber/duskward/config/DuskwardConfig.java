@@ -47,12 +47,11 @@ public final class DuskwardConfig {
   public int lanternTicksPerCharge = 640;
   public int essenceCharge = 8;
 
-  private static volatile DuskwardConfig active;
+  private static volatile DuskwardConfig active = new DuskwardConfig();
 
   /** The settings the running game loaded, or the defaults before any are loaded. */
   public static DuskwardConfig active() {
-    DuskwardConfig config = active;
-    return config != null ? config : new DuskwardConfig();
+    return active;
   }
 
   public static DuskwardConfig load() {

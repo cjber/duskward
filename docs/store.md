@@ -50,7 +50,7 @@ A charged Dawn Lantern on night 6, with Dusk Essence beside it and the mobs held
 
 ## Survive to dawn
 
-Advancements cover entering the Duskward, lighting a portal, getting Duskslate, crafting a Dawn Lantern and surviving 1, 7 and 14 nights.
+Advancements cover entering the Duskward, lighting a portal, getting Duskslate, holding a Dawn Lantern and surviving 1, 7 and 14 nights.
 
 ![Sunrise over the return portal in the Duskward with the First Dawn advancement](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-dawn.png)
 

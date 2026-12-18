@@ -62,10 +62,7 @@ public final class DawnLanternBlock extends Block {
     ItemStack held = player.getItemInHand(hand);
     int charge = state.getValue(CHARGE);
     if (held.is(ModItems.DUSK_ESSENCE)) {
-      if (charge >= Lantern.MAX_CHARGE) {
-        return InteractionResult.PASS;
-      }
-      if (!level.isClientSide) {
+      if (charge < Lantern.MAX_CHARGE && !level.isClientSide) {
         int added = DuskwardConfig.active().essenceCharge;
         setCharge(level, pos, state, Lantern.refuel(charge, added));
         if (!player.getAbilities().instabuild) {
@@ -73,8 +70,8 @@ public final class DawnLanternBlock extends Block {
         }
         level.playSound(
             null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
+        return InteractionResult.CONSUME;
       }
-      return InteractionResult.sidedSuccess(level.isClientSide);
     }
     if (!level.isClientSide) {
       player.displayClientMessage(
@@ -85,10 +82,15 @@ public final class DawnLanternBlock extends Block {
   }
 
   private static void setCharge(Level level, BlockPos pos, BlockState state, int charge) {
-    boolean wasOut = state.getValue(CHARGE) == 0;
     level.setBlock(pos, state.setValue(CHARGE, charge), Block.UPDATE_ALL);
-    if (wasOut && charge > 0) {
-      level.scheduleTick(pos, state.getBlock(), DuskwardConfig.active().lanternTicksPerCharge);
+  }
+
+  /** Any charged lantern burns, however it was placed. A tick already pending is not doubled. */
+  @Override
+  public void onPlace(
+      BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
+    if (!level.isClientSide && state.getValue(CHARGE) > 0) {
+      level.scheduleTick(pos, this, DuskwardConfig.active().lanternTicksPerCharge);
     }
   }
 
@@ -130,6 +132,9 @@ public final class DawnLanternBlock extends Block {
       for (int dz = -radius; dz <= radius; dz++) {
         for (int dy = -Lantern.WARD_HEIGHT; dy <= Lantern.WARD_HEIGHT; dy++) {
           cursor.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+          if (!level.isLoaded(cursor)) {
+            continue;
+          }
           BlockState state = level.getBlockState(cursor);
           if (state.getBlock() instanceof DawnLanternBlock && state.getValue(CHARGE) > 0) {
             return true;
