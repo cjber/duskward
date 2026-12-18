@@ -46,10 +46,6 @@ public final class Escalation {
       return weight;
     }
 
-    public boolean isOwn() {
-      return this == GLOAMHOUND || this == DUSKWRAITH;
-    }
-
     public int unlockNight() {
       return unlockNight;
     }

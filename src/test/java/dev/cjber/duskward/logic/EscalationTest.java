@@ -133,12 +133,11 @@ class EscalationTest {
   void ownMobsUnlockEarlyAndCarryTheSpawnPool() {
     Assertions.assertFalse(Escalation.unlockedMobs(1).contains(MobKind.GLOAMHOUND));
     Assertions.assertTrue(Escalation.unlockedMobs(2).contains(MobKind.GLOAMHOUND));
-    Assertions.assertTrue(MobKind.GLOAMHOUND.isOwn());
-    Assertions.assertTrue(MobKind.DUSKWRAITH.isOwn());
-    Assertions.assertFalse(MobKind.ZOMBIE.isOwn());
+    Assertions.assertTrue(MobKind.GLOAMHOUND.weight() > MobKind.ZOMBIE.weight());
+    Assertions.assertTrue(MobKind.DUSKWRAITH.weight() > MobKind.ZOMBIE.weight());
     for (int night = 4; night <= 11; night++) {
       var pool = Escalation.spawnPool(night);
-      long own = pool.stream().filter(MobKind::isOwn).count();
+      long own = pool.stream().filter(kind -> kind.weight() > 1).count();
       Assertions.assertTrue(own * 2 > pool.size(), "own mobs are most of night " + night);
     }
   }

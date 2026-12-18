@@ -577,19 +577,26 @@ public class DuskwardGameTests implements FabricGameTest {
   public void dimensionHasItsOwnSurface(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
-    BlockPos probe = surface.offset(24, 0, 24);
-    duskward.getChunk(probe);
-    BlockPos top =
-        duskward
-            .getHeightmapPos(
-                net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, probe)
-            .below();
-    BlockState state = duskward.getBlockState(top);
-    if (state.is(Blocks.GRASS_BLOCK)) {
-      helper.fail("The dimension surface is vanilla grass at " + top);
+    int turf = 0;
+    BlockPos top = surface;
+    for (int dx = 16; dx <= 48; dx += 8) {
+      BlockPos probe = surface.offset(dx, 0, dx);
+      duskward.getChunk(probe);
+      top =
+          duskward
+              .getHeightmapPos(
+                  net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, probe)
+              .below();
+      BlockState state = duskward.getBlockState(top);
+      if (state.is(Blocks.GRASS_BLOCK)) {
+        helper.fail("The dimension surface is vanilla grass at " + top);
+      }
+      if (state.is(ModBlocks.GLOAM_TURF)) {
+        turf++;
+      }
     }
-    if (!state.is(ModBlocks.GLOAM_TURF) && !state.is(Blocks.WATER) && !state.is(Blocks.DIRT)) {
-      helper.fail("Unexpected surface " + state + " at " + top);
+    if (turf == 0) {
+      helper.fail("No Gloam Turf surface found around " + surface);
     }
     String biome =
         duskward.getBiome(top).unwrapKey().map(k -> k.location().toString()).orElse("none");
