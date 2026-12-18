@@ -10,10 +10,15 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Added Dusk Essence and the Dawn Lantern. Charge a lantern with essence and no Duskward mob spawns within 12 blocks while it burns through the night.
 - Added the Keep the Dark Out advancement and the `lanternRadius`, `lanternTicksPerCharge` and `essenceCharge` settings.
 - Redrew the icon from the Dawn Lantern.
+- Gave the Duskward dimension its own look: the Gloam biome with a violet sky, grey-violet fog, dark water and drifting Dusk Motes, and Gloam Turf in place of grass.
+- Added Duskbloom, a glowing flower that grows only on Gloam Turf.
+- Added Waystones, ruined duskslate platforms holding a lit Dawn Lantern, and duskslate Spires that rise from the Gloam.
+- Added the Gloamhound, a fast hound from night 2 whose bite slows you. It drops Dusk Essence.
 
 ### Changed
 
 - The mod icon is drawn larger, so it is easier to make out in mod lists.
+- Duskward mobs, the Duskwraith and Gloamhound, now make up most of each night's spawns.
 
 ### Removed
 

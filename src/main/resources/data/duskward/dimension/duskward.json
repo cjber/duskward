@@ -2,10 +2,10 @@
   "type": "duskward:duskward",
   "generator": {
     "type": "minecraft:noise",
-    "settings": "minecraft:overworld",
+    "settings": "duskward:duskward",
     "biome_source": {
       "type": "minecraft:fixed",
-      "biome": "minecraft:plains"
+      "biome": "duskward:gloam"
     }
   }
 }

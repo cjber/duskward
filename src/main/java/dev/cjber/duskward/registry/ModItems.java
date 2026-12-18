@@ -27,6 +27,11 @@ public final class ModItems {
       register("dawn_lantern", new BlockItem(ModBlocks.DAWN_LANTERN, new Item.Properties()));
   public static final Item DUSK_ESSENCE = register("dusk_essence", new Item(new Item.Properties()));
 
+  public static final Item GLOAM_TURF =
+      register("gloam_turf", new BlockItem(ModBlocks.GLOAM_TURF, new Item.Properties()));
+  public static final Item DUSKBLOOM =
+      register("duskbloom", new BlockItem(ModBlocks.DUSKBLOOM, new Item.Properties()));
+
   private ModItems() {}
 
   private static <T extends Item> T register(String name, T item) {
@@ -42,6 +47,11 @@ public final class ModItems {
           entries.accept(DUSKSLATE_SLAB);
           entries.accept(DUSKSLATE_WALL);
           entries.accept(DAWN_LANTERN);
+        });
+    ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.NATURAL_BLOCKS)
+        .register(entries -> {
+          entries.accept(GLOAM_TURF);
+          entries.accept(DUSKBLOOM);
         });
     ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS)
         .register(entries -> entries.accept(DUSK_ESSENCE));
