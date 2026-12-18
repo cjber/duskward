@@ -13,6 +13,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Gave the Duskward dimension its own look: the Gloam biome with a violet sky, grey-violet fog, dark water and drifting Dusk Motes, and Gloam Turf in place of grass.
 - Added Duskbloom, a glowing flower that grows only on Gloam Turf.
 - Added Waystones, ruined duskslate platforms holding a lit Dawn Lantern, and duskslate Spires that rise from the Gloam.
+- A charged Dawn Lantern now gives off Dusk Motes instead of End Rod sparks.
 - Added the Gloamhound, a fast hound from night 2 whose bite slows you. It drops Dusk Essence.
 
 ### Changed
