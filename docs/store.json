@@ -25,28 +25,33 @@
       "featured": true
     },
     {
+      "file": "docs/screenshots/duskward-waystone.png",
+      "title": "A Waystone on the Gloam at dusk, with Duskblooms underfoot and Spires on the horizon.",
+      "featured": false
+    },
+    {
       "file": "docs/screenshots/duskward-duskslate.png",
-      "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls.",
+      "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset, before night falls.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-night.png",
-      "title": "Night 5 in the Duskward with its night bar, and the mobs that have joined by then.",
+      "title": "Night 5 in the Duskward: a Duskwraith and Gloamhounds in the yard.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-escalation.png",
-      "title": "Night 11 at the return portal, with the evoker, blazes, wither skeletons, pillager and phantom that a longer streak brings.",
+      "title": "Night 11 at the return portal, where a longer streak brings Duskwraiths and Gloamhounds in numbers.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-wraith.png",
-      "title": "Duskwraiths in the yard on night 6. Each hit they land blinds you with Darkness.",
+      "title": "A Duskwraith on night 6 with Gloamhounds close by. Each hit it lands blinds you with Darkness.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-lantern.png",
-      "title": "A charged Dawn Lantern on night 6, with Dusk Essence beside it and the mobs held outside its ward.",
+      "title": "A charged Dawn Lantern on night 6, with Dusk Essence beside it and a Duskwraith held outside its ward.",
       "featured": false
     },
     {

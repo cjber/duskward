@@ -22,9 +22,9 @@ Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Dusk
 
 Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutter recipes. Mining it needs a diamond pickaxe.
 
-![A Duskslate gatehouse in the Duskward at sunset, with a winding Duskslate path between lantern posts across a grassy meadow](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-duskslate.png)
+![A Duskslate gatehouse in the Duskward at sunset, with a winding Duskslate path between lantern posts across Gloam Turf and glowing Duskblooms](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-duskslate.png)
 
-A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls.
+A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset, before night falls.
 
 ## Every night is worse
 
@@ -32,13 +32,13 @@ Nothing hostile spawns during the day, and dawn clears every mob left from the n
 
 Duskward's own mobs carry the nights: Gloamhounds from night 2 and Duskwraiths from night 4 make up most of what spawns. The usual mobs join as the streak grows: creepers on night 2, husks on night 3, witches and Duskwraiths on night 4, endermen on night 5, phantoms on night 6, blazes on night 7, pillagers on night 8, wither skeletons on night 9 and evokers on night 11. A night bar shows the night number and how much of it is left; turn it off with `showBossBar`. Mobs sometimes drop an amethyst shard, more often on later nights.
 
-![Night 5 in the Duskward, with zombies, a skeleton, a spider, a creeper and a Duskwraith in the lantern-lit yard of a Duskslate gatehouse under the night bar](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-night.png)
+![Night 5 in the Duskward, with a Duskwraith and Gloamhounds in the lantern-lit yard of a Duskslate gatehouse](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-night.png)
 
-Night 5 in the Duskward with its night bar, and the mobs that have joined by then.
+Night 5 in the Duskward: a Duskwraith and Gloamhounds in the yard.
 
-![Night 11 in the Duskward with an evoker, blazes, wither skeletons, a pillager and a phantom around the return portal](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-escalation.png)
+![Night 11 in the Duskward, with Duskwraiths and Gloamhounds around the return portal](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-escalation.png)
 
-Night 11 at the return portal, with the evoker, blazes, wither skeletons, pillager and phantom that a longer streak brings.
+Night 11 at the return portal, where a longer streak brings Duskwraiths and Gloamhounds in numbers.
 
 ## Meet the Gloamhound and the Duskwraith
 
@@ -46,17 +46,17 @@ From night 4 a hooded spectre walks the Duskward with the rest. It is quick, sca
 
 From night 2 the Gloamhound hunts in the open. It is faster than you on foot and every bite slows you, so running from a pack does not work for long. It drops Dusk Essence too.
 
-![Two Duskwraiths, hooded spectres with glowing eyes, in the lantern-lit yard of a gatehouse with night 6 mobs behind them](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-wraith.png)
+![A Duskwraith, a hooded spectre with glowing eyes, on a Duskslate path with another Duskwraith and Gloamhounds behind it](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-wraith.png)
 
-Duskwraiths in the yard on night 6. Each hit they land blinds you with Darkness.
+A Duskwraith on night 6 with Gloamhounds close by. Each hit it lands blinds you with Darkness.
 
 ## Hold the line with the Dawn Lantern
 
 Craft a Dawn Lantern from a lantern, a block of Duskslate and two Dusk Essence. Right-click it with essence to charge it, up to 15 charges. While it holds a charge it glows and no Duskward mob spawns within 12 blocks, and it burns one charge for every 32 seconds of night, so a full lantern lasts about one night. Right-click with an empty hand to read its charge. Chain a few around a base and you can last far longer than the streak would otherwise allow.
 
-![A charged Dawn Lantern on a Duskslate pillar glowing in the Duskward night, with a Dusk Essence in a frame beside it and mobs held back at the edge of its light](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-lantern.png)
+![A charged Dawn Lantern on a Duskslate pillar in the Duskward night, with a Dusk Essence in a frame beside it and a Duskwraith held back at the edge of its light](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-lantern.png)
 
-A charged Dawn Lantern on night 6, with Dusk Essence beside it and the mobs held outside its ward.
+A charged Dawn Lantern on night 6, with Dusk Essence beside it and a Duskwraith held outside its ward.
 
 ## Survive to dawn
 
