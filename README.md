@@ -2,7 +2,7 @@
 
 # Duskward
 
-Duskward is a Fabric mod for Minecraft 1.20.1 that adds a separate dimension which is peaceful by day and grows more dangerous with every consecutive night you stay there. Build a Duskslate frame, light it with a Night Ember and see how many nights you can last.
+Duskward is a Fabric mod for Minecraft 1.20.1 that adds a dimension which is peaceful by day and grows more dangerous with every consecutive night you stay there. Light a Duskslate portal with a Night Ember, kill Duskwraiths for Dusk Essence and charge Dawn Lanterns to see how many nights you can last.
 
 [![CI](https://github.com/cjber/duskward/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/duskward/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/duskward)](https://github.com/cjber/duskward/releases)
@@ -13,59 +13,55 @@ Duskward is a Fabric mod for Minecraft 1.20.1 that adds a separate dimension whi
 
 A lit Duskward portal in a Duskslate frame at dusk in the Overworld, with a Night Ember on show beside it.
 
-## How it works
+## Light a portal
 
-The Duskward is a plains dimension under an Overworld sky. Nothing hostile spawns during the day, and dawn clears every mob left from the night.
+Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame.
 
-Each night you survive from dusk to dawn adds one to your streak. A higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited, and leaving the dimension or dying resets the streak to zero. Your best streak is kept and shown by `/duskward status`.
+## Build with Duskslate
 
-New mobs join as the streak grows:
-
-- Night 1: zombies, skeletons and spiders
-- Night 2: creepers
-- Night 3: husks
-- Night 4: witches
-- Night 5: endermen
-- Night 6: phantoms
-- Night 7: blazes
-- Night 8: pillagers
-- Night 9: wither skeletons
-- Night 11: evokers
-
-Other things you will meet:
-
-- A boss bar shows the current night number and how much of the night is left. Set `showBossBar` to `false` to hide it.
-- Duskward mobs sometimes drop an amethyst shard, more often on later nights up to a cap.
-- Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutter recipes.
-- Advancements cover entering the dimension, lighting a portal, getting Duskslate and surviving 1, 7 and 14 nights.
-
-## Screenshots
+Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutter recipes. Mining it needs a diamond pickaxe.
 
 ![A Duskslate gatehouse in the Duskward at sunset, with a winding Duskslate path between lantern posts across a grassy meadow](docs/screenshots/duskward-duskslate.png)
 
-A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls and hostile mobs start to spawn.
+A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls.
 
-![Night 5 in the Duskward, with zombies, a skeleton, a spider and a creeper in the lantern-lit yard of a Duskslate gatehouse under the night bar](docs/screenshots/duskward-night.png)
+## Every night is worse
 
-Night 5 in the Duskward with its night bar, and zombies, a skeleton, a spider and a creeper placed for the shot.
+The Duskward is a plains dimension under an Overworld sky. Nothing hostile spawns during the day, and dawn clears every mob left from the night. Each night you survive from dusk to dawn adds one to your streak, and a higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited. Leaving the dimension or dying resets the streak, and `/duskward status` shows your streak, your best streak and the next night number.
+
+New mobs join as the streak grows: creepers on night 2, husks on night 3, witches and Duskwraiths on night 4, endermen on night 5, phantoms on night 6, blazes on night 7, pillagers on night 8, wither skeletons on night 9 and evokers on night 11. A night bar shows the night number and how much of it is left; turn it off with `showBossBar`. Mobs sometimes drop an amethyst shard, more often on later nights.
+
+![Night 5 in the Duskward, with zombies, a skeleton, a spider, a creeper and a Duskwraith in the lantern-lit yard of a Duskslate gatehouse under the night bar](docs/screenshots/duskward-night.png)
+
+Night 5 in the Duskward with its night bar, and the mobs that have joined by then.
 
 ![Night 11 in the Duskward with an evoker, blazes, wither skeletons, a pillager and a phantom around the return portal](docs/screenshots/duskward-escalation.png)
 
 Night 11 at the return portal, with the evoker, blazes, wither skeletons, pillager and phantom that a longer streak brings.
 
+## Meet the Duskwraith
+
+From night 4 a hooded spectre walks the Duskward with the rest. It is quick, scales with your streak like every other mob, and each hit it lands blinds you with Darkness for five seconds. It drops up to two Dusk Essence, more with Looting.
+
+![Two Duskwraiths, hooded spectres with glowing eyes, in the lantern-lit yard of a gatehouse with night 6 mobs behind them](docs/screenshots/duskward-wraith.png)
+
+Duskwraiths in the yard on night 6. Each hit they land blinds you with Darkness.
+
+## Hold the line with the Dawn Lantern
+
+Craft a Dawn Lantern from a lantern, a block of Duskslate and two Dusk Essence. Right-click it with essence to charge it, up to 15 charges. While it holds a charge it glows and no Duskward mob spawns within 12 blocks, and it burns one charge for every 32 seconds of night, so a full lantern lasts about one night. Right-click with an empty hand to read its charge. Chain a few around a base and you can last far longer than the streak would otherwise allow.
+
+![A charged Dawn Lantern on a Duskslate pillar glowing in the Duskward night, with a Dusk Essence in a frame beside it and mobs held back at the edge of its light](docs/screenshots/duskward-lantern.png)
+
+A charged Dawn Lantern on night 6, with Dusk Essence beside it and the mobs held outside its ward.
+
+## Survive to dawn
+
+Advancements cover entering the Duskward, lighting a portal, getting Duskslate, holding a Dawn Lantern and surviving 1, 7 and 14 nights.
+
 ![Sunrise over the return portal in the Duskward with the First Dawn advancement](docs/screenshots/duskward-dawn.png)
 
 Dawn after the first night survived, with the First Dawn advancement.
-
-## Quick start
-
-1. Craft a Night Ember from an amethyst shard, flint and glowstone dust.
-2. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Stairs, slabs and walls use the normal stone recipes or a stonecutter.
-3. Build a rectangular Duskslate frame with 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with a Night Ember.
-4. Step into the portal. The arrival platform in the Duskward has a return portal that takes you back where you came from.
-5. Run `/duskward status` in game to see your current streak, your best streak and the next night number.
-
-The Night Ember loses one durability each time it lights a portal.
 
 ## Configuration
 
@@ -95,6 +91,9 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `bonusDropBaseChance` | 0.08 | Chance of a bonus amethyst shard on night 1. |
 | `bonusDropChancePerNight` | 0.04 | Added drop chance per night. |
 | `bonusDropMaxChance` | 0.50 | Drop chance cap. |
+| `lanternRadius` | 12 | Blocks around a charged Dawn Lantern where no Duskward mob spawns. |
+| `lanternTicksPerCharge` | 640 | Ticks between charge steps. A lantern only burns charge at night. |
+| `essenceCharge` | 8 | Charge one Dusk Essence adds, out of 15. |
 
 ## Install
 
@@ -119,3 +118,11 @@ scripts/capture.sh              # rebuild docs/screenshots on Xvfb
 
 [Contributing](https://github.com/cjber/.github/blob/main/CONTRIBUTING.md) ·
 [Security](https://github.com/cjber/.github/blob/main/SECURITY.md) · [MIT licence](LICENSE)
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/duskward/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)

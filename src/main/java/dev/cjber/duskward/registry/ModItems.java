@@ -23,6 +23,10 @@ public final class ModItems {
   public static final Item NIGHT_EMBER =
       register("night_ember", new NightEmberItem(new Item.Properties().stacksTo(1).durability(64)));
 
+  public static final Item DAWN_LANTERN =
+      register("dawn_lantern", new BlockItem(ModBlocks.DAWN_LANTERN, new Item.Properties()));
+  public static final Item DUSK_ESSENCE = register("dusk_essence", new Item(new Item.Properties()));
+
   private ModItems() {}
 
   private static <T extends Item> T register(String name, T item) {
@@ -37,7 +41,10 @@ public final class ModItems {
           entries.accept(DUSKSLATE_STAIRS);
           entries.accept(DUSKSLATE_SLAB);
           entries.accept(DUSKSLATE_WALL);
+          entries.accept(DAWN_LANTERN);
         });
+    ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS)
+        .register(entries -> entries.accept(DUSK_ESSENCE));
     ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
         .register(entries -> entries.accept(NIGHT_EMBER));
   }

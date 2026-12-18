@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:lantern"
+    },
+    {
+      "item": "duskward:duskslate"
+    },
+    {
+      "item": "duskward:dusk_essence"
+    },
+    {
+      "item": "duskward:dusk_essence"
+    }
+  ],
+  "result": {
+    "item": "duskward:dawn_lantern"
+  }
+}

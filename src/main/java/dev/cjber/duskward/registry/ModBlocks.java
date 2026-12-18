@@ -1,6 +1,7 @@
 package dev.cjber.duskward.registry;
 
 import dev.cjber.duskward.Duskward;
+import dev.cjber.duskward.block.DawnLanternBlock;
 import dev.cjber.duskward.block.DuskwardPortalBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,6 +35,18 @@ public final class ModBlocks {
                   .strength(-1.0F, 3600000.0F)
                   .lightLevel(state -> 11)
                   .pushReaction(PushReaction.BLOCK)));
+
+  public static final DawnLanternBlock DAWN_LANTERN =
+      register(
+          "dawn_lantern",
+          new DawnLanternBlock(
+              BlockBehaviour.Properties.of()
+                  .mapColor(MapColor.COLOR_PURPLE)
+                  .sound(SoundType.LANTERN)
+                  .requiresCorrectToolForDrops()
+                  .strength(3.5F)
+                  .lightLevel(state -> state.getValue(DawnLanternBlock.CHARGE) > 0 ? 14 : 0)
+                  .noOcclusion()));
 
   private ModBlocks() {}
 

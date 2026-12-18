@@ -3,6 +3,7 @@ package dev.cjber.duskward;
 import dev.cjber.duskward.command.DuskwardCommand;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.registry.ModBlocks;
+import dev.cjber.duskward.registry.ModEntities;
 import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.world.DuskwardTracker;
 import net.fabricmc.api.ModInitializer;
@@ -17,6 +18,7 @@ public final class Duskward implements ModInitializer {
   public void onInitialize() {
     DuskwardConfig config = DuskwardConfig.load();
     ModBlocks.init();
+    ModEntities.init();
     ModItems.init();
     DuskwardTracker.register(config);
     DuskwardCommand.register();

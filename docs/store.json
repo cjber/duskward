@@ -26,17 +26,27 @@
     },
     {
       "file": "docs/screenshots/duskward-duskslate.png",
-      "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls and hostile mobs start to spawn.",
+      "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, before night falls.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-night.png",
-      "title": "Night 5 in the Duskward with its night bar, and zombies, a skeleton, a spider and a creeper placed for the shot.",
+      "title": "Night 5 in the Duskward with its night bar, and the mobs that have joined by then.",
       "featured": false
     },
     {
       "file": "docs/screenshots/duskward-escalation.png",
       "title": "Night 11 at the return portal, with the evoker, blazes, wither skeletons, pillager and phantom that a longer streak brings.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/duskward-wraith.png",
+      "title": "Duskwraiths in the yard on night 6. Each hit they land blinds you with Darkness.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/duskward-lantern.png",
+      "title": "A charged Dawn Lantern on night 6, with Dusk Essence beside it and the mobs held outside its ward.",
       "featured": false
     },
     {

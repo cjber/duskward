@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "duskward:dawn_lantern"
+    },
+    "title": {
+      "translate": "advancements.duskward.keep_the_dark_out.title"
+    },
+    "description": {
+      "translate": "advancements.duskward.keep_the_dark_out.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "duskward:dawn_lantern"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "sends_telemetry_event": true,
+  "parent": "duskward:root"
+}

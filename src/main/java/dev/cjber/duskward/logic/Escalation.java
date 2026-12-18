@@ -21,6 +21,7 @@ public final class Escalation {
     CREEPER(2),
     HUSK(3),
     WITCH(4),
+    DUSKWRAITH(4),
     ENDERMAN(5),
     PHANTOM(6),
     BLAZE(7),

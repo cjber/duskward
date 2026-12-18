@@ -1,8 +1,10 @@
 package dev.cjber.duskward.world;
 
+import dev.cjber.duskward.block.DawnLanternBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.logic.Escalation;
 import dev.cjber.duskward.logic.Escalation.MobKind;
+import dev.cjber.duskward.registry.ModEntities;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -169,6 +171,7 @@ public final class DuskwardSpawner {
       case CREEPER -> EntityType.CREEPER;
       case HUSK -> EntityType.HUSK;
       case WITCH -> EntityType.WITCH;
+      case DUSKWRAITH -> ModEntities.DUSKWRAITH;
       case ENDERMAN -> EntityType.ENDERMAN;
       case PHANTOM -> EntityType.PHANTOM;
       case BLAZE -> EntityType.BLAZE;
@@ -209,6 +212,9 @@ public final class DuskwardSpawner {
         continue;
       }
       if (!below.isFaceSturdy(level, pos.below(), Direction.UP)) {
+        continue;
+      }
+      if (DawnLanternBlock.isWarded(level, pos, config.lanternRadius)) {
         continue;
       }
       return pos;

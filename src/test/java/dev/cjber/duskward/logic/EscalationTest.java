@@ -47,6 +47,8 @@ class EscalationTest {
 
     Assertions.assertTrue(Escalation.unlockedMobs(2).contains(MobKind.CREEPER));
     Assertions.assertTrue(Escalation.unlockedMobs(4).contains(MobKind.WITCH));
+    Assertions.assertTrue(Escalation.unlockedMobs(4).contains(MobKind.DUSKWRAITH));
+    Assertions.assertFalse(Escalation.unlockedMobs(3).contains(MobKind.DUSKWRAITH));
     Assertions.assertTrue(Escalation.unlockedMobs(5).contains(MobKind.ENDERMAN));
     Assertions.assertTrue(Escalation.unlockedMobs(6).contains(MobKind.PHANTOM));
     Assertions.assertTrue(Escalation.unlockedMobs(7).contains(MobKind.BLAZE));
