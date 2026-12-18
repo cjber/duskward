@@ -43,6 +43,17 @@ public final class DuskwardConfig {
   public double bonusDropBaseChance = 0.08;
   public double bonusDropChancePerNight = 0.04;
   public double bonusDropMaxChance = 0.50;
+  public int lanternRadius = 12;
+  public int lanternTicksPerCharge = 640;
+  public int essenceCharge = 8;
+
+  private static volatile DuskwardConfig active;
+
+  /** The settings the running game loaded, or the defaults before any are loaded. */
+  public static DuskwardConfig active() {
+    DuskwardConfig config = active;
+    return config != null ? config : new DuskwardConfig();
+  }
 
   public static DuskwardConfig load() {
     Path dir = FabricLoader.getInstance().getConfigDir();
@@ -51,6 +62,7 @@ public final class DuskwardConfig {
     if (!Files.exists(path)) {
       DuskwardConfig config = new DuskwardConfig();
       save(path, config);
+      active = config;
       return config;
     }
     try (Reader reader = Files.newBufferedReader(path)) {
@@ -58,6 +70,7 @@ public final class DuskwardConfig {
       DuskwardConfig config = loaded != null ? loaded : new DuskwardConfig();
       config.clamp();
       save(path, config);
+      active = config;
       return config;
     } catch (IOException | JsonParseException e) {
       Duskward.LOGGER.warn("Could not read {}, using defaults without overwriting", path, e);
@@ -104,6 +117,9 @@ public final class DuskwardConfig {
     bonusDropBaseChance = clampDouble(bonusDropBaseChance, 0.0, 1.0, 0.08);
     bonusDropChancePerNight = clampDouble(bonusDropChancePerNight, 0.0, 1.0, 0.04);
     bonusDropMaxChance = clampDouble(bonusDropMaxChance, 0.0, 1.0, 0.50);
+    lanternRadius = clamp(lanternRadius, 1, 32);
+    lanternTicksPerCharge = clamp(lanternTicksPerCharge, 20, 12000);
+    essenceCharge = clamp(essenceCharge, 1, 15);
   }
 
   private static int clamp(int value, int min, int max) {

@@ -23,5 +23,11 @@
   "advancements.duskward.one_week.title": "One Week",
   "advancements.duskward.one_week.description": "Survive seven nights in the Duskward.",
   "advancements.duskward.two_weeks.title": "Two Weeks",
-  "advancements.duskward.two_weeks.description": "Survive fourteen nights in the Duskward."
+  "advancements.duskward.two_weeks.description": "Survive fourteen nights in the Duskward.",
+  "block.duskward.dawn_lantern": "Dawn Lantern",
+  "item.duskward.dusk_essence": "Dusk Essence",
+  "entity.duskward.duskwraith": "Duskwraith",
+  "message.duskward.lantern_charge": "Dawn Lantern charge: %s of %s",
+  "advancements.duskward.keep_the_dark_out.title": "Keep the Dark Out",
+  "advancements.duskward.keep_the_dark_out.description": "Craft a Dawn Lantern from Dusk Essence."
 }

@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "charge=0": {
+      "model": "duskward:block/dawn_lantern_off"
+    },
+    "charge=1": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=2": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=3": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=4": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=5": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=6": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=7": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=8": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=9": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=10": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=11": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=12": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=13": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=14": {
+      "model": "duskward:block/dawn_lantern"
+    },
+    "charge=15": {
+      "model": "duskward:block/dawn_lantern"
+    }
+  }
+}

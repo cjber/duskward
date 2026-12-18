@@ -1,0 +1,142 @@
+package dev.cjber.duskward.block;
+
+import dev.cjber.duskward.config.DuskwardConfig;
+import dev.cjber.duskward.logic.Escalation;
+import dev.cjber.duskward.logic.Lantern;
+import dev.cjber.duskward.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * A lantern that keeps the night out. While it holds a charge no Duskward mob spawns near it, and
+ * the charge falls one step for every stretch of night it burns through.
+ */
+@SuppressWarnings("deprecation") // overriding these is how blocks define behaviour
+public final class DawnLanternBlock extends Block {
+  public static final IntegerProperty CHARGE =
+      IntegerProperty.create("charge", 0, Lantern.MAX_CHARGE);
+  private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
+
+  public DawnLanternBlock(Properties properties) {
+    super(properties);
+    registerDefaultState(stateDefinition.any().setValue(CHARGE, 0));
+  }
+
+  @Override
+  protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    builder.add(CHARGE);
+  }
+
+  @Override
+  public VoxelShape getShape(
+      BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    return SHAPE;
+  }
+
+  @Override
+  public InteractionResult use(
+      BlockState state,
+      Level level,
+      BlockPos pos,
+      Player player,
+      InteractionHand hand,
+      BlockHitResult hit) {
+    ItemStack held = player.getItemInHand(hand);
+    int charge = state.getValue(CHARGE);
+    if (held.is(ModItems.DUSK_ESSENCE)) {
+      if (charge >= Lantern.MAX_CHARGE) {
+        return InteractionResult.PASS;
+      }
+      if (!level.isClientSide) {
+        int added = DuskwardConfig.active().essenceCharge;
+        setCharge(level, pos, state, Lantern.refuel(charge, added));
+        if (!player.getAbilities().instabuild) {
+          held.shrink(1);
+        }
+        level.playSound(
+            null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
+      }
+      return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+    if (!level.isClientSide) {
+      player.displayClientMessage(
+          Component.translatable("message.duskward.lantern_charge", charge, Lantern.MAX_CHARGE),
+          true);
+    }
+    return InteractionResult.sidedSuccess(level.isClientSide);
+  }
+
+  private static void setCharge(Level level, BlockPos pos, BlockState state, int charge) {
+    boolean wasOut = state.getValue(CHARGE) == 0;
+    level.setBlock(pos, state.setValue(CHARGE, charge), Block.UPDATE_ALL);
+    if (wasOut && charge > 0) {
+      level.scheduleTick(pos, state.getBlock(), DuskwardConfig.active().lanternTicksPerCharge);
+    }
+  }
+
+  @Override
+  public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    int charge = state.getValue(CHARGE);
+    if (charge == 0) {
+      return;
+    }
+    int next = Lantern.drain(charge, Escalation.isNightTime(level.getDayTime()));
+    if (next != charge) {
+      level.setBlock(pos, state.setValue(CHARGE, next), Block.UPDATE_ALL);
+    }
+    if (next > 0) {
+      level.scheduleTick(pos, this, DuskwardConfig.active().lanternTicksPerCharge);
+    }
+  }
+
+  @Override
+  public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+    if (state.getValue(CHARGE) > 0 && random.nextInt(6) == 0) {
+      level.addParticle(
+          ParticleTypes.END_ROD,
+          pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.4,
+          pos.getY() + 0.9,
+          pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.4,
+          0.0,
+          0.02,
+          0.0);
+    }
+  }
+
+  /**
+   * Whether a charged Dawn Lantern stands close enough to {@code pos} to keep mobs from spawning.
+   */
+  public static boolean isWarded(ServerLevel level, BlockPos pos, int radius) {
+    BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+    for (int dx = -radius; dx <= radius; dx++) {
+      for (int dz = -radius; dz <= radius; dz++) {
+        for (int dy = -Lantern.WARD_HEIGHT; dy <= Lantern.WARD_HEIGHT; dy++) {
+          cursor.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+          BlockState state = level.getBlockState(cursor);
+          if (state.getBlock() instanceof DawnLanternBlock && state.getValue(CHARGE) > 0) {
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+}

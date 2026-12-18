@@ -1,8 +1,13 @@
 package dev.cjber.duskward.gametest;
 
+import dev.cjber.duskward.block.DawnLanternBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
+import dev.cjber.duskward.entity.DuskwraithEntity;
+import dev.cjber.duskward.logic.Escalation;
 import dev.cjber.duskward.logic.Escalation.MobKind;
+import dev.cjber.duskward.logic.Lantern;
 import dev.cjber.duskward.registry.ModBlocks;
+import dev.cjber.duskward.registry.ModEntities;
 import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.world.DuskwardAdvancements;
 import dev.cjber.duskward.world.DuskwardDimension;
@@ -17,17 +22,23 @@ import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,6 +47,8 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class DuskwardGameTests implements FabricGameTest {
@@ -392,7 +405,8 @@ public class DuskwardGameTests implements FabricGameTest {
       DuskwardAdvancements.DUSKSLATE,
       DuskwardAdvancements.FIRST_DAWN,
       DuskwardAdvancements.ONE_WEEK,
-      DuskwardAdvancements.TWO_WEEKS
+      DuskwardAdvancements.TWO_WEEKS,
+      "keep_the_dark_out"
     };
     for (String path : paths) {
       if (helper
@@ -437,6 +451,99 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("Dawn did not credit the fourteenth night");
     }
     assertDone(helper, player, DuskwardAdvancements.TWO_WEEKS);
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_lantern")
+  public void dawnLanternChargesDrainsAndWards(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos lantern = helper.absolutePos(new BlockPos(2, 2, 2));
+    BlockPos near = lantern.offset(10, 0, -10);
+    BlockPos far = lantern.offset(20, 0, 0);
+    level.setBlock(lantern, ModBlocks.DAWN_LANTERN.defaultBlockState(), 3);
+    if (DawnLanternBlock.isWarded(level, near, 12)) {
+      helper.fail("An uncharged lantern warded its surroundings");
+    }
+    Player player = helper.makeMockPlayer();
+    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DUSK_ESSENCE, 3));
+    BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(lantern), Direction.UP, lantern, false);
+    for (int use = 0; use < 2; use++) {
+      level.getBlockState(lantern).use(level, player, InteractionHand.MAIN_HAND, hit);
+    }
+    int charge = level.getBlockState(lantern).getValue(DawnLanternBlock.CHARGE);
+    if (charge != Lantern.MAX_CHARGE) {
+      helper.fail("Two essence should fill the lantern, charge is " + charge);
+    }
+    if (player.getItemInHand(InteractionHand.MAIN_HAND).getCount() != 1) {
+      helper.fail("Essence was spent on a full lantern or not at all");
+    }
+    if (!DawnLanternBlock.isWarded(level, near, 12) || DawnLanternBlock.isWarded(level, far, 12)) {
+      helper.fail("The ward does not match the lantern radius");
+    }
+    if (level.getBlockState(lantern).getLightEmission() == 0) {
+      helper.fail("A charged lantern gives no light");
+    }
+    long time = level.getDayTime();
+    level.setDayTime(6000);
+    level.getBlockState(lantern).tick(level, lantern, level.random);
+    if (level.getBlockState(lantern).getValue(DawnLanternBlock.CHARGE) != Lantern.MAX_CHARGE) {
+      helper.fail("The lantern drained in daylight");
+    }
+    level.setDayTime(15000);
+    level.getBlockState(lantern).tick(level, lantern, level.random);
+    level.setDayTime(time);
+    if (level.getBlockState(lantern).getValue(DawnLanternBlock.CHARGE) != Lantern.MAX_CHARGE - 1) {
+      helper.fail("The lantern did not drain at night");
+    }
+    level.setBlock(lantern, ModBlocks.DAWN_LANTERN.defaultBlockState(), 3);
+    if (DawnLanternBlock.isWarded(level, near, 12)) {
+      helper.fail("A spent lantern still wards");
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_wraith")
+  public void duskwraithSpawnsBlindsAndDropsEssence(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    DuskwardConfig config = new DuskwardConfig();
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    if (!Escalation.unlockedMobs(4).contains(MobKind.DUSKWRAITH)
+        || Escalation.unlockedMobs(3).contains(MobKind.DUSKWRAITH)) {
+      helper.fail("The Duskwraith should unlock on night 4");
+    }
+    Mob wraith =
+        DuskwardSpawner.spawnMobAt(
+            duskward, MobKind.DUSKWRAITH, surface.offset(0, 1, 1), 4, config, duskward.random);
+    if (!(wraith instanceof DuskwraithEntity)
+        || !wraith.getTags().contains(DuskwardSpawner.MOB_TAG)) {
+      helper.fail("Could not spawn a tagged Duskwraith");
+    }
+    Villager victim = EntityType.VILLAGER.create(duskward);
+    victim.moveTo(Vec3.atBottomCenterOf(surface.offset(1, 1, 1)));
+    duskward.addFreshEntity(victim);
+    wraith.doHurtTarget(victim);
+    if (!victim.hasEffect(MobEffects.DARKNESS)) {
+      helper.fail("A Duskwraith hit did not apply Darkness");
+    }
+    ResourceLocation table = wraith.getLootTable();
+    if (duskward.getServer().getLootData().getLootTable(table) == LootTable.EMPTY) {
+      helper.fail("The Duskwraith has no loot table");
+    }
+    if (!ModEntities.DUSKWRAITH.getDescriptionId().equals("entity.duskward.duskwraith")) {
+      helper.fail("Unexpected entity key " + ModEntities.DUSKWRAITH.getDescriptionId());
+    }
+    ResourceLocation recipe = new ResourceLocation("duskward", "dawn_lantern");
+    ItemStack result =
+        duskward
+            .getRecipeManager()
+            .byKey(recipe)
+            .orElseThrow(() -> new AssertionError("Missing recipe " + recipe))
+            .getResultItem(duskward.registryAccess());
+    if (!result.is(ModItems.DAWN_LANTERN)) {
+      helper.fail("The Dawn Lantern recipe makes " + result);
+    }
+    victim.discard();
+    wraith.discard();
     helper.succeed();
   }
 
