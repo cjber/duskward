@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "960374b14e8f8ba9e102c9f3c601664b21ec67146e5c88f17e37ffd97ebb76bd",
-  "source_commit": "ae0f536ba9d3d5a28cad9d0bd2b0b3b7cdf98b8f",
+  "input_digest": "d9bd705a2321f5bad0f9268fdd95283845e531b3ad7a4aaf399a4680121d4e84",
+  "source_commit": "4bf94afadfeb3c3476f40844ab335812488595bc",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/50172158093",
-    "finished_at": "2026-12-17T22:29:30Z"
+    "where": "local",
+    "finished_at": "2026-12-18T10:57:12Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-17T22:30:46Z",
+    "reviewer": "model:claude-sonnet-5-5",
+    "reviewed_at": "2026-12-18T11:07:09Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Portal, Night Ember, Duskslate block set, the dimension before nightfall, escalating nights with their gear, night bar, dawn message and advancement are each shown. No two shots repeat a scene."
+      "note": "Every README feature has a capture."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "de03040b8f07e14eb8be0eed9231f246b4151e6e442f5e60de9e58b203f38208",
+      "sha256": "3192c3bf85e5f1f3c224aed6701eb649a5f796aebe08b5621946ffdc3cdcbb6b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -29,14 +29,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Sunrise behind the return portal with the First Dawn toast and the dawn message. Mostly terrain; the chat line crosses plain grass and the platform edge."
+      "note": "First dawn with advancement toast."
     },
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "553b2f035908363b3bbf15857abe6cd5f02c2a823024299a10b3448b98f6c1e5",
+      "sha256": "a46b1fdaf7d7192bacb075d754b3ca276a970390da3bc33c4c348019bc67b0d9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -45,14 +46,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Gatehouse of Duskslate blocks, stairs, slabs and walls in the Duskward at sunset, with a winding Duskslate path between lantern posts across a natural meadow. The dark blocks read against the orange sky and grass. No HUD or cursor."
+      "note": "Duskslate gatehouse and lantern posts at sunset."
     },
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "57adcd0d3a53ce325d1e6b6f7783e4e3c8ea7ea73796ee20677fee9d634662df",
+      "sha256": "ed9349ff3f33c444adf330ef07f6101e69f82cc6dd5e193a82035bf09390bbfb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -61,14 +63,32 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Evoker, two blazes, two wither skeletons, a pillager and a phantom around the return portal on night 11. All readable against a dark sky. No chat or hand."
+      "note": "Night 11 mob roster around the portal."
+    },
+    {
+      "path": "docs/screenshots/duskward-lantern.png",
+      "kind": "capture",
+      "sha256": "ee1ae8072d5084611568cb0e1cb0a6c120289286a1009df8d89a0105dfda2fac",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
+      },
+      "note": "Charged Dawn Lantern on a Duskslate pillar with the essence frame, mobs held outside the ward."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "3aa291d23f93ec3e000abf20f5f6baf92024794f791408012ad10aaa2806f5af",
+      "sha256": "c336520c8f9604d8571e773976727ea407efa6364bd48f24ed8b1a07cb4e18fd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -77,14 +97,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Night 5 at the gatehouse: three zombies (two armoured), a skeleton, a spider and a creeper, all whole and separate, with no post on any of them. The night bar is fully in frame and no chat shows."
+      "note": "Night 5 mobs at the gate, bar clear of subject."
     },
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "05c6acf043dac6f2ffdcd7423c3cb62952a8663c39ce93f57cb2b658e8367eac",
+      "sha256": "c73b44002f3d0fba37ba513ff64851eb944fe719a6382549bef760941b88060d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -93,18 +114,36 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Lit Duskward portal in a Duskslate frame at dusk, large and central, lanterns along a Duskslate path, the Night Ember in an item frame on the left post, a cherry tree behind and snowy mountains beyond. Natural grassy crest. No HUD or cursor."
+      "note": "Lead: dusk portal framed by lanterns and cherry tree, composed over two angles."
+    },
+    {
+      "path": "docs/screenshots/duskward-wraith.png",
+      "kind": "capture",
+      "sha256": "8ad97499a41e7157587daad2603bb144e272ac9037efc6d33fa6a53ee2c69a28",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
+      },
+      "note": "Duskwraith large and centred with vanilla mobs behind."
     },
     {
       "path": "media/icon-400.png",
       "kind": "icon",
-      "sha256": "cf7f44e275f08bccd24bd8f3214b4c7dc90686dcdc4fcbed3669029f6d4bd7e5",
+      "sha256": "318951d9e97b61f1fd994af26c5e8118998e6f7a164edea9e85b7c5c75eee644",
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Night Ember sprite fills about 85% of a plain dark square and reads at 64 px. No text, frame or gradient."
+      "note": "Dawn Lantern sprite on a plain dark background."
     }
   ]
 }
