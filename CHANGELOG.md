@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
 - Added the Duskwraith, a hooded spectre from night 4 whose hits blind you with Darkness. It drops Dusk Essence.
 - Added Dusk Essence and the Dawn Lantern. Charge a lantern with essence and no Duskward mob spawns within 12 blocks while it burns through the night.
 - Added the Keep the Dark Out advancement and the `lanternRadius`, `lanternTicksPerCharge` and `essenceCharge` settings.
