@@ -4,8 +4,8 @@ import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.logic.Escalation;
 import dev.cjber.duskward.logic.Lantern;
 import dev.cjber.duskward.registry.ModItems;
+import dev.cjber.duskward.registry.ModParticles;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -113,7 +113,7 @@ public final class DawnLanternBlock extends Block {
   public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
     if (state.getValue(CHARGE) > 0 && random.nextInt(6) == 0) {
       level.addParticle(
-          ParticleTypes.END_ROD,
+          ModParticles.DUSK_MOTE,
           pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.4,
           pos.getY() + 0.9,
           pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.4,

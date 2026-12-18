@@ -29,5 +29,8 @@
   "entity.duskward.duskwraith": "Duskwraith",
   "message.duskward.lantern_charge": "Dawn Lantern charge: %s of %s",
   "advancements.duskward.keep_the_dark_out.title": "Keep the Dark Out",
-  "advancements.duskward.keep_the_dark_out.description": "Hold a Dawn Lantern, made from Dusk Essence."
+  "advancements.duskward.keep_the_dark_out.description": "Hold a Dawn Lantern, made from Dusk Essence.",
+  "block.duskward.gloam_turf": "Gloam Turf",
+  "block.duskward.duskbloom": "Duskbloom",
+  "entity.duskward.gloamhound": "Gloamhound"
 }

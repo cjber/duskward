@@ -12,6 +12,7 @@ https://peon.gg/requests/25.
 ./gradlew runGametest                      # headless server game tests (alias of runGameTest)
 scripts/capture.sh                         # rebuild docs/screenshots by playing scripts/gallery.scene on Xvfb
 uv run tools/make_art.py                   # redraw the icon and the animated portal texture
+uv run tools/make_gloam_art.py              # redraw the Gloam blocks, Gloamhound and Dusk Mote textures
 ./gradlew runClient                        # the game with the mod loaded
 ```
 

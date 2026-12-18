@@ -66,7 +66,7 @@ public final class DuskwardSpawner {
     int nearby = countNearby(level, player, config.spawnCapRadius);
     int allowed = Math.min(Escalation.spawnsPerCycle(night, config), Math.max(0, cap - nearby));
     int spawned = 0;
-    List<MobKind> kinds = Escalation.unlockedMobs(night);
+    List<MobKind> kinds = Escalation.spawnPool(night);
     for (int i = 0; i < allowed; i++) {
       BlockPos pos = findSpawnPos(level, player, config, random);
       if (pos == null) {
@@ -172,6 +172,7 @@ public final class DuskwardSpawner {
       case HUSK -> EntityType.HUSK;
       case WITCH -> EntityType.WITCH;
       case DUSKWRAITH -> ModEntities.DUSKWRAITH;
+      case GLOAMHOUND -> ModEntities.GLOAMHOUND;
       case ENDERMAN -> EntityType.ENDERMAN;
       case PHANTOM -> EntityType.PHANTOM;
       case BLAZE -> EntityType.BLAZE;

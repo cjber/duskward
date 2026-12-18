@@ -14,25 +14,36 @@ public final class Escalation {
   public static final long NIGHT_START = 13000L;
   public static final long NIGHT_END = 23000L;
 
+  /** The draw weight of the Duskward's own mobs, so they carry the night over the vanilla ones. */
+  private static final int OWN_WEIGHT = 7;
+
   public enum MobKind {
-    ZOMBIE(1),
-    SKELETON(1),
-    SPIDER(1),
-    CREEPER(2),
-    HUSK(3),
-    WITCH(4),
-    DUSKWRAITH(4),
-    ENDERMAN(5),
-    PHANTOM(6),
-    BLAZE(7),
-    PILLAGER(8),
-    WITHER_SKELETON(9),
-    EVOKER(11);
+    ZOMBIE(1, 1),
+    SKELETON(1, 1),
+    SPIDER(1, 1),
+    CREEPER(2, 1),
+    GLOAMHOUND(2, OWN_WEIGHT),
+    HUSK(3, 1),
+    WITCH(4, 1),
+    DUSKWRAITH(4, OWN_WEIGHT),
+    ENDERMAN(5, 1),
+    PHANTOM(6, 1),
+    BLAZE(7, 1),
+    PILLAGER(8, 1),
+    WITHER_SKELETON(9, 1),
+    EVOKER(11, 1);
 
     private final int unlockNight;
+    private final int weight;
 
-    MobKind(int unlockNight) {
+    MobKind(int unlockNight, int weight) {
       this.unlockNight = unlockNight;
+      this.weight = weight;
+    }
+
+    /** How many entries this kind takes in a spawn draw, against 1 for a vanilla mob. */
+    public int weight() {
+      return weight;
     }
 
     public int unlockNight() {
@@ -75,6 +86,17 @@ public final class Escalation {
       }
     }
     return mobs;
+  }
+
+  /** Every unlocked kind once per point of weight: a uniform pick from it is the spawn draw. */
+  public static List<MobKind> spawnPool(int night) {
+    List<MobKind> pool = new ArrayList<>();
+    for (MobKind kind : unlockedMobs(night)) {
+      for (int i = 0; i < kind.weight(); i++) {
+        pool.add(kind);
+      }
+    }
+    return pool;
   }
 
   public static int spawnIntervalTicks(int night, DuskwardConfig config) {

@@ -2,6 +2,7 @@ package dev.cjber.duskward.registry;
 
 import dev.cjber.duskward.Duskward;
 import dev.cjber.duskward.block.DawnLanternBlock;
+import dev.cjber.duskward.block.DuskbloomBlock;
 import dev.cjber.duskward.block.DuskwardPortalBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +25,25 @@ public final class ModBlocks {
       register("duskslate_slab", new SlabBlock(duskslateProperties()));
   public static final WallBlock DUSKSLATE_WALL =
       register("duskslate_wall", new WallBlock(duskslateProperties()));
+  public static final Block GLOAM_TURF =
+      register(
+          "gloam_turf",
+          new Block(
+              BlockBehaviour.Properties.of()
+                  .mapColor(MapColor.COLOR_CYAN)
+                  .sound(SoundType.GRASS)
+                  .strength(0.6F)));
+  public static final DuskbloomBlock DUSKBLOOM =
+      register(
+          "duskbloom",
+          new DuskbloomBlock(
+              BlockBehaviour.Properties.of()
+                  .mapColor(MapColor.COLOR_PURPLE)
+                  .noCollission()
+                  .instabreak()
+                  .sound(SoundType.GRASS)
+                  .lightLevel(state -> 7)
+                  .pushReaction(PushReaction.DESTROY)));
   public static final DuskwardPortalBlock DUSKWARD_PORTAL =
       register(
           "duskward_portal",

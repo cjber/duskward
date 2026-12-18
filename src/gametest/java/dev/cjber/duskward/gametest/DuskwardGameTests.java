@@ -547,6 +547,80 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_gloamhound")
+  public void gloamhoundSlowsAndDropsLoot(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    DuskwardConfig config = new DuskwardConfig();
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    Mob hound =
+        DuskwardSpawner.spawnMobAt(
+            duskward, MobKind.GLOAMHOUND, surface.offset(0, 1, 1), 2, config, duskward.random);
+    if (!(hound instanceof dev.cjber.duskward.entity.GloamhoundEntity)) {
+      helper.fail("Could not spawn a Gloamhound");
+    }
+    Villager victim = EntityType.VILLAGER.create(duskward);
+    victim.moveTo(Vec3.atBottomCenterOf(surface.offset(1, 1, 1)));
+    duskward.addFreshEntity(victim);
+    hound.doHurtTarget(victim);
+    if (!victim.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+      helper.fail("A Gloamhound bite did not slow its target");
+    }
+    if (duskward.getServer().getLootData().getLootTable(hound.getLootTable()) == LootTable.EMPTY) {
+      helper.fail("The Gloamhound has no loot table");
+    }
+    victim.discard();
+    hound.discard();
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_look")
+  public void dimensionHasItsOwnSurface(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    int turf = 0;
+    BlockPos top = surface;
+    for (int dx = 16; dx <= 48; dx += 8) {
+      BlockPos probe = surface.offset(dx, 0, dx);
+      duskward.getChunk(probe);
+      top =
+          duskward
+              .getHeightmapPos(
+                  net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, probe)
+              .below();
+      BlockState state = duskward.getBlockState(top);
+      if (state.is(Blocks.GRASS_BLOCK)) {
+        helper.fail("The dimension surface is vanilla grass at " + top);
+      }
+      if (state.is(ModBlocks.GLOAM_TURF)) {
+        turf++;
+      }
+    }
+    if (turf == 0) {
+      helper.fail("No Gloam Turf surface found around " + surface);
+    }
+    String biome =
+        duskward.getBiome(top).unwrapKey().map(k -> k.location().toString()).orElse("none");
+    if (!biome.equals("duskward:gloam")) {
+      helper.fail("Expected the gloam biome, found " + biome);
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_look")
+  public void duskbloomGrowsOnlyOnTurf(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    helper.setBlock(1, 1, 1, ModBlocks.GLOAM_TURF);
+    helper.setBlock(3, 1, 1, Blocks.STONE);
+    BlockState bloom = ModBlocks.DUSKBLOOM.defaultBlockState();
+    if (!bloom.canSurvive(level, helper.absolutePos(new BlockPos(1, 2, 1)))) {
+      helper.fail("Duskbloom cannot stand on Gloam Turf");
+    }
+    if (bloom.canSurvive(level, helper.absolutePos(new BlockPos(3, 2, 1)))) {
+      helper.fail("Duskbloom stands on stone");
+    }
+    helper.succeed();
+  }
+
   private static void assertDone(GameTestHelper helper, ServerPlayer player, String path) {
     Advancement advancement =
         helper
