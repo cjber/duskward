@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "d9bd705a2321f5bad0f9268fdd95283845e531b3ad7a4aaf399a4680121d4e84",
-  "source_commit": "4bf94afadfeb3c3476f40844ab335812488595bc",
+  "input_digest": "b8113dff037f115971a43c16cba152395920a763b6a786be48abe09fca40c896",
+  "source_commit": "972f8e069a214750f79d7a2effbca7658956bcc4",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "local",
-    "finished_at": "2026-12-18T10:57:12Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/50290686206",
+    "finished_at": "2026-12-18T12:07:10Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T11:07:09Z",
+    "reviewed_at": "2026-12-18T12:14:42Z",
     "coverage": {
       "verdict": "pass",
       "note": "Every README feature has a capture."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "3192c3bf85e5f1f3c224aed6701eb649a5f796aebe08b5621946ffdc3cdcbb6b",
+      "sha256": "1a0532de270c7e6973fcba0946fbefa16aaebcaaf915df7cc9761e879c736a07",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "a46b1fdaf7d7192bacb075d754b3ca276a970390da3bc33c4c348019bc67b0d9",
+      "sha256": "52b5f608ca4b63c8cdc570cb55f1b96d4c102b867e386aae3ff43df3c441cd1e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -54,7 +54,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "ed9349ff3f33c444adf330ef07f6101e69f82cc6dd5e193a82035bf09390bbfb",
+      "sha256": "2fc54c86b78f41e0ab8d8569d3fe19a2f0bff3d9ca8e2ee33fd05ee6dee39d68",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -71,7 +71,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "ee1ae8072d5084611568cb0e1cb0a6c120289286a1009df8d89a0105dfda2fac",
+      "sha256": "a6bcf5e41ba93408ab0412ab00d1112139e1c202cd3ca46dd56ccb907719852b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -83,12 +83,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Charged Dawn Lantern on a Duskslate pillar with the essence frame, mobs held outside the ward."
+      "note": "Charged Dawn Lantern close up on a Duskslate pillar beside the essence frame, a Duskwraith held outside the ward."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "c336520c8f9604d8571e773976727ea407efa6364bd48f24ed8b1a07cb4e18fd",
+      "sha256": "583a27fb24ba11c1dcc1c6f8a34f84e6ea4e9bdbc634a633d81c3da90537675a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +105,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "c73b44002f3d0fba37ba513ff64851eb944fe719a6382549bef760941b88060d",
+      "sha256": "b21f9ce6197e539fe632de918fe1376764f5cdaa66f3567b62d1d896dc9f5a56",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -122,7 +122,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "8ad97499a41e7157587daad2603bb144e272ac9037efc6d33fa6a53ee2c69a28",
+      "sha256": "7bd663a41cf8a3a74e8944d777def2d6d614e87fd3917ba4eae3e47edd2e9e47",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,7 +143,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Dawn Lantern sprite on a plain dark background."
+      "note": "The Dawn Lantern sprite at native pixel grid."
     }
   ]
 }
