@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
 ### Added
 
 - Added the Duskwraith, a hooded spectre from night 4 whose hits blind you with Darkness. It drops Dusk Essence.
