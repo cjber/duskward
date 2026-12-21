@@ -148,8 +148,10 @@ public final class CaptureClient implements ClientModInitializer {
   private static boolean hasTerrain(Minecraft client) {
     ChunkPos center = client.player.chunkPosition();
     int radius = client.options.getEffectiveRenderDistance();
-    for (int dx = -radius; dx <= radius; dx++) {
-      for (int dz = -radius; dz <= radius; dz++) {
+    // ChunkMap includes neighbors one chunk beyond the radius along each axis.
+    int bound = radius + 1;
+    for (int dx = -bound; dx <= bound; dx++) {
+      for (int dz = -bound; dz <= bound; dz++) {
         if (ChunkMap.isChunkInRange(dx, dz, 0, 0, radius)
             && !client.level.getChunkSource().hasChunk(center.x + dx, center.z + dz)) {
           return false;
