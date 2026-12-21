@@ -62,7 +62,8 @@ public final class DuskwraithEntity extends Monster {
     if (hit && target instanceof LivingEntity living) {
       DuskwardConfig config = DuskwardConfig.active();
       boolean warded =
-          living.level() instanceof ServerLevel level
+          config.lanternWardsDarkness
+              && living.level() instanceof ServerLevel level
               && DawnLanternBlock.isWarded(level, living.blockPosition(), config.lanternRadius);
       if (!Lantern.wardsDarkness(warded, config)) {
         living.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DARKNESS_TICKS), this);
