@@ -44,7 +44,7 @@ public final class DuskwardTracker {
     ServerTickEvents.END_SERVER_TICK.register(DuskwardTracker::tickServer);
     ServerEntityEvents.ENTITY_LOAD.register(DuskwardTracker::onEntityLoad);
     ServerLivingEntityEvents.AFTER_DEATH.register(DuskwardTracker::onDeath);
-    // Unload runs on the server thread, unlike the network disconnect callback.
+    // A real logout disconnects first. LAN host shutdown removes guests without disconnecting.
     ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
       if (!(entity instanceof ServerPlayer player)
           || entity.getRemovalReason() != Entity.RemovalReason.UNLOADED_WITH_PLAYER) {
@@ -54,6 +54,7 @@ public final class DuskwardTracker {
       MinecraftServer server = level.getServer();
       if (server.isRunning()
           && !server.isStopped()
+          && player.hasDisconnected()
           && !server.isSingleplayerOwner(player.getGameProfile())) {
         DuskwardState.get(server).removeParticipant(player.getUUID());
       }
