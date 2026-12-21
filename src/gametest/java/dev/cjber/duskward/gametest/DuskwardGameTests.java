@@ -183,6 +183,8 @@ public class DuskwardGameTests implements FabricGameTest {
     }
     assertOnArrivalPlatform(helper, duskward, surface, first);
     assertOnArrivalPlatform(helper, duskward, surface, second);
+    overworld.getServer().getPlayerList().remove(first);
+    overworld.getServer().getPlayerList().remove(second);
     helper.succeed();
   }
 
@@ -191,32 +193,45 @@ public class DuskwardGameTests implements FabricGameTest {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
     helper.setBlock(2, 1, 2, Blocks.STONE);
-    helper.setBlock(3, 1, 2, Blocks.AIR);
-    helper.setBlock(1, 1, 2, Blocks.AIR);
     ServerPlayer player = helper.makeMockServerPlayerInLevel();
     BlockPos stand = helper.absolutePos(new BlockPos(2, 2, 2));
     player.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
-    DuskwardPortalHelper.sendThroughPortal(player, overworld, new DuskwardConfig());
+    DuskwardConfig config = new DuskwardConfig();
+    DuskwardPortalHelper.sendThroughPortal(player, overworld, config);
     if (player.level() != duskward) {
       helper.fail("Mock player could not enter the Duskward");
     }
-    helper.setBlock(2, 1, 2, Blocks.AIR);
-    helper.setBlock(3, 1, 2, Blocks.AIR);
-    helper.setBlock(1, 1, 2, Blocks.STONE);
-    DuskwardPortalHelper.sendThroughPortal(player, duskward, new DuskwardConfig());
-    if (player.level() != overworld) {
-      helper.fail("Mock player did not return to the overworld");
+    DuskwardState state = DuskwardState.get(overworld.getServer());
+    state.addNight(player.getUUID());
+    state.startNight(List.of(player.getUUID()));
+    var returnPoint = state.getReturnPoint(player.getUUID());
+    // Clear the return search volume and all possible supports.
+    for (int x = 0; x <= 4; x++) {
+      for (int y = 0; y <= 3; y++) {
+        for (int z = 0; z <= 4; z++) {
+          helper.setBlock(x, y, z, Blocks.AIR);
+        }
+      }
     }
-    BlockPos landed = player.blockPosition();
-    BlockPos expected = helper.absolutePos(new BlockPos(1, 2, 2));
-    if (!landed.equals(expected)) {
-      helper.fail("Return landing was " + landed + " instead of supported floor at " + expected);
+    player.setPortalCooldown(0);
+    DuskwardPortalHelper.sendThroughPortal(player, duskward, config);
+    if (player.level() != duskward
+        || !returnPoint.equals(state.getReturnPoint(player.getUUID()))
+        || player.getPortalCooldown() != config.portalCooldownTicks
+        || state.getNights(player.getUUID()) != 1
+        || !state.isParticipant(player.getUUID())) {
+      helper.fail("Refused return changed the player or night state");
     }
-    BlockPos support = landed.below();
-    BlockState state = overworld.getBlockState(support);
-    if (state.isAir() || state.getCollisionShape(overworld, support).isEmpty()) {
-      helper.fail("Return landed without a solid block under " + landed);
+    helper.setBlock(1, 1, 2, Blocks.STONE_SLAB);
+    DuskwardPortalHelper.sendThroughPortal(player, duskward, config);
+    BlockPos slab = helper.absolutePos(new BlockPos(1, 1, 2));
+    if (player.level() != overworld
+        || !player.blockPosition().equals(slab)
+        || player.getY() != slab.getY() + 0.5
+        || state.getNights(player.getUUID()) != 0) {
+      helper.fail("Return did not land half-height on the slab and reset the streak");
     }
+    overworld.getServer().getPlayerList().remove(player);
     helper.succeed();
   }
 

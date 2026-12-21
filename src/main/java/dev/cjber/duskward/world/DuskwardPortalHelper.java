@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -263,43 +265,41 @@ public final class DuskwardPortalHelper {
       ServerLevel level, Entity entity, BlockPos target, int verticalReach) {
     // Land on the platform itself on entry. On return, also allow a step up or down.
     for (BlockPos pos : BlockPos.withinManhattan(target, 2, verticalReach, 2)) {
-      Vec3 center = Vec3.atBottomCenterOf(pos);
-      if (isSafeLanding(level, entity, pos, center)) {
-        return center;
+      if (pos.getY() <= level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight() - 1) {
+        continue;
       }
+      level.getChunkAt(pos);
+      Vec3 landing = DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
+      if (landing == null) {
+        continue;
+      }
+      AABB bounds = entity.getDimensions(entity.getPose()).makeBoundingBox(landing);
+      var border = level.getWorldBorder();
+      if (bounds.minX < border.getMinX()
+          || bounds.maxX > border.getMaxX()
+          || bounds.minZ < border.getMinZ()
+          || bounds.maxZ > border.getMaxZ()
+          || level.containsAnyLiquid(bounds)
+          || !level.noCollision(bounds)
+          || intersectsHazard(level, entity, bounds)
+          || !level
+              .getEntitiesOfClass(LivingEntity.class, bounds, LivingEntity::isAlive)
+              .isEmpty()) {
+        continue;
+      }
+      return landing;
     }
     return null;
   }
 
-  private static boolean isSafeLanding(
-      ServerLevel level, Entity entity, BlockPos pos, Vec3 center) {
-    if (pos.getY() <= level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight() - 1) {
-      return false;
-    }
-    AABB bounds = entity.getDimensions(entity.getPose()).makeBoundingBox(center);
-    if (!level.getWorldBorder().isWithinBounds(bounds)) {
-      return false;
-    }
-    level.getChunkAt(pos);
-    BlockPos floor = pos.below();
-    BlockState support = level.getBlockState(floor);
-    if (!support.isFaceSturdy(level, floor, Direction.UP)) {
-      return false;
-    }
-    if (level.containsAnyLiquid(bounds) || !level.noCollision(bounds)) {
-      return false;
-    }
-    return !intersectsPortal(level, bounds)
-        && level.getPlayers(player -> player.getBoundingBox().intersects(bounds)).isEmpty();
-  }
-
-  private static boolean intersectsPortal(ServerLevel level, AABB bounds) {
+  private static boolean intersectsHazard(ServerLevel level, Entity entity, AABB bounds) {
     for (BlockPos pos :
         BlockPos.betweenClosed(
             BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
             BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))) {
       BlockState state = level.getBlockState(pos);
-      if (state.is(ModBlocks.DUSKWARD_PORTAL)
+      if (entity.getType().isBlockDangerous(state)
+          || state.is(ModBlocks.DUSKWARD_PORTAL)
           || state.is(Blocks.NETHER_PORTAL)
           || state.is(Blocks.END_PORTAL)
           || state.is(Blocks.END_GATEWAY)) {
