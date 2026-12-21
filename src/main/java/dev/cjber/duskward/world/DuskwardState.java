@@ -58,14 +58,16 @@ public final class DuskwardState extends SavedData {
     return adjusted;
   }
 
-  public void recordKill(long time, int ticks) {
+  public int recordKill(long time, int ticks) {
     if (ticks <= 0 || !Escalation.isNightTime(encounterTime(time))) {
-      return;
+      return 0;
     }
+    long before = encounterTime(time);
     long day = Math.floorDiv(time, 24000L);
     huntTicks = (day == huntDay ? huntTicks : 0) + ticks;
     huntDay = day;
     setDirty();
+    return (int) (encounterTime(time) - before);
   }
 
   public record ReturnPoint(ResourceKey<Level> dimension, double x, double y, double z) {}
