@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "a658cde14e36f0133225723fab3655082746d73f132a3628494b9f6607b13bbc",
-  "source_commit": "2c810bd3b9ed329210365c798ee149a4cab06421",
+  "input_digest": "f4bb654c6930d639ed45f21873b8da8ea1e60623ecbcf0eb3e71c8b6a99665c5",
+  "source_commit": "cec9c882b2d9e4890c443b50fc1d389600f5fa1e",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-21T08:25:52Z"
+    "finished_at": "2026-12-21T08:39:59Z"
   },
   "review": {
     "reviewer": "model:deepseek-v4.1-flash",
-    "reviewed_at": "2026-12-21T08:28:05Z",
+    "reviewed_at": "2026-12-21T08:40:33Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery shows every feature the README lists: the lead Duskward portal at dusk, the Gloam with a Waystone, Spires and Duskblooms, the Duskslate gatehouse at sunset, night 5 in the lantern-lit yard, night 11 escalation at the return portal, the close Duskwraith with its Gloamhound pack, the charged Dawn Lantern with Dusk Essence, and dawn with the First Dawn advancement. No two captures are near-duplicates."
+      "note": "The gallery shows every feature the README lists: the lead Duskward portal at dusk, the Gloam with a Waystone, Spires and Duskblooms, the Duskslate gatehouse at sunset, night 5 in the lantern-lit yard, night 11 escalation at the return portal, the close Duskwraith with its Gloamhound pack, the charged Dawn Lantern with Dusk Essence and the Duskwraith nearby, and dawn with the First Dawn advancement. No two captures are near-duplicates."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "c0d85c29221f1a564cefbba7257420474d915b7da79a07d7c7e4dd71451f82d8",
+      "sha256": "16a9a294ca26ae77b963d32ea3f5d8fb9223f018f2a181c2c20362c3a184251e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +36,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "e4f2f4952229ab3883c2ced8563d3fa6eb2545237332946d05b94892ee4063ee",
+      "sha256": "1597607292272f42dfe9729d18d89ac42f0778cb022bbd0258ba68c5c913c868",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "ea6650f99c33db46625fed6bb7237f442903cce839c52e96acadd302a3dda78a",
+      "sha256": "6cb8d3dccefbdd2cb5ba078f6b6d12648d84002eb90202678efe574fabdeab1e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "55b79098d15a5df3c1b48e65ea923871f280a9a416ced6ab36127f11cbe86783",
+      "sha256": "5441af57733d9cd79c690e9eac1d1b9e88ca354503036a205bd4962f46cc63f6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A charged Dawn Lantern on a Duskslate pillar on night 6, with Dusk Essence in a frame beside it and a Duskwraith at the edge of the lantern-lit yard."
+      "note": "A charged Dawn Lantern on a Duskslate pillar on night 6, with Dusk Essence in a frame beside it and a Duskwraith standing nearby in the lantern-lit yard."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "e66c085e527f406c2e1be546622baa22fc69cfc89ec7f6364e240dcca612598c",
+      "sha256": "4c8a4f32dc8c73d8292c5940b141fac8673d788dfc667e100c2739e812b25a98",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,7 +100,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "f52770bc6d0fad44700a483659c66ba981f389118573f59124abf0e98c574a85",
+      "sha256": "1294d1b9c0970afd0e12b31be920c02b15bd07e40bbbf188659d98333951dec8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -116,7 +116,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "46a64e02626829b97176a883cdff953afaf40a4e303cc185a2774403fea91c99",
+      "sha256": "ab49a6f18f0e225a5460e77582a39242b49605ac642bac7d5f3dcf07870e9dad",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -132,7 +132,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "a436e8e1a8911648b3c75cf63f79171c9b0633da634aeafd80c59c3c966e23f8",
+      "sha256": "356bda9a67bf9d7fdafe8858ba1dc4d41109af7bceb74fffb97e7035920704b4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
