@@ -45,6 +45,8 @@ public final class DuskwardTracker {
 
   public static void register(DuskwardConfig loadedConfig) {
     config = loadedConfig;
+    // Remove daytime mobs before they can act. The end tick catches later arrivals.
+    ServerTickEvents.START_WORLD_TICK.register(DuskwardTracker::discardPendingMobs);
     ServerTickEvents.END_WORLD_TICK.register(DuskwardTracker::tickDuskwardLevel);
     ServerTickEvents.END_SERVER_TICK.register(DuskwardTracker::tickServer);
     ServerEntityEvents.ENTITY_LOAD.register(DuskwardTracker::onEntityLoad);
@@ -165,7 +167,7 @@ public final class DuskwardTracker {
   }
 
   private static void discardPendingMobs(ServerLevel level) {
-    if (PENDING_DISCARD.isEmpty()) {
+    if (!DuskwardDimension.isDuskward(level) || PENDING_DISCARD.isEmpty()) {
       return;
     }
     List<Mob> pending = new ArrayList<>(PENDING_DISCARD);

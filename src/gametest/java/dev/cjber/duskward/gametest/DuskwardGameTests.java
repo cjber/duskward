@@ -347,7 +347,9 @@ public class DuskwardGameTests implements FabricGameTest {
     if (dayMob.isRemoved()) {
       helper.fail("Hostile mob was removed by the entity load callback instead of the day tick");
     }
-    DuskwardTracker.tickDuskwardLevel(duskward);
+    net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_WORLD_TICK
+        .invoker()
+        .onStartTick(duskward);
     if (!dayMob.isRemoved()) {
       helper.fail("Hostile mob survived in the Duskward during the day");
     }
@@ -490,20 +492,50 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("A late entrant was credited with surviving the night");
     }
+    overworld.getServer().getPlayerList().remove(player);
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_spectator")
+  @GameTest(
+      template = FabricGameTest.EMPTY_STRUCTURE,
+      batch = "duskward_spectator",
+      timeoutTicks = 2000)
   public void spectatorForfeitsNightWithoutLosingStreak(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
+    BlockPos floor = new BlockPos(8, 179, 8);
+    var chunk = new net.minecraft.world.level.ChunkPos(floor);
+    boolean forced = duskward.setChunkForced(chunk.x, chunk.z, true);
+    helper
+        .startSequence()
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                duskward.isPositionEntityTicking(floor), "Wave platform is not ticking"))
+        .thenExecute(() -> {
+          try {
+            checkSpectatorWaves(helper, duskward, floor);
+          } finally {
+            if (forced) duskward.setChunkForced(chunk.x, chunk.z, false);
+          }
+        })
+        .thenSucceed();
+  }
+
+  private static void checkSpectatorWaves(
+      GameTestHelper helper, ServerLevel duskward, BlockPos floor) {
     ServerLevel overworld = helper.getLevel();
     DuskwardState state = DuskwardState.get(overworld.getServer());
-    DuskwardConfig config = new DuskwardConfig();
+    DuskwardConfig config = DuskwardConfig.active();
+    int originalSpawnMinRadius = config.spawnMinRadius;
+    int originalSpawnMaxRadius = config.spawnMaxRadius;
     int waveTicks = Escalation.spawnIntervalTicks(1, config);
     ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    Iterable<BlockPos> platform =
+        BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(3, 0, 3));
     try {
-      BlockPos surface = DuskwardPortalHelper.ensureArrival(overworld.getServer());
-      Vec3 target = new Vec3(surface.getX() + 0.5, surface.getY() + 1.0, surface.getZ() + 0.5);
+      config.spawnMinRadius = 2;
+      config.spawnMaxRadius = 2;
+      platform.forEach(pos -> duskward.setBlock(pos, Blocks.STONE.defaultBlockState(), 3));
+      Vec3 target = Vec3.atBottomCenterOf(floor.above());
       Entity moved =
           FabricDimensions.teleport(
               player, duskward, new PortalInfo(target, Vec3.ZERO, 0.0F, 0.0F));
@@ -534,6 +566,9 @@ public class DuskwardGameTests implements FabricGameTest {
       if (!state.isParticipant(player.getUUID()) || !DuskwardHud.hasBar(player.getUUID())) {
         helper.fail("Survivor did not join the night with a boss bar");
       }
+      if (DuskwardSpawner.countNearby(duskward, player, config.spawnCapRadius) <= 0) {
+        helper.fail("Survivor night did not spawn nearby enemies");
+      }
       overworld.setDayTime(1000);
       DuskwardTracker.tickDuskwardLevel(duskward);
       if (state.isParticipant(player.getUUID()) || state.getNights(player.getUUID()) != 1) {
@@ -558,13 +593,15 @@ public class DuskwardGameTests implements FabricGameTest {
         helper.fail("Spectator night changed the streak: " + state.getNights(player.getUUID()));
       }
     } finally {
+      config.spawnMinRadius = originalSpawnMinRadius;
+      config.spawnMaxRadius = originalSpawnMaxRadius;
       player.setGameMode(GameType.SPECTATOR);
       DuskwardTracker.tickServer(overworld.getServer());
       DuskwardSpawner.clearAll(duskward);
+      platform.forEach(pos -> duskward.setBlock(pos, Blocks.AIR.defaultBlockState(), 3));
       state.resetNights(player.getUUID());
       overworld.getServer().getPlayerList().remove(player);
     }
-    helper.succeed();
   }
 
   private static void tickWave(ServerLevel duskward, int ticks) {
@@ -790,6 +827,7 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("Dawn did not credit the fourteenth night");
     }
     assertDone(helper, player, DuskwardAdvancements.TWO_WEEKS);
+    overworld.getServer().getPlayerList().remove(player);
     helper.succeed();
   }
 
