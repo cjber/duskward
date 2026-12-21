@@ -1,10 +1,10 @@
 package dev.cjber.duskward.block;
 
 import dev.cjber.duskward.config.DuskwardConfig;
-import dev.cjber.duskward.logic.Escalation;
 import dev.cjber.duskward.logic.Lantern;
 import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.registry.ModParticles;
+import dev.cjber.duskward.world.DuskwardTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -100,7 +100,7 @@ public final class DawnLanternBlock extends Block {
     if (charge == 0) {
       return;
     }
-    int next = Lantern.drain(charge, Escalation.isNightTime(level.getDayTime()));
+    int next = Lantern.drain(charge, DuskwardTracker.isEncounterNight(level));
     if (next != charge) {
       level.setBlock(pos, state.setValue(CHARGE, next), Block.UPDATE_ALL);
     }

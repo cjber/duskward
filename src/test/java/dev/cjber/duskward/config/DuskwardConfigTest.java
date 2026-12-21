@@ -33,6 +33,9 @@ class DuskwardConfigTest {
     Assertions.assertTrue(config.showBossBar);
     Assertions.assertEquals(0.08, config.bonusDropBaseChance, 1.0E-9);
     Assertions.assertEquals(0.04, config.bonusDropChancePerNight, 1.0E-9);
+    Assertions.assertEquals(12, config.baseSpawnCap);
+    Assertions.assertEquals(80, config.maxSpawnCap);
+    Assertions.assertEquals(1, config.extraSpawnsPerCycle);
     Assertions.assertEquals(0.50, config.bonusDropMaxChance, 1.0E-9);
   }
 
@@ -49,6 +52,7 @@ class DuskwardConfigTest {
     config.bonusDropBaseChance = 2.0;
     config.bonusDropChancePerNight = -1.0;
     config.bonusDropMaxChance = 3.0;
+    config.extraSpawnsPerCycle = -1;
     config.clamp();
     Assertions.assertEquals(1, config.portalWaitTicks);
     Assertions.assertEquals(200, config.baseSpawnCap);
@@ -60,5 +64,6 @@ class DuskwardConfigTest {
     Assertions.assertEquals(1.0, config.bonusDropBaseChance, 1.0E-9);
     Assertions.assertEquals(0.0, config.bonusDropChancePerNight, 1.0E-9);
     Assertions.assertEquals(1.0, config.bonusDropMaxChance, 1.0E-9);
+    Assertions.assertEquals(0, config.extraSpawnsPerCycle);
   }
 }

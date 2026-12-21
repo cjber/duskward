@@ -28,6 +28,8 @@ A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset,
 
 ## Every night is worse
 
+Each hostile you kill in survival or adventure takes two seconds off the night for everyone in the Duskward. The sky keeps its usual schedule.
+
 Nothing hostile spawns during the day, and dawn clears every mob left from the night. Each night you survive from dusk to dawn adds one to your streak, and a higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited. Leaving the dimension or dying resets the streak, and `/duskward status` shows your streak, your best streak and the next night number.
 
 Duskward's own mobs carry the nights: Gloamhounds from night 2 and Duskwraiths from night 4 make up most of what spawns. The usual mobs join as the streak grows: creepers on night 2, husks on night 3, witches and Duskwraiths on night 4, endermen on night 5, phantoms on night 6, blazes on night 7, pillagers on night 8, wither skeletons on night 9 and evokers on night 11. A night bar shows the night number and how much of it is left; turn it off with `showBossBar`. Mobs sometimes drop an amethyst shard, more often on later nights.

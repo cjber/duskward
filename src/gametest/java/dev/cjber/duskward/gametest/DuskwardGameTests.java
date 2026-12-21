@@ -243,6 +243,20 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Streak changed during the night");
     }
+    overworld.setDayTime(22970);
+    player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+    Mob hostile =
+        DuskwardSpawner.spawnMobAt(
+            duskward, MobKind.ZOMBIE, surface.above(), 1, new DuskwardConfig(), duskward.random);
+    if (hostile == null) {
+      helper.fail("Could not spawn a hostile for the hunt");
+      return;
+    }
+    hostile.hurt(duskward.damageSources().playerAttack(player), 1000.0F);
+    DuskwardTracker.tickDuskwardLevel(duskward);
+    if (overworld.getDayTime() != 22970 || DuskwardTracker.isEncounterNight(duskward)) {
+      helper.fail("The kill should finish only the Duskward encounter");
+    }
     overworld.setDayTime(1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (state.getNights(player.getUUID()) != 1) {

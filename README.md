@@ -7,7 +7,7 @@ Duskward is a Fabric mod for Minecraft 1.20.1 that adds a dimension which is pea
 [![CI](https://github.com/cjber/duskward/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/duskward/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/duskward)](https://github.com/cjber/duskward/releases)
 
-**Download on [Modrinth](https://modrinth.com/mod/duskward) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nightward)**
+**Download on [Modrinth](https://modrinth.com/mod/duskward) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/duskward)**
 
 ![A lit Duskward portal in a Duskslate frame at dusk, with lanterns beside a Duskslate path, a cherry tree behind and snowy mountains beyond](docs/screenshots/duskward-portal.png)
 
@@ -34,6 +34,8 @@ Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutte
 A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset, before night falls.
 
 ## Every night is worse
+
+Each hostile you kill in survival or adventure takes two seconds off the night for everyone in the Duskward. The sky keeps its usual schedule.
 
 Nothing hostile spawns during the day, and dawn clears every mob left from the night. Each night you survive from dusk to dawn adds one to your streak, and a higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited. Leaving the dimension or dying resets the streak, and `/duskward status` shows your streak, your best streak and the next night number.
 
@@ -81,7 +83,9 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 |---|---|---|
 | `portalWaitTicks` | 60 | Ticks standing in a portal before travelling. |
 | `portalCooldownTicks` | 100 | Ticks before the same entity can use a portal again. |
-| `baseSpawnCap` | 8 | Hostile mob cap around a player on night 1. |
+| `killProgressTicks` | 40 | Night ticks saved per hostile kill. Set to 0 to disable. |
+| `extraSpawnsPerCycle` | 1 | Extra spawn attempts per cycle, up to the configured limit. |
+| `baseSpawnCap` | 12 | Hostile mob cap around a player on night 1. |
 | `spawnCapPerNight` | 6 | Extra cap per night survived. |
 | `maxSpawnCap` | 80 | Highest mob cap. |
 | `spawnCapRadius` | 48 | Radius used to count nearby Duskward mobs. |

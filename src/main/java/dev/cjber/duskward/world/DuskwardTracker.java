@@ -61,6 +61,13 @@ public final class DuskwardTracker {
         || !DuskwardDimension.isDuskward(level)) {
       return;
     }
+    if (mob instanceof Enemy
+        && source.getEntity() instanceof ServerPlayer player
+        && player.level() == level
+        && player.isAlive()
+        && player.gameMode.getGameModeForPlayer().isSurvival()) {
+      DuskwardState.get(level.getServer()).recordKill(level.getDayTime(), config.killProgressTicks);
+    }
     int night = DuskwardSpawner.storedNight(mob);
     float chance = Escalation.bonusDropChance(night, config);
     if (chance > 0.0F && level.random.nextFloat() < chance) {
@@ -82,7 +89,7 @@ public final class DuskwardTracker {
     if (!DuskwardDimension.isDuskward(level) || !(entity instanceof Mob mob)) {
       return;
     }
-    boolean night = Escalation.isNightTime(level.getDayTime());
+    boolean night = isEncounterNight(level);
     if (!night) {
       if (mob instanceof Enemy || mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
         mob.discard();
@@ -92,14 +99,22 @@ public final class DuskwardTracker {
     }
   }
 
+  public static boolean isEncounterNight(ServerLevel level) {
+    long time = level.getDayTime();
+    if (DuskwardDimension.isDuskward(level)) {
+      time = DuskwardState.get(level.getServer()).encounterTime(time);
+    }
+    return Escalation.isNightTime(time);
+  }
+
   public static void tickDuskwardLevel(ServerLevel level) {
     if (!DuskwardDimension.isDuskward(level)) {
       return;
     }
-    long dayTime = level.getDayTime();
+    DuskwardState state = DuskwardState.get(level.getServer());
+    long dayTime = state.encounterTime(level.getDayTime());
     boolean night = Escalation.isNightTime(dayTime);
     Boolean wasNight = LAST_NIGHT.put(level.dimension(), night);
-    DuskwardState state = DuskwardState.get(level.getServer());
     if (wasNight != null) {
       if (Escalation.nightJustFell(wasNight, night)) {
         announceNightfall(level, state);

@@ -23,7 +23,8 @@ public final class DuskwardConfig {
 
   public int portalWaitTicks = 60;
   public int portalCooldownTicks = 100;
-  public int baseSpawnCap = 8;
+  public int killProgressTicks = 40;
+  public int baseSpawnCap = 12;
   public int spawnCapPerNight = 6;
   public int maxSpawnCap = 80;
   public int spawnCapRadius = 48;
@@ -31,6 +32,7 @@ public final class DuskwardConfig {
   public int spawnIntervalStepTicks = 15;
   public int minSpawnIntervalTicks = 20;
   public int maxSpawnsPerCycle = 4;
+  public int extraSpawnsPerCycle = 1;
   public double healthPerNight = 0.15;
   public double maxHealthMultiplier = 4.0;
   public double damagePerNight = 0.5;
@@ -93,6 +95,7 @@ public final class DuskwardConfig {
   void clamp() {
     portalWaitTicks = clamp(portalWaitTicks, 1, 600);
     portalCooldownTicks = clamp(portalCooldownTicks, 0, 1200);
+    killProgressTicks = clamp(killProgressTicks, 0, 10000);
     baseSpawnCap = clamp(baseSpawnCap, 0, 200);
     spawnCapPerNight = clamp(spawnCapPerNight, 0, 100);
     maxSpawnCap = clamp(maxSpawnCap, baseSpawnCap, 500);
@@ -101,6 +104,7 @@ public final class DuskwardConfig {
     spawnIntervalStepTicks = clamp(spawnIntervalStepTicks, 0, 1000);
     minSpawnIntervalTicks = clamp(minSpawnIntervalTicks, 1, baseSpawnIntervalTicks);
     maxSpawnsPerCycle = clamp(maxSpawnsPerCycle, 1, 20);
+    extraSpawnsPerCycle = clamp(extraSpawnsPerCycle, 0, 20);
     healthPerNight = clampDouble(healthPerNight, 0.0, 5.0, 0.15);
     maxHealthMultiplier = clampDouble(maxHealthMultiplier, 1.0, 20.0, 4.0);
     damagePerNight = clampDouble(damagePerNight, 0.0, 5.0, 0.5);

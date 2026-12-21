@@ -107,7 +107,7 @@ public final class Escalation {
 
   public static int spawnsPerCycle(int night, DuskwardConfig config) {
     int extra = Math.max(0, night - 1) / 3;
-    return Math.min(config.maxSpawnsPerCycle, 1 + extra);
+    return Math.min(config.maxSpawnsPerCycle, 1 + extra + config.extraSpawnsPerCycle);
   }
 
   public static int mobCap(int night, DuskwardConfig config) {

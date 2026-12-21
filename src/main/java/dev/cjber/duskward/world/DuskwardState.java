@@ -1,5 +1,6 @@
 package dev.cjber.duskward.world;
 
+import dev.cjber.duskward.logic.Escalation;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,6 +28,26 @@ public final class DuskwardState extends SavedData {
   private final Map<UUID, ReturnPoint> returnPoints = new HashMap<>();
   private final Set<UUID> nightParticipants = new HashSet<>();
   private BlockPos arrivalSurface;
+  private long huntDay;
+  private int huntTicks;
+
+  /** Only the encounter advances. The sky and other dimensions keep vanilla time. */
+  public long encounterTime(long time) {
+    if (huntDay != Math.floorDiv(time, 24000L) || !Escalation.isNightTime(time)) {
+      return time;
+    }
+    return time + Math.min(huntTicks, Escalation.NIGHT_END - Math.floorMod(time, 24000L));
+  }
+
+  public void recordKill(long time, int ticks) {
+    if (ticks <= 0 || !Escalation.isNightTime(encounterTime(time))) {
+      return;
+    }
+    long day = Math.floorDiv(time, 24000L);
+    huntTicks = (day == huntDay ? huntTicks : 0) + ticks;
+    huntDay = day;
+    setDirty();
+  }
 
   public record ReturnPoint(ResourceKey<Level> dimension, double x, double y, double z) {}
 
@@ -82,6 +103,8 @@ public final class DuskwardState extends SavedData {
       state.arrivalSurface =
           new BlockPos(arrival.getInt("X"), arrival.getInt("Y"), arrival.getInt("Z"));
     }
+    state.huntDay = tag.getLong("HuntDay");
+    state.huntTicks = Math.max(0, tag.getInt("HuntTicks"));
     return state;
   }
 
@@ -134,6 +157,8 @@ public final class DuskwardState extends SavedData {
       arrival.putInt("Z", arrivalSurface.getZ());
       tag.put("Arrival", arrival);
     }
+    tag.putLong("HuntDay", huntDay);
+    tag.putInt("HuntTicks", huntTicks);
     return tag;
   }
 
@@ -166,6 +191,7 @@ public final class DuskwardState extends SavedData {
   }
 
   public void startNight(Collection<UUID> players) {
+    huntTicks = 0;
     nightParticipants.clear();
     nightParticipants.addAll(players);
     setDirty();
