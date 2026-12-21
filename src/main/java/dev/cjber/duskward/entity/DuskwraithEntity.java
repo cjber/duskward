@@ -1,5 +1,9 @@
 package dev.cjber.duskward.entity;
 
+import dev.cjber.duskward.block.DawnLanternBlock;
+import dev.cjber.duskward.config.DuskwardConfig;
+import dev.cjber.duskward.logic.Lantern;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -56,7 +60,14 @@ public final class DuskwraithEntity extends Monster {
   public boolean doHurtTarget(Entity target) {
     boolean hit = super.doHurtTarget(target);
     if (hit && target instanceof LivingEntity living) {
-      living.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DARKNESS_TICKS), this);
+      DuskwardConfig config = DuskwardConfig.active();
+      boolean warded =
+          config.lanternWardsDarkness
+              && living.level() instanceof ServerLevel level
+              && DawnLanternBlock.isWarded(level, living.blockPosition(), config.lanternRadius);
+      if (!Lantern.wardsDarkness(warded, config)) {
+        living.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DARKNESS_TICKS), this);
+      }
     }
     return hit;
   }

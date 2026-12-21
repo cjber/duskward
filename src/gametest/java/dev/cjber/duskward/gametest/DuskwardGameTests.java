@@ -30,6 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -922,6 +923,101 @@ public class DuskwardGameTests implements FabricGameTest {
     victim.discard();
     wraith.discard();
     helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_wraith_ward")
+  public void chargedDawnLanternWardsNewDarkness(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    DuskwardConfig config = new DuskwardConfig();
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    Mob wraith =
+        DuskwardSpawner.spawnMobAt(
+            duskward, MobKind.DUSKWRAITH, surface.offset(0, 1, 1), 4, config, duskward.random);
+    if (!(wraith instanceof DuskwraithEntity)) {
+      helper.fail("Could not spawn a Duskwraith for the ward test");
+      return;
+    }
+    BlockPos victimPos = surface.offset(1, 1, 1);
+    BlockPos lanternPos = victimPos.offset(3, 0, 0);
+    duskward.setBlock(
+        lanternPos,
+        ModBlocks.DAWN_LANTERN.defaultBlockState().setValue(DawnLanternBlock.CHARGE, 1),
+        3);
+    assertHitDarkness(
+        helper,
+        duskward,
+        wraith,
+        victimPos,
+        false,
+        "A charged Dawn Lantern did not ward off new Darkness");
+
+    Villager alreadyBlind = EntityType.VILLAGER.create(duskward);
+    alreadyBlind.moveTo(Vec3.atBottomCenterOf(victimPos));
+    duskward.addFreshEntity(alreadyBlind);
+    alreadyBlind.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60));
+    wraith.doHurtTarget(alreadyBlind);
+    MobEffectInstance existing = alreadyBlind.getEffect(MobEffects.DARKNESS);
+    if (existing == null || existing.getDuration() != 60) {
+      helper.fail("A warded hit changed Darkness the player already had");
+    }
+    alreadyBlind.discard();
+
+    duskward.setBlock(
+        lanternPos,
+        ModBlocks.DAWN_LANTERN.defaultBlockState().setValue(DawnLanternBlock.CHARGE, 0),
+        3);
+    assertHitDarkness(
+        helper, duskward, wraith, victimPos, true, "An uncharged Dawn Lantern warded off Darkness");
+
+    duskward.setBlock(lanternPos, Blocks.AIR.defaultBlockState(), 3);
+    BlockPos farLantern = victimPos.offset(13, 0, 0);
+    duskward.setBlock(
+        farLantern,
+        ModBlocks.DAWN_LANTERN.defaultBlockState().setValue(DawnLanternBlock.CHARGE, 1),
+        3);
+    assertHitDarkness(
+        helper,
+        duskward,
+        wraith,
+        victimPos,
+        true,
+        "A charged Dawn Lantern outside the ward radius stopped Darkness");
+
+    BlockPos edgeLantern = victimPos.offset(12, 0, 0);
+    duskward.setBlock(farLantern, Blocks.AIR.defaultBlockState(), 3);
+    duskward.setBlock(
+        edgeLantern,
+        ModBlocks.DAWN_LANTERN.defaultBlockState().setValue(DawnLanternBlock.CHARGE, 1),
+        3);
+    assertHitDarkness(
+        helper,
+        duskward,
+        wraith,
+        victimPos,
+        false,
+        "A charged Dawn Lantern at the edge of its radius did not stop Darkness");
+
+    duskward.setBlock(edgeLantern, Blocks.AIR.defaultBlockState(), 3);
+    wraith.discard();
+    helper.succeed();
+  }
+
+  private static void assertHitDarkness(
+      GameTestHelper helper,
+      ServerLevel level,
+      Mob attacker,
+      BlockPos pos,
+      boolean expected,
+      String message) {
+    Villager victim = EntityType.VILLAGER.create(level);
+    victim.moveTo(Vec3.atBottomCenterOf(pos));
+    level.addFreshEntity(victim);
+    attacker.doHurtTarget(victim);
+    boolean blinded = victim.hasEffect(MobEffects.DARKNESS);
+    victim.discard();
+    if (blinded != expected) {
+      helper.fail(message);
+    }
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_gloamhound")
