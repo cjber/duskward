@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -45,20 +44,21 @@ public final class DuskwardTracker {
     ServerTickEvents.END_SERVER_TICK.register(DuskwardTracker::tickServer);
     ServerEntityEvents.ENTITY_LOAD.register(DuskwardTracker::onEntityLoad);
     ServerLivingEntityEvents.AFTER_DEATH.register(DuskwardTracker::onDeath);
-    ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-      ServerPlayer player = handler.getPlayer();
+    // Unload runs on the server thread, unlike the network disconnect callback.
+    ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+      if (!(entity instanceof ServerPlayer player)
+          || entity.getRemovalReason() != Entity.RemovalReason.UNLOADED_WITH_PLAYER) {
+        return;
+      }
       DuskwardHud.remove(player);
-      boolean worldContinues =
-          server.isRunning() && !server.isSingleplayerOwner(player.getGameProfile());
-      onDisconnect(DuskwardState.get(server), player.getUUID(), worldContinues);
+      MinecraftServer server = level.getServer();
+      if (server.isRunning()
+          && !server.isStopped()
+          && !server.isSingleplayerOwner(player.getGameProfile())) {
+        DuskwardState.get(server).removeParticipant(player.getUUID());
+      }
     });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> resetCaches());
-  }
-
-  static void onDisconnect(DuskwardState state, UUID playerId, boolean worldContinues) {
-    if (worldContinues) {
-      state.removeParticipant(playerId);
-    }
   }
 
   private static void resetCaches() {
@@ -161,8 +161,8 @@ public final class DuskwardTracker {
 
   public static void handleDawn(ServerLevel level, DuskwardState state) {
     DuskwardSpawner.clearAll(level);
+    SPAWN_TIMERS.clear();
     for (ServerPlayer player : playersIn(level)) {
-      SPAWN_TIMERS.put(player.getUUID(), 0);
       if (!state.isParticipant(player.getUUID())) {
         continue;
       }

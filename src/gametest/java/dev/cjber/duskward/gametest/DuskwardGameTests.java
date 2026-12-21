@@ -18,6 +18,7 @@ import dev.cjber.duskward.world.DuskwardState;
 import dev.cjber.duskward.world.DuskwardTracker;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.advancements.Advancement;
@@ -352,6 +353,32 @@ public class DuskwardGameTests implements FabricGameTest {
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("A late entrant was credited with surviving the night");
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_disconnect")
+  public void disconnectRemovesParticipantAndKeepsCompletedNights(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    UUID other = UUID.randomUUID();
+    DuskwardState state = DuskwardState.get(overworld.getServer());
+    DuskwardPortalHelper.sendThroughPortal(player, overworld, new DuskwardConfig());
+    if (player.level() != duskward) {
+      helper.fail("Mock player could not enter the Duskward");
+    }
+    state.addNight(player.getUUID());
+    state.startNight(List.of(player.getUUID(), other));
+    overworld.getServer().getPlayerList().remove(player);
+    if (state.isParticipant(player.getUUID())) {
+      helper.fail("Disconnected player stayed eligible for night credit");
+    }
+    if (!state.isParticipant(other)) {
+      helper.fail("Disconnect removed another participant");
+    }
+    if (state.getNights(player.getUUID()) != 1 || state.getBest(player.getUUID()) != 1) {
+      helper.fail("Disconnect lost completed nights");
     }
     helper.succeed();
   }

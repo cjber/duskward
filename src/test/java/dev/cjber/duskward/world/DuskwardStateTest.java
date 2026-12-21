@@ -42,34 +42,23 @@ class DuskwardStateTest {
   }
 
   @Test
-  void disconnectFromRunningWorldForfeitsOnlyThisNight() {
+  void removingOneParticipantPersistsAcrossReload() {
     UUID player = UUID.randomUUID();
     UUID other = UUID.randomUUID();
     DuskwardState state = new DuskwardState();
     state.addNight(player);
+    state.addNight(player);
     state.startNight(List.of(player, other));
+    state.setDirty(false);
+    Assertions.assertFalse(state.isDirty());
 
-    DuskwardTracker.onDisconnect(state, player, true);
+    state.removeParticipant(player);
 
+    Assertions.assertTrue(state.isDirty());
     DuskwardState reloaded = DuskwardState.load(state.save(new net.minecraft.nbt.CompoundTag()));
     Assertions.assertFalse(reloaded.isParticipant(player));
     Assertions.assertTrue(reloaded.isParticipant(other));
-    Assertions.assertEquals(1, reloaded.getNights(player));
-    Assertions.assertEquals(1, reloaded.getBest(player));
-
-    reloaded.startNight(List.of(player, other));
-    Assertions.assertTrue(reloaded.isParticipant(player));
-  }
-
-  @Test
-  void disconnectDuringWorldStopPreservesParticipantAcrossReload() {
-    UUID player = UUID.randomUUID();
-    DuskwardState state = new DuskwardState();
-    state.startNight(List.of(player));
-
-    DuskwardTracker.onDisconnect(state, player, false);
-
-    DuskwardState reloaded = DuskwardState.load(state.save(new net.minecraft.nbt.CompoundTag()));
-    Assertions.assertTrue(reloaded.isParticipant(player));
+    Assertions.assertEquals(2, reloaded.getNights(player));
+    Assertions.assertEquals(2, reloaded.getBest(player));
   }
 }
