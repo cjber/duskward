@@ -3,6 +3,7 @@ package dev.cjber.duskward.world;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.logic.Escalation;
 import dev.cjber.duskward.registry.ModBlocks;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -80,7 +81,17 @@ public final class DuskwardTracker {
         && player.level() == level
         && player.isAlive()
         && player.gameMode.getGameModeForPlayer().isSurvival()) {
-      DuskwardState.get(level.getServer()).recordKill(level.getDayTime(), config.killProgressTicks);
+      int saved =
+          DuskwardState.get(level.getServer())
+              .recordKill(level.getDayTime(), config.killProgressTicks);
+      if (saved > 0) {
+        String seconds =
+            BigDecimal.valueOf(saved)
+                .divide(BigDecimal.valueOf(20))
+                .stripTrailingZeros()
+                .toPlainString();
+        player.displayClientMessage(Component.translatable("message.duskward.hunt", seconds), true);
+      }
     }
     if (!mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
       return;
@@ -219,7 +230,7 @@ public final class DuskwardTracker {
         SPAWN_TIMERS.remove(player.getUUID());
         DuskwardHud.remove(player);
         if (lost > 0) {
-          player.sendSystemMessage(Component.translatable("message.duskward.left", lost));
+          player.sendSystemMessage(DuskwardPortalHelper.leftMessage(lost));
         }
       } else if (player.isDeadOrDying()) {
         state.resetNights(player.getUUID());

@@ -224,6 +224,9 @@ public final class DuskwardPortalHelper {
     Vec3 landing = findSafeLanding(destination, entity, target, leaving ? 1 : 0);
     if (landing == null) {
       entity.setPortalCooldown(config.portalCooldownTicks);
+      if (entity instanceof ServerPlayer player) {
+        player.displayClientMessage(Component.translatable("message.duskward.blocked"), true);
+      }
       return;
     }
     PortalInfo info =
@@ -243,7 +246,7 @@ public final class DuskwardPortalHelper {
         int lost = state.resetNights(player.getUUID());
         state.removeParticipant(player.getUUID());
         if (lost > 0) {
-          player.sendSystemMessage(Component.translatable("message.duskward.left", lost));
+          player.sendSystemMessage(leftMessage(lost));
         }
       } else {
         state.setReturnPoint(
@@ -259,6 +262,12 @@ public final class DuskwardPortalHelper {
         SoundSource.PLAYERS,
         0.5F,
         1.0F);
+  }
+
+  static Component leftMessage(int lost) {
+    return lost == 1
+        ? Component.translatable("message.duskward.left.single")
+        : Component.translatable("message.duskward.left", lost);
   }
 
   private static Vec3 findSafeLanding(

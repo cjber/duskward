@@ -25,6 +25,21 @@ class DuskwardStateTest {
   }
 
   @Test
+  void killProgressReturnsOnlyTicksSaved() {
+    DuskwardState state = new DuskwardState();
+    Assertions.assertEquals(0, state.recordKill(1000, 40));
+    Assertions.assertEquals(0, state.recordKill(13000, 0));
+    Assertions.assertEquals(0, state.recordKill(13000, -40));
+
+    Assertions.assertEquals(10, state.recordKill(22990, 40));
+    Assertions.assertEquals(23000, state.encounterTime(22990));
+    Assertions.assertEquals(0, state.recordKill(22990, 40));
+
+    Assertions.assertEquals(40, state.recordKill(37000, 40));
+    Assertions.assertEquals(37040, state.encounterTime(37000));
+  }
+
+  @Test
   void bestStreakSurvivesResetAndReload() {
     UUID player = UUID.randomUUID();
     DuskwardState state = new DuskwardState();

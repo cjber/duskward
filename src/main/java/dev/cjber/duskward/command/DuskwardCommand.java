@@ -31,10 +31,15 @@ public final class DuskwardCommand {
     int nights = state.getNights(player.getUUID());
     int best = state.getBest(player.getUUID());
     int nextNight = Escalation.nightNumber(nights);
-    String key =
-        DuskwardTracker.isInDuskward(player)
-            ? "command.duskward.status.in"
-            : "command.duskward.status.out";
+    String key;
+    if (DuskwardTracker.isInDuskward(player)) {
+      key =
+          DuskwardTracker.isEncounterNight(player.serverLevel())
+              ? "command.duskward.status.in.night"
+              : "command.duskward.status.in";
+    } else {
+      key = "command.duskward.status.out";
+    }
     source.sendSuccess(() -> Component.translatable(key, nights, best, nextNight), false);
     return nights;
   }
