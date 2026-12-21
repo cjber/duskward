@@ -45,9 +45,20 @@ public final class DuskwardTracker {
     ServerTickEvents.END_SERVER_TICK.register(DuskwardTracker::tickServer);
     ServerEntityEvents.ENTITY_LOAD.register(DuskwardTracker::onEntityLoad);
     ServerLivingEntityEvents.AFTER_DEATH.register(DuskwardTracker::onDeath);
-    ServerPlayConnectionEvents.DISCONNECT.register(
-        (handler, server) -> DuskwardHud.remove(handler.getPlayer()));
+    ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+      ServerPlayer player = handler.getPlayer();
+      DuskwardHud.remove(player);
+      boolean worldContinues =
+          server.isRunning() && !server.isSingleplayerOwner(player.getGameProfile());
+      onDisconnect(DuskwardState.get(server), player.getUUID(), worldContinues);
+    });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> resetCaches());
+  }
+
+  static void onDisconnect(DuskwardState state, UUID playerId, boolean worldContinues) {
+    if (worldContinues) {
+      state.removeParticipant(playerId);
+    }
   }
 
   private static void resetCaches() {

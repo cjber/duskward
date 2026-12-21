@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn.
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed

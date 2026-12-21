@@ -1,5 +1,6 @@
 package dev.cjber.duskward.world;
 
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -38,5 +39,37 @@ class DuskwardStateTest {
     DuskwardState reloaded = DuskwardState.load(state.save(new net.minecraft.nbt.CompoundTag()));
     Assertions.assertEquals(1, reloaded.getNights(player));
     Assertions.assertEquals(3, reloaded.getBest(player));
+  }
+
+  @Test
+  void disconnectFromRunningWorldForfeitsOnlyThisNight() {
+    UUID player = UUID.randomUUID();
+    UUID other = UUID.randomUUID();
+    DuskwardState state = new DuskwardState();
+    state.addNight(player);
+    state.startNight(List.of(player, other));
+
+    DuskwardTracker.onDisconnect(state, player, true);
+
+    DuskwardState reloaded = DuskwardState.load(state.save(new net.minecraft.nbt.CompoundTag()));
+    Assertions.assertFalse(reloaded.isParticipant(player));
+    Assertions.assertTrue(reloaded.isParticipant(other));
+    Assertions.assertEquals(1, reloaded.getNights(player));
+    Assertions.assertEquals(1, reloaded.getBest(player));
+
+    reloaded.startNight(List.of(player, other));
+    Assertions.assertTrue(reloaded.isParticipant(player));
+  }
+
+  @Test
+  void disconnectDuringWorldStopPreservesParticipantAcrossReload() {
+    UUID player = UUID.randomUUID();
+    DuskwardState state = new DuskwardState();
+    state.startNight(List.of(player));
+
+    DuskwardTracker.onDisconnect(state, player, false);
+
+    DuskwardState reloaded = DuskwardState.load(state.save(new net.minecraft.nbt.CompoundTag()));
+    Assertions.assertTrue(reloaded.isParticipant(player));
   }
 }
