@@ -6,7 +6,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Added
 
-- The action bar shows how much time each hostile kill saves.
+- The action bar shows time saved by hostile kills, including the total for a sweeping hit.
 
 ### Fixed
 

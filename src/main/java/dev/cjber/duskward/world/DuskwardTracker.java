@@ -32,6 +32,7 @@ import net.minecraft.world.level.Level;
 /** Tracks nights survived, escalates spawns at night, clears the day and runs portal waits. */
 public final class DuskwardTracker {
   private static final Map<UUID, PendingPortal> PENDING_PORTALS = new HashMap<>();
+  private static final Map<UUID, Integer> PENDING_HUNT_TICKS = new HashMap<>();
   private static final Map<ResourceKey<Level>, Boolean> LAST_NIGHT = new HashMap<>();
   private static final Map<UUID, Integer> SPAWN_TIMERS = new HashMap<>();
   private static DuskwardConfig config = new DuskwardConfig();
@@ -51,6 +52,7 @@ public final class DuskwardTracker {
         return;
       }
       DuskwardHud.remove(player);
+      PENDING_HUNT_TICKS.remove(player.getUUID());
       MinecraftServer server = level.getServer();
       if (server.isRunning()
           && !server.isStopped()
@@ -64,6 +66,7 @@ public final class DuskwardTracker {
 
   private static void resetCaches() {
     PENDING_PORTALS.clear();
+    PENDING_HUNT_TICKS.clear();
     LAST_NIGHT.clear();
     SPAWN_TIMERS.clear();
     DuskwardHud.clearAll();
@@ -84,7 +87,7 @@ public final class DuskwardTracker {
           DuskwardState.get(level.getServer())
               .recordKill(level.getDayTime(), config.killProgressTicks);
       if (saved > 0) {
-        player.displayClientMessage(DuskwardMessages.hunt(saved), true);
+        PENDING_HUNT_TICKS.merge(player.getUUID(), saved, Integer::sum);
       }
     }
     if (!mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
@@ -215,6 +218,14 @@ public final class DuskwardTracker {
   }
 
   public static void tickServer(MinecraftServer server) {
+    // Minecraft has one action bar. Combine sweeping hits and let portal warnings take priority.
+    for (var entry : PENDING_HUNT_TICKS.entrySet()) {
+      ServerPlayer killer = server.getPlayerList().getPlayer(entry.getKey());
+      if (killer != null && killer.isAlive() && isInDuskward(killer)) {
+        killer.displayClientMessage(DuskwardMessages.hunt(entry.getValue()), true);
+      }
+    }
+    PENDING_HUNT_TICKS.clear();
     tickPendingPortals();
     DuskwardState state = DuskwardState.get(server);
     for (ServerPlayer player : server.getPlayerList().getPlayers()) {
