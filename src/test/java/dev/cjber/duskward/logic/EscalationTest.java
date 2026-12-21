@@ -87,8 +87,11 @@ class EscalationTest {
     Assertions.assertTrue(night2 < night1);
     Assertions.assertEquals(
         config.minSpawnIntervalTicks, Escalation.spawnIntervalTicks(50, config));
+    Assertions.assertEquals(2, Escalation.spawnsPerCycle(1, config));
+    Assertions.assertEquals(3, Escalation.spawnsPerCycle(4, config));
+    Assertions.assertEquals(4, Escalation.spawnsPerCycle(7, config));
+    config.extraSpawnsPerCycle = 0;
     Assertions.assertEquals(1, Escalation.spawnsPerCycle(1, config));
-    Assertions.assertTrue(Escalation.spawnsPerCycle(4, config) > 1);
     Assertions.assertEquals(config.maxSpawnsPerCycle, Escalation.spawnsPerCycle(100, config));
   }
 

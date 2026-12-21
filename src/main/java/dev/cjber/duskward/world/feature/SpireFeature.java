@@ -3,8 +3,10 @@ package dev.cjber.duskward.world.feature;
 import com.mojang.serialization.Codec;
 import dev.cjber.duskward.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -38,7 +40,14 @@ public final class SpireFeature extends Feature<NoneFeatureConfiguration> {
         }
       }
     }
-    level.setBlock(origin.above(height), ModBlocks.DUSKSLATE_SLAB.defaultBlockState(), 2);
+    BlockPos crown = origin.above(height);
+    level.setBlock(crown, Blocks.AMETHYST_BLOCK.defaultBlockState(), 2);
+    level.setBlock(crown.above(), Blocks.AMETHYST_CLUSTER.defaultBlockState(), 2);
+    for (Direction side : Direction.Plane.HORIZONTAL) {
+      BlockPos arm = crown.below().relative(side);
+      level.setBlock(arm, slate, 2);
+      level.setBlock(arm.above(), ModBlocks.DUSKSLATE_SLAB.defaultBlockState(), 2);
+    }
     return true;
   }
 }

@@ -3,6 +3,6 @@
   "textures": {
     "top": "duskward:block/gloam_turf_top",
     "side": "duskward:block/gloam_turf_side",
-    "bottom": "minecraft:block/dirt"
+    "bottom": "duskward:block/duskslate"
   }
 }

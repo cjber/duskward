@@ -4,6 +4,15 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-21
+
+### Changed
+
+- Portals form one thin pane. Rising chimes and gathering sparks signal the transfer.
+- New Gloam terrain has amethyst spires and Duskslate beneath the turf and along cave surfaces.
+- Each hostile you kill takes two seconds off the Duskward night. Waves start at two enemies instead of one, and the default first-night cap rises from eight to twelve.
+- Enemies hunt at your elevation in caves. Duskblooms now need Gloam Turf to grow.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

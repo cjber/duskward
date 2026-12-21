@@ -221,6 +221,63 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_cave")
+  public void waveSpawnsUnderTheRoof(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    BlockPos center = helper.absolutePos(new BlockPos(3, 2, 3));
+    player.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+    for (int x = 0; x <= 6; x++) {
+      for (int z = 0; z <= 6; z++) {
+        helper.setBlock(x, 1, z, ModBlocks.DUSKSLATE);
+        helper.setBlock(x, 5, z, ModBlocks.DUSKSLATE);
+      }
+    }
+    DuskwardConfig config = new DuskwardConfig();
+    config.spawnMinRadius = 2;
+    config.spawnMaxRadius = 2;
+    assertWaveHeight(helper, player, config, center.getY());
+    for (int x = 0; x <= 6; x++) {
+      for (int z = 0; z <= 6; z++) {
+        if (x != 3 || z != 3) {
+          helper.setBlock(x, 5, z, Blocks.AIR);
+        }
+      }
+    }
+    assertWaveHeight(helper, player, config, center.getY());
+    for (int x = 0; x <= 6; x++) {
+      for (int z = 0; z <= 6; z++) {
+        helper.setBlock(x, 5, z, ModBlocks.DUSKSLATE);
+      }
+    }
+    helper.setBlock(3, 5, 3, Blocks.AIR);
+    assertWaveHeight(helper, player, config, center.getY() + 4);
+    helper.succeed();
+  }
+
+  private static void assertWaveHeight(
+      GameTestHelper helper, ServerPlayer player, DuskwardConfig config, int expectedY) {
+    ServerLevel level = helper.getLevel();
+    int spawned =
+        DuskwardSpawner.spawnCycleForPlayer(
+            level, player, 1, config, net.minecraft.util.RandomSource.create(41L));
+    int inside = 0;
+    List<Mob> wave =
+        level.getEntitiesOfClass(
+            Mob.class,
+            player.getBoundingBox().inflate(6),
+            mob -> mob.getTags().contains(DuskwardSpawner.MOB_TAG));
+    for (Mob mob : wave) {
+      if (!mob.isPassenger() && mob.blockPosition().getY() == expectedY) {
+        inside++;
+      }
+    }
+    wave.forEach(Mob::discard);
+    if (spawned != 2 || inside != 2) {
+      helper.fail("Expected both enemies at " + expectedY + ", found " + inside);
+    }
+  }
+
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_streak")
   public void streakTracksNightsAndLeavingResets(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
@@ -242,6 +299,26 @@ public class DuskwardGameTests implements FabricGameTest {
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Streak changed during the night");
+    }
+    overworld.setDayTime(22950);
+    player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+    Mob hostile =
+        DuskwardSpawner.spawnMobAt(
+            duskward, MobKind.ZOMBIE, surface.above(), 1, new DuskwardConfig(), duskward.random);
+    if (hostile == null) {
+      helper.fail("Could not spawn a hostile for the hunt");
+      return;
+    }
+    hostile.hurt(duskward.damageSources().playerAttack(player), 2.0F);
+    hostile.hurt(duskward.damageSources().fall(), 1000.0F);
+    DuskwardTracker.tickDuskwardLevel(duskward);
+    if (state.encounterTime(overworld.getDayTime()) != 22990) {
+      helper.fail("Expected exactly 40 ticks for the indirect kill");
+    }
+    overworld.setDayTime(22960);
+    DuskwardTracker.tickDuskwardLevel(duskward);
+    if (overworld.getDayTime() != 22960 || DuskwardTracker.isEncounterNight(duskward)) {
+      helper.fail("The kill should finish only the Duskward encounter");
     }
     overworld.setDayTime(1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
@@ -591,6 +668,11 @@ public class DuskwardGameTests implements FabricGameTest {
       if (state.is(Blocks.GRASS_BLOCK)) {
         helper.fail("The dimension surface is vanilla grass at " + top);
       }
+      for (int y = top.getY(); y >= duskward.getMinBuildHeight(); y--) {
+        if (duskward.getBlockState(top.atY(y)).is(Blocks.DIRT)) {
+          helper.fail("Vanilla dirt in the Gloam at " + top.atY(y));
+        }
+      }
       if (state.is(ModBlocks.GLOAM_TURF)) {
         turf++;
       }
@@ -617,6 +699,10 @@ public class DuskwardGameTests implements FabricGameTest {
     }
     if (bloom.canSurvive(level, helper.absolutePos(new BlockPos(3, 2, 1)))) {
       helper.fail("Duskbloom stands on stone");
+    }
+    helper.setBlock(3, 1, 1, Blocks.DIRT);
+    if (bloom.canSurvive(level, helper.absolutePos(new BlockPos(3, 2, 1)))) {
+      helper.fail("Duskbloom stands on vanilla dirt");
     }
     helper.succeed();
   }

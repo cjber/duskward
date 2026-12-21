@@ -20,7 +20,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
@@ -68,11 +67,11 @@ public final class DuskwardSpawner {
     int spawned = 0;
     List<MobKind> kinds = Escalation.spawnPool(night);
     for (int i = 0; i < allowed; i++) {
-      BlockPos pos = findSpawnPos(level, player, config, random);
+      MobKind kind = kinds.get(random.nextInt(kinds.size()));
+      BlockPos pos = findSpawnPos(level, player, config, random, entityType(kind));
       if (pos == null) {
         continue;
       }
-      MobKind kind = kinds.get(random.nextInt(kinds.size()));
       if (spawnMobAt(level, kind, pos, night, config, random) != null) {
         spawned++;
       }
@@ -188,7 +187,15 @@ public final class DuskwardSpawner {
   }
 
   private static BlockPos findSpawnPos(
-      ServerLevel level, ServerPlayer player, DuskwardConfig config, RandomSource random) {
+      ServerLevel level,
+      ServerPlayer player,
+      DuskwardConfig config,
+      RandomSource random,
+      EntityType<? extends Mob> type) {
+    boolean outside =
+        player.blockPosition().getY()
+            >= level.getHeight(
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ());
     for (int attempt = 0; attempt < 8; attempt++) {
       double angle = random.nextDouble() * Math.PI * 2.0;
       double distance =
@@ -200,25 +207,35 @@ public final class DuskwardSpawner {
       if (!level.isLoaded(column)) {
         continue;
       }
-      int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-      BlockPos pos = new BlockPos(x, y, z);
-      if (y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight() - 1) {
+      // Surface waves stay above ground. In caves, prefer the nearest floor within the cap.
+      int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+      if (outside && Math.abs(surface - column.getY()) > config.spawnCapRadius) {
         continue;
       }
-      BlockState below = level.getBlockState(pos.below());
-      if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) {
-        continue;
+      BlockPos start = outside ? column.atY(surface) : column;
+      int reach = outside ? 0 : config.spawnCapRadius;
+      for (BlockPos pos : BlockPos.withinManhattan(start, 0, reach, 0)) {
+        if (pos.getY() <= level.getMinBuildHeight()
+            || pos.getY() >= level.getMaxBuildHeight() - 1
+            || !level.getBlockState(pos).isAir()
+            || !level.getBlockState(pos.above()).isAir()) {
+          continue;
+        }
+        BlockPos floor = pos.below();
+        if (level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {
+          AABB bounds = type.getAABB(x + 0.5, pos.getY(), z + 0.5);
+          if (level.isLoaded(BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ))
+              && level.isLoaded(BlockPos.containing(bounds.minX, bounds.minY, bounds.maxZ))
+              && level.isLoaded(BlockPos.containing(bounds.maxX, bounds.minY, bounds.minZ))
+              && level.isLoaded(BlockPos.containing(bounds.maxX, bounds.minY, bounds.maxZ))
+              && level.noCollision(bounds)
+              && !level.containsAnyLiquid(bounds)
+              && !DawnLanternBlock.isWarded(level, pos, config.lanternRadius)) {
+            return pos.immutable();
+          }
+          break;
+        }
       }
-      if (!level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.above()).isEmpty()) {
-        continue;
-      }
-      if (!below.isFaceSturdy(level, pos.below(), Direction.UP)) {
-        continue;
-      }
-      if (DawnLanternBlock.isWarded(level, pos, config.lanternRadius)) {
-        continue;
-      }
-      return pos;
     }
     return null;
   }

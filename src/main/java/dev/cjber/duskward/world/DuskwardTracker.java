@@ -15,11 +15,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -56,9 +59,18 @@ public final class DuskwardTracker {
 
   private static void onDeath(LivingEntity entity, DamageSource source) {
     if (!(entity instanceof Mob mob)
-        || !mob.getTags().contains(DuskwardSpawner.MOB_TAG)
         || !(mob.level() instanceof ServerLevel level)
         || !DuskwardDimension.isDuskward(level)) {
+      return;
+    }
+    if (mob instanceof Enemy
+        && mob.getKillCredit() instanceof ServerPlayer player
+        && player.level() == level
+        && player.isAlive()
+        && player.gameMode.getGameModeForPlayer().isSurvival()) {
+      DuskwardState.get(level.getServer()).recordKill(level.getDayTime(), config.killProgressTicks);
+    }
+    if (!mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
       return;
     }
     int night = DuskwardSpawner.storedNight(mob);
@@ -68,7 +80,7 @@ public final class DuskwardTracker {
     }
   }
 
-  public static void portalInside(Level level, BlockPos pos, Entity entity) {
+  public static void portalInside(Level level, Entity entity) {
     if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
       return;
     }
@@ -82,7 +94,7 @@ public final class DuskwardTracker {
     if (!DuskwardDimension.isDuskward(level) || !(entity instanceof Mob mob)) {
       return;
     }
-    boolean night = Escalation.isNightTime(level.getDayTime());
+    boolean night = isEncounterNight(level);
     if (!night) {
       if (mob instanceof Enemy || mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
         mob.discard();
@@ -92,14 +104,22 @@ public final class DuskwardTracker {
     }
   }
 
+  public static boolean isEncounterNight(ServerLevel level) {
+    long time = level.getDayTime();
+    if (DuskwardDimension.isDuskward(level)) {
+      time = DuskwardState.get(level.getServer()).encounterTime(time);
+    }
+    return Escalation.isNightTime(time);
+  }
+
   public static void tickDuskwardLevel(ServerLevel level) {
     if (!DuskwardDimension.isDuskward(level)) {
       return;
     }
-    long dayTime = level.getDayTime();
+    DuskwardState state = DuskwardState.get(level.getServer());
+    long dayTime = state.tickEncounter(level.getDayTime());
     boolean night = Escalation.isNightTime(dayTime);
     Boolean wasNight = LAST_NIGHT.put(level.dimension(), night);
-    DuskwardState state = DuskwardState.get(level.getServer());
     if (wasNight != null) {
       if (Escalation.nightJustFell(wasNight, night)) {
         announceNightfall(level, state);
@@ -214,6 +234,23 @@ public final class DuskwardTracker {
         continue;
       }
       pending.ticks++;
+      if (entity instanceof ServerPlayer player && (pending.ticks - 1) % 10 == 0) {
+        float progress = (float) pending.ticks / config.portalWaitTicks;
+        player.playNotifySound(
+            SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.7F, 0.6F + progress);
+        level.sendParticles(
+            player,
+            ParticleTypes.REVERSE_PORTAL,
+            false,
+            player.getX(),
+            player.getEyeY(),
+            player.getZ(),
+            6 + (int) (24 * progress),
+            0.45,
+            0.55,
+            0.45,
+            0.06);
+      }
       if (pending.ticks >= config.portalWaitTicks) {
         iterator.remove();
         DuskwardPortalHelper.sendThroughPortal(entity, level, config);
@@ -222,14 +259,18 @@ public final class DuskwardTracker {
   }
 
   private static boolean isInsidePortal(Entity entity, ServerLevel level) {
-    BlockPos feet = entity.blockPosition();
-    if (level.getBlockState(feet).is(ModBlocks.DUSKWARD_PORTAL)) {
-      return true;
+    var bounds = entity.getBoundingBox();
+    for (BlockPos pos :
+        BlockPos.betweenClosed(
+            BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
+            BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))) {
+      var state = level.getBlockState(pos);
+      if (state.is(ModBlocks.DUSKWARD_PORTAL)
+          && state.getShape(level, pos).bounds().move(pos).intersects(bounds)) {
+        return true;
+      }
     }
-    BlockPos mid =
-        BlockPos.containing(
-            entity.getX(), entity.getY() + entity.getEyeHeight() * 0.5, entity.getZ());
-    return level.getBlockState(mid).is(ModBlocks.DUSKWARD_PORTAL);
+    return false;
   }
 
   public static boolean isInDuskward(ServerPlayer player) {

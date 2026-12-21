@@ -127,10 +127,16 @@ origin duskward:duskward -26 63 -14
 time set 12950
 camera 7 3.2 14.5 -3.5 4.6 -2 64
 wait 100
+fill ~-16 ~1 ~-8 ~16 ~24 ~20 minecraft:air replace minecraft:amethyst_cluster
+fill ~-16 ~1 ~-8 ~16 ~24 ~20 minecraft:air replace minecraft:amethyst_block
+fill ~-16 ~1 ~-8 ~16 ~24 ~20 minecraft:air replace duskward:duskslate_slab
 fill ~-16 ~1 ~-8 ~16 ~24 ~20 minecraft:air replace duskward:duskslate
+fill ~-16 ~25 ~-8 ~16 ~48 ~20 minecraft:air replace minecraft:amethyst_cluster
+fill ~-16 ~25 ~-8 ~16 ~48 ~20 minecraft:air replace minecraft:amethyst_block
+fill ~-16 ~25 ~-8 ~16 ~48 ~20 minecraft:air replace duskward:duskslate_slab
 fill ~-16 ~25 ~-8 ~16 ~48 ~20 minecraft:air replace duskward:duskslate
 fill ~-14 ~1 ~-5 ~14 ~3 ~3 minecraft:air
-fill ~-14 ~ ~-5 ~14 ~ ~3 duskward:gloam_turf replace minecraft:dirt
+fill ~-14 ~ ~-5 ~14 ~ ~3 duskward:gloam_turf replace duskward:duskslate
 fill ~-6 ~1 ~-3 ~-3 ~7 ~0 duskward:duskslate
 fill ~-6 ~1 ~1 ~-3 ~1 ~1 duskward:duskslate_stairs[facing=north]
 fill ~-7 ~1 ~-3 ~-7 ~1 ~0 duskward:duskslate_stairs[facing=east]
@@ -284,7 +290,13 @@ time set 3000
 
 # Dawn at the arrival platform, whose portal leads back.
 origin duskward:duskward 0 64 0
+fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace minecraft:amethyst_cluster
+fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace minecraft:amethyst_block
+fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace duskward:duskslate_slab
 fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace duskward:duskslate
+fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace minecraft:amethyst_cluster
+fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace minecraft:amethyst_block
+fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace duskward:duskslate_slab
 fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace duskward:duskslate
 camera -7.5 3.6 5.5 2 2.2 -1.4 60
 wait 100
@@ -340,7 +352,6 @@ brightness 1
 camera -1 3.6 16.5 1.5 2.8 3 50
 night 5 13600
 fill ~-14 ~1 ~4 ~14 ~3 ~16 minecraft:air
-fill ~-14 ~ ~4 ~14 ~ ~16 duskward:gloam_turf replace minecraft:dirt
 fill ~-14 ~ ~4 ~14 ~ ~16 duskward:gloam_turf replace duskward:duskslate
 fill ~-1 ~ ~4 ~1 ~ ~13 duskward:duskslate
 fill ~-3 ~1 ~5 ~-3 ~2 ~5 duskward:duskslate_wall
@@ -415,7 +426,13 @@ brightness 1
 
 # Night 11 at the return portal.
 origin duskward:duskward 0 64 0
+fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace minecraft:amethyst_cluster
+fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace minecraft:amethyst_block
+fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace duskward:duskslate_slab
 fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace duskward:duskslate
+fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace minecraft:amethyst_cluster
+fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace minecraft:amethyst_block
+fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace duskward:duskslate_slab
 fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace duskward:duskslate
 camera -2.2 3.2 9.5 0.5 2.4 -1 52
 night 11 18000
