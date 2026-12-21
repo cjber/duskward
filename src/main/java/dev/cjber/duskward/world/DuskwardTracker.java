@@ -15,11 +15,14 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -231,6 +234,23 @@ public final class DuskwardTracker {
         continue;
       }
       pending.ticks++;
+      if (entity instanceof ServerPlayer player && (pending.ticks - 1) % 10 == 0) {
+        float progress = (float) pending.ticks / config.portalWaitTicks;
+        player.playNotifySound(
+            SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.7F, 0.6F + progress);
+        level.sendParticles(
+            player,
+            ParticleTypes.REVERSE_PORTAL,
+            false,
+            player.getX(),
+            player.getEyeY(),
+            player.getZ(),
+            6 + (int) (24 * progress),
+            0.45,
+            0.55,
+            0.45,
+            0.06);
+      }
       if (pending.ticks >= config.portalWaitTicks) {
         iterator.remove();
         DuskwardPortalHelper.sendThroughPortal(entity, level, config);

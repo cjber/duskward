@@ -221,6 +221,38 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_cave")
+  public void waveSpawnsUnderTheRoof(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    BlockPos center = helper.absolutePos(new BlockPos(3, 2, 3));
+    player.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+    for (int x = 0; x <= 6; x++) {
+      for (int z = 0; z <= 6; z++) {
+        helper.setBlock(x, 1, z, ModBlocks.DUSKSLATE);
+        helper.setBlock(x, 5, z, ModBlocks.DUSKSLATE);
+      }
+    }
+    DuskwardConfig config = new DuskwardConfig();
+    config.spawnMinRadius = 2;
+    config.spawnMaxRadius = 2;
+    config.lanternRadius = 0;
+    int spawned = DuskwardSpawner.spawnCycleForPlayer(level, player, 1, config, level.random);
+    int inside = 0;
+    for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(6))) {
+      if (mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
+        if (mob.blockPosition().getY() == center.getY()) {
+          inside++;
+        }
+        mob.discard();
+      }
+    }
+    if (spawned != 2 || inside != 2) {
+      helper.fail("Expected both enemies below the cave roof, found " + inside);
+    }
+    helper.succeed();
+  }
+
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_streak")
   public void streakTracksNightsAndLeavingResets(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
@@ -605,6 +637,11 @@ public class DuskwardGameTests implements FabricGameTest {
       BlockState state = duskward.getBlockState(top);
       if (state.is(Blocks.GRASS_BLOCK)) {
         helper.fail("The dimension surface is vanilla grass at " + top);
+      }
+      for (int y = top.getY(); y >= duskward.getMinBuildHeight(); y--) {
+        if (duskward.getBlockState(top.atY(y)).is(Blocks.DIRT)) {
+          helper.fail("Vanilla dirt in the Gloam at " + top.atY(y));
+        }
       }
       if (state.is(ModBlocks.GLOAM_TURF)) {
         turf++;
