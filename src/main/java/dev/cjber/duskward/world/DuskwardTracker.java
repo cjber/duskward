@@ -3,7 +3,6 @@ package dev.cjber.duskward.world;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.logic.Escalation;
 import dev.cjber.duskward.registry.ModBlocks;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -85,12 +84,7 @@ public final class DuskwardTracker {
           DuskwardState.get(level.getServer())
               .recordKill(level.getDayTime(), config.killProgressTicks);
       if (saved > 0) {
-        String seconds =
-            BigDecimal.valueOf(saved)
-                .divide(BigDecimal.valueOf(20))
-                .stripTrailingZeros()
-                .toPlainString();
-        player.displayClientMessage(Component.translatable("message.duskward.hunt", seconds), true);
+        player.displayClientMessage(DuskwardMessages.hunt(saved), true);
       }
     }
     if (!mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
@@ -230,7 +224,7 @@ public final class DuskwardTracker {
         SPAWN_TIMERS.remove(player.getUUID());
         DuskwardHud.remove(player);
         if (lost > 0) {
-          player.sendSystemMessage(DuskwardPortalHelper.leftMessage(lost));
+          player.sendSystemMessage(DuskwardMessages.left(lost));
         }
       } else if (player.isDeadOrDying()) {
         state.resetNights(player.getUUID());
