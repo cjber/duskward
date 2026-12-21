@@ -3,8 +3,6 @@ package dev.cjber.duskward.world;
 import dev.cjber.duskward.block.DuskwardPortalBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.registry.ModBlocks;
-import java.util.ArrayList;
-import java.util.List;
 import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Builds Duskward portals, the arrival platform and all dimension transfers. */
@@ -195,111 +194,119 @@ public final class DuskwardPortalHelper {
       Entity entity, ServerLevel currentLevel, DuskwardConfig config) {
     MinecraftServer server = currentLevel.getServer();
     DuskwardState state = DuskwardState.get(server);
-    BlockPos sourcePos = entity.blockPosition();
-    if (DuskwardDimension.isDuskward(currentLevel)) {
-      ServerLevel destination = server.overworld();
-      Vec3 target = defaultOverworldSpawn(server);
-      if (entity instanceof ServerPlayer player) {
-        DuskwardState.ReturnPoint point = state.getReturnPoint(player.getUUID());
-        if (point != null) {
-          ServerLevel pointLevel = server.getLevel(point.dimension());
-          if (pointLevel != null) {
-            destination = pointLevel;
-            target = new Vec3(point.x(), point.y(), point.z());
-          }
-        }
+    Vec3 source = entity.position();
+    boolean leaving = DuskwardDimension.isDuskward(currentLevel);
+    ServerLevel destination;
+    BlockPos target;
+    if (leaving) {
+      DuskwardState.ReturnPoint point =
+          entity instanceof ServerPlayer ? state.getReturnPoint(entity.getUUID()) : null;
+      destination = point == null ? null : server.getLevel(point.dimension());
+      if (destination == null) {
+        destination = server.overworld();
+        BlockPos spawn = destination.getSharedSpawnPos();
+        destination.getChunkAt(spawn);
+        target = destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
+      } else {
+        target = BlockPos.containing(point.x(), point.y(), point.z());
+      }
+    } else {
+      destination = server.getLevel(DuskwardDimension.LEVEL_KEY);
+      BlockPos surface = ensureArrival(server);
+      if (destination == null || surface == null) {
+        return;
+      }
+      target = surface.above();
+    }
+
+    Vec3 landing = findSafeLanding(destination, entity, target, leaving ? 1 : 0);
+    if (landing == null) {
+      entity.setPortalCooldown(config.portalCooldownTicks);
+      return;
+    }
+    PortalInfo info =
+        new PortalInfo(
+            landing,
+            Vec3.ZERO,
+            leaving ? entity.getYRot() : 0.0F,
+            leaving ? entity.getXRot() : 0.0F);
+    Entity result = FabricDimensions.teleport(entity, destination, info);
+    if (result == null) {
+      entity.setPortalCooldown(config.portalCooldownTicks);
+      return;
+    }
+    result.setPortalCooldown(config.portalCooldownTicks);
+    if (result instanceof ServerPlayer player) {
+      if (leaving) {
         int lost = state.resetNights(player.getUUID());
         state.removeParticipant(player.getUUID());
         if (lost > 0) {
           player.sendSystemMessage(Component.translatable("message.duskward.left", lost));
         }
-      }
-      Vec3 safe = safeArrivalPos(destination, target);
-      transfer(entity, destination, safe, entity.getYRot(), entity.getXRot(), config);
-    } else {
-      ServerLevel duskward = server.getLevel(DuskwardDimension.LEVEL_KEY);
-      if (duskward == null) {
-        return;
-      }
-      BlockPos surface = ensureArrival(server);
-      if (surface == null) {
-        return;
-      }
-      if (entity instanceof ServerPlayer player) {
+      } else {
         state.setReturnPoint(
-            player.getUUID(),
-            currentLevel.dimension(),
-            player.getX(),
-            player.getY(),
-            player.getZ());
-      }
-      Vec3 target = new Vec3(surface.getX() + 0.5, surface.getY() + 1.0, surface.getZ() + 0.5);
-      transfer(entity, duskward, target, 0.0F, 0.0F, config);
-      if (entity instanceof ServerPlayer player) {
+            player.getUUID(), currentLevel.dimension(), source.x, source.y, source.z);
         DuskwardAdvancements.award(player, DuskwardAdvancements.ROOT);
         player.sendSystemMessage(Component.translatable("message.duskward.entered"));
       }
     }
     currentLevel.playSound(
-        null, sourcePos, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.0F);
+        null,
+        BlockPos.containing(source),
+        SoundEvents.PORTAL_TRAVEL,
+        SoundSource.PLAYERS,
+        0.5F,
+        1.0F);
   }
 
-  private static void transfer(
-      Entity entity,
-      ServerLevel destination,
-      Vec3 pos,
-      float yaw,
-      float pitch,
-      DuskwardConfig config) {
-    Entity result =
-        FabricDimensions.teleport(entity, destination, new PortalInfo(pos, Vec3.ZERO, yaw, pitch));
-    if (result != null) {
-      result.setPortalCooldown(config.portalCooldownTicks);
-    }
-  }
-
-  private static Vec3 defaultOverworldSpawn(MinecraftServer server) {
-    ServerLevel overworld = server.overworld();
-    BlockPos spawn = overworld.getSharedSpawnPos();
-    int y = spawn.getY();
-    if (overworld.isLoaded(spawn)) {
-      y =
-          overworld.getHeight(
-              Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ());
-    }
-    return new Vec3(spawn.getX() + 0.5, y, spawn.getZ() + 0.5);
-  }
-
-  private static Vec3 safeArrivalPos(ServerLevel level, Vec3 wanted) {
-    BlockPos base = BlockPos.containing(wanted);
-    if (isSafeStanding(level, base)) {
-      return wanted;
-    }
-    List<BlockPos> candidates = new ArrayList<>();
-    candidates.add(base.above());
-    candidates.add(base.offset(1, 0, 0));
-    candidates.add(base.offset(-1, 0, 0));
-    candidates.add(base.offset(0, 0, 1));
-    candidates.add(base.offset(0, 0, -1));
-    candidates.add(base.offset(0, 1, 1));
-    candidates.add(base.offset(0, 1, -1));
-    candidates.add(base.offset(1, 0, 1));
-    candidates.add(base.offset(-1, 0, -1));
-    for (BlockPos pos : candidates) {
-      if (isSafeStanding(level, pos)) {
-        return new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+  private static Vec3 findSafeLanding(
+      ServerLevel level, Entity entity, BlockPos target, int verticalReach) {
+    // Land on the platform itself on entry. On return, also allow a step up or down.
+    for (BlockPos pos : BlockPos.withinManhattan(target, 2, verticalReach, 2)) {
+      Vec3 center = Vec3.atBottomCenterOf(pos);
+      if (isSafeLanding(level, entity, pos, center)) {
+        return center;
       }
     }
-    return wanted;
+    return null;
   }
 
-  private static boolean isSafeStanding(ServerLevel level, BlockPos pos) {
+  private static boolean isSafeLanding(
+      ServerLevel level, Entity entity, BlockPos pos, Vec3 center) {
+    if (pos.getY() <= level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight() - 1) {
+      return false;
+    }
+    AABB bounds = entity.getDimensions(entity.getPose()).makeBoundingBox(center);
+    if (!level.getWorldBorder().isWithinBounds(bounds)) {
+      return false;
+    }
     level.getChunkAt(pos);
-    BlockState feet = level.getBlockState(pos);
-    BlockState head = level.getBlockState(pos.above());
-    return !feet.is(ModBlocks.DUSKWARD_PORTAL)
-        && feet.getCollisionShape(level, pos).isEmpty()
-        && head.getCollisionShape(level, pos.above()).isEmpty();
+    BlockPos floor = pos.below();
+    BlockState support = level.getBlockState(floor);
+    if (!support.isFaceSturdy(level, floor, Direction.UP)) {
+      return false;
+    }
+    if (level.containsAnyLiquid(bounds) || !level.noCollision(bounds)) {
+      return false;
+    }
+    return !intersectsPortal(level, bounds)
+        && level.getPlayers(player -> player.getBoundingBox().intersects(bounds)).isEmpty();
+  }
+
+  private static boolean intersectsPortal(ServerLevel level, AABB bounds) {
+    for (BlockPos pos :
+        BlockPos.betweenClosed(
+            BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
+            BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))) {
+      BlockState state = level.getBlockState(pos);
+      if (state.is(ModBlocks.DUSKWARD_PORTAL)
+          || state.is(Blocks.NETHER_PORTAL)
+          || state.is(Blocks.END_PORTAL)
+          || state.is(Blocks.END_GATEWAY)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private record PortalFrame(

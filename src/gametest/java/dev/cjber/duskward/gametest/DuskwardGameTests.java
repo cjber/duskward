@@ -154,6 +154,87 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_simultaneous_arrival")
+  public void simultaneousArrivalPlacesPlayersApart(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    helper.setBlock(2, 1, 2, Blocks.STONE);
+    helper.setBlock(3, 1, 2, Blocks.STONE);
+    ServerPlayer first = helper.makeMockServerPlayerInLevel();
+    ServerPlayer second = helper.makeMockServerPlayerInLevel();
+    BlockPos firstStand = helper.absolutePos(new BlockPos(2, 2, 2));
+    BlockPos secondStand = helper.absolutePos(new BlockPos(3, 2, 2));
+    first.moveTo(firstStand.getX() + 0.5, firstStand.getY(), firstStand.getZ() + 0.5);
+    second.moveTo(secondStand.getX() + 0.5, secondStand.getY(), secondStand.getZ() + 0.5);
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(overworld.getServer());
+    if (surface == null) {
+      helper.fail("Arrival platform was not built");
+    }
+    DuskwardConfig config = new DuskwardConfig();
+    DuskwardPortalHelper.sendThroughPortal(first, overworld, config);
+    DuskwardPortalHelper.sendThroughPortal(second, overworld, config);
+    if (first.level() != duskward || second.level() != duskward) {
+      helper.fail("Both mock players did not enter the Duskward on the same tick");
+    }
+    if (first.position().equals(second.position())
+        || first.getBoundingBox().intersects(second.getBoundingBox())) {
+      helper.fail(
+          "Arriving players overlapped at " + first.position() + " and " + second.position());
+    }
+    assertOnArrivalPlatform(helper, duskward, surface, first);
+    assertOnArrivalPlatform(helper, duskward, surface, second);
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_return_landing")
+  public void returnLandingFindsSupportedFloor(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    helper.setBlock(2, 1, 2, Blocks.STONE);
+    helper.setBlock(3, 1, 2, Blocks.AIR);
+    helper.setBlock(1, 1, 2, Blocks.AIR);
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    BlockPos stand = helper.absolutePos(new BlockPos(2, 2, 2));
+    player.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+    DuskwardPortalHelper.sendThroughPortal(player, overworld, new DuskwardConfig());
+    if (player.level() != duskward) {
+      helper.fail("Mock player could not enter the Duskward");
+    }
+    helper.setBlock(2, 1, 2, Blocks.AIR);
+    helper.setBlock(3, 1, 2, Blocks.AIR);
+    helper.setBlock(1, 1, 2, Blocks.STONE);
+    DuskwardPortalHelper.sendThroughPortal(player, duskward, new DuskwardConfig());
+    if (player.level() != overworld) {
+      helper.fail("Mock player did not return to the overworld");
+    }
+    BlockPos landed = player.blockPosition();
+    BlockPos expected = helper.absolutePos(new BlockPos(1, 2, 2));
+    if (!landed.equals(expected)) {
+      helper.fail("Return landing was " + landed + " instead of supported floor at " + expected);
+    }
+    BlockPos support = landed.below();
+    BlockState state = overworld.getBlockState(support);
+    if (state.isAir() || state.getCollisionShape(overworld, support).isEmpty()) {
+      helper.fail("Return landed without a solid block under " + landed);
+    }
+    helper.succeed();
+  }
+
+  private static void assertOnArrivalPlatform(
+      GameTestHelper helper, ServerLevel duskward, BlockPos surface, ServerPlayer player) {
+    BlockPos feet = player.blockPosition();
+    int dx = feet.getX() - surface.getX();
+    int dz = feet.getZ() - surface.getZ();
+    if (feet.getY() != surface.getY() + 1 || dx < -2 || dx > 2 || dz < -2 || dz > 2) {
+      helper.fail("Player did not land on the arrival platform: " + feet);
+    }
+    BlockPos floor = feet.below();
+    BlockState state = duskward.getBlockState(floor);
+    if (state.isAir() || state.getCollisionShape(duskward, floor).isEmpty()) {
+      helper.fail("Arrival platform has no solid floor under " + feet);
+    }
+  }
+
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_spawner")
   public void spawnerScalesAndDawnClears(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
