@@ -317,6 +317,7 @@ cull
 wait 100
 settle
 clear
+gamemode creative @a
 night 1 13000
 wait 5
 hud on
@@ -325,6 +326,7 @@ dawn 23350
 wait 20
 shot duskward-dawn
 hud off
+gamemode spectator @a
 
 # A Waystone and Spires on the open Gloam at dusk, with Duskblooms and drifting motes around them.
 origin duskward:duskward 40 63 40

@@ -5,9 +5,11 @@ import dev.cjber.duskward.logic.Escalation;
 import dev.cjber.duskward.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -36,6 +38,7 @@ public final class DuskwardTracker {
   private static final Map<UUID, Integer> PENDING_HUNT_TICKS = new HashMap<>();
   private static final Map<ResourceKey<Level>, Boolean> LAST_NIGHT = new HashMap<>();
   private static final Map<UUID, Integer> SPAWN_TIMERS = new HashMap<>();
+  private static final Set<Mob> PENDING_DISCARD = new HashSet<>();
   private static DuskwardConfig config = new DuskwardConfig();
 
   private DuskwardTracker() {}
@@ -70,6 +73,7 @@ public final class DuskwardTracker {
     PENDING_HUNT_TICKS.clear();
     LAST_NIGHT.clear();
     SPAWN_TIMERS.clear();
+    PENDING_DISCARD.clear();
     DuskwardHud.clearAll();
   }
 
@@ -118,7 +122,8 @@ public final class DuskwardTracker {
     boolean night = isEncounterNight(level);
     if (!night) {
       if (mob instanceof Enemy || mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
-        mob.discard();
+        // Discarding during load mutates section visibility inside PersistentEntitySectionManager.
+        PENDING_DISCARD.add(mob);
       }
     } else if (mob instanceof Enemy && !mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
       mob.addTag(DuskwardSpawner.MOB_TAG);
@@ -137,6 +142,7 @@ public final class DuskwardTracker {
     if (!DuskwardDimension.isDuskward(level)) {
       return;
     }
+    discardPendingMobs(level);
     DuskwardState state = DuskwardState.get(level.getServer());
     long dayTime = state.tickEncounter(level.getDayTime());
     boolean night = Escalation.isNightTime(dayTime);
@@ -155,6 +161,19 @@ public final class DuskwardTracker {
     for (ServerPlayer player : players) {
       int nightNumber = Escalation.nightNumber(state.getNights(player.getUUID()));
       DuskwardHud.update(player, nightNumber, night, dayTime, config.showBossBar);
+    }
+  }
+
+  private static void discardPendingMobs(ServerLevel level) {
+    if (PENDING_DISCARD.isEmpty()) {
+      return;
+    }
+    List<Mob> pending = new ArrayList<>(PENDING_DISCARD);
+    PENDING_DISCARD.clear();
+    for (Mob mob : pending) {
+      if (!mob.isRemoved() && mob.level() == level) {
+        mob.discard();
+      }
     }
   }
 

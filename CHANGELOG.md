@@ -11,13 +11,14 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
-- Spectators no longer trigger waves or earn nights, and switching to Spectator forfeits only the current night.
+- Spectators do not trigger waves, and spending even one game tick in Spectator forfeits credit for that night while keeping previously completed nights.
 - If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn.
 - Portals space out simultaneous arrivals and return you to solid ground, leaving you where you are when no safe spot exists.
 - `/duskward status` shows the current night instead of the next night while a Duskward night is under way.
 - Blocked portals prompt you to check the floor and headroom on the other side.
 - Leaving the Duskward after a single night says your streak of one night is over.
 - The Duskward entry message fits one line and no longer overlaps the action bar during early dawn.
+- Loading a Duskward chunk with enemies during the day no longer crashes the server.
 
 ## [1.1.0] - 2026-12-21
 
