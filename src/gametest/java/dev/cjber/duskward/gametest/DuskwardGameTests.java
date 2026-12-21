@@ -236,21 +236,28 @@ public class DuskwardGameTests implements FabricGameTest {
     DuskwardConfig config = new DuskwardConfig();
     config.spawnMinRadius = 2;
     config.spawnMaxRadius = 2;
-    config.lanternRadius = 0;
+    assertWaveHeight(helper, player, config, center.getY());
+    helper.setBlock(3, 5, 3, Blocks.AIR);
+    assertWaveHeight(helper, player, config, center.getY() + 4);
+    helper.succeed();
+  }
+
+  private static void assertWaveHeight(
+      GameTestHelper helper, ServerPlayer player, DuskwardConfig config, int expectedY) {
+    ServerLevel level = helper.getLevel();
     int spawned = DuskwardSpawner.spawnCycleForPlayer(level, player, 1, config, level.random);
     int inside = 0;
     for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(6))) {
       if (mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
-        if (mob.blockPosition().getY() == center.getY()) {
+        if (mob.blockPosition().getY() == expectedY) {
           inside++;
         }
         mob.discard();
       }
     }
     if (spawned != 2 || inside != 2) {
-      helper.fail("Expected both enemies below the cave roof, found " + inside);
+      helper.fail("Expected both enemies at " + expectedY + ", found " + inside);
     }
-    helper.succeed();
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_streak")
@@ -275,7 +282,7 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Streak changed during the night");
     }
-    overworld.setDayTime(22970);
+    overworld.setDayTime(22950);
     player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
     Mob hostile =
         DuskwardSpawner.spawnMobAt(
@@ -287,7 +294,12 @@ public class DuskwardGameTests implements FabricGameTest {
     hostile.hurt(duskward.damageSources().playerAttack(player), 2.0F);
     hostile.hurt(duskward.damageSources().fall(), 1000.0F);
     DuskwardTracker.tickDuskwardLevel(duskward);
-    if (overworld.getDayTime() != 22970 || DuskwardTracker.isEncounterNight(duskward)) {
+    if (state.encounterTime(overworld.getDayTime()) != 22990) {
+      helper.fail("Expected exactly 40 ticks for the indirect kill");
+    }
+    overworld.setDayTime(22960);
+    DuskwardTracker.tickDuskwardLevel(duskward);
+    if (overworld.getDayTime() != 22960 || DuskwardTracker.isEncounterNight(duskward)) {
       helper.fail("The kill should finish only the Duskward encounter");
     }
     overworld.setDayTime(1000);

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 /** Spawns and clears the Duskward's escalating hostile mobs. */
@@ -187,6 +188,10 @@ public final class DuskwardSpawner {
 
   private static BlockPos findSpawnPos(
       ServerLevel level, ServerPlayer player, DuskwardConfig config, RandomSource random) {
+    boolean outside =
+        player.blockPosition().getY()
+            >= level.getHeight(
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ());
     for (int attempt = 0; attempt < 8; attempt++) {
       double angle = random.nextDouble() * Math.PI * 2.0;
       double distance =
@@ -198,10 +203,16 @@ public final class DuskwardSpawner {
       if (!level.isLoaded(column)) {
         continue;
       }
-      // Search from the player's elevation so a cave fight stays below the surface.
-      int reach = Math.min(config.spawnMinRadius, config.spawnCapRadius);
-      for (BlockPos pos : BlockPos.withinManhattan(column, 0, reach, 0)) {
-        if (pos.getY() <= level.getMinBuildHeight()
+      // Surface waves stay above ground. In caves, prefer the nearest floor within the cap.
+      int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+      if (outside && Math.abs(surface - column.getY()) > config.spawnCapRadius) {
+        continue;
+      }
+      BlockPos start = outside ? column.atY(surface) : column;
+      int reach = outside ? 0 : config.spawnCapRadius;
+      for (BlockPos pos : BlockPos.withinManhattan(start, 0, reach, 0)) {
+        if ((!outside && pos.getY() >= surface)
+            || pos.getY() <= level.getMinBuildHeight()
             || pos.getY() >= level.getMaxBuildHeight() - 1
             || !level.getBlockState(pos).isAir()
             || !level.getBlockState(pos.above()).isAir()) {
