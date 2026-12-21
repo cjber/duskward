@@ -27,6 +27,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 
 /** Tracks nights survived, escalates spawns at night, clears the day and runs portal waits. */
@@ -210,7 +211,7 @@ public final class DuskwardTracker {
   private static List<ServerPlayer> playersIn(ServerLevel level) {
     List<ServerPlayer> players = new ArrayList<>();
     for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-      if (player.level() == level) {
+      if (player.level() == level && player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
         players.add(player);
       }
     }
@@ -231,18 +232,17 @@ public final class DuskwardTracker {
     for (ServerPlayer player : server.getPlayerList().getPlayers()) {
       if (!DuskwardDimension.isDuskward(player.level())) {
         int lost = state.resetNights(player.getUUID());
-        state.removeParticipant(player.getUUID());
-        SPAWN_TIMERS.remove(player.getUUID());
-        DuskwardHud.remove(player);
         if (lost > 0) {
           player.sendSystemMessage(DuskwardMessages.left(lost));
         }
       } else if (player.isDeadOrDying()) {
         state.resetNights(player.getUUID());
-        state.removeParticipant(player.getUUID());
-        SPAWN_TIMERS.remove(player.getUUID());
-        DuskwardHud.remove(player);
+      } else if (player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
+        continue;
       }
+      state.removeParticipant(player.getUUID());
+      SPAWN_TIMERS.remove(player.getUUID());
+      DuskwardHud.remove(player);
     }
   }
 

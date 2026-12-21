@@ -44,6 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.PortalInfo;
@@ -433,7 +434,7 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("Streak changed during the night");
     }
     overworld.setDayTime(22950);
-    player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+    player.setGameMode(GameType.SURVIVAL);
     Mob hostile =
         DuskwardSpawner.spawnMobAt(
             duskward, MobKind.ZOMBIE, surface.above(), 1, new DuskwardConfig(), duskward.random);
@@ -486,6 +487,78 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("A late entrant was credited with surviving the night");
     }
     helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_spectator")
+  public void spectatorForfeitsNightWithoutLosingStreak(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    DuskwardState state = DuskwardState.get(overworld.getServer());
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    try {
+      BlockPos surface = DuskwardPortalHelper.ensureArrival(overworld.getServer());
+      Vec3 target = new Vec3(surface.getX() + 0.5, surface.getY() + 1.0, surface.getZ() + 0.5);
+      Entity moved =
+          FabricDimensions.teleport(
+              player, duskward, new PortalInfo(target, Vec3.ZERO, 0.0F, 0.0F));
+      if (moved == null || moved.level() != duskward) {
+        helper.fail("Mock player could not enter the Duskward");
+      }
+      state.resetNights(player.getUUID());
+      state.removeParticipant(player.getUUID());
+      overworld.setDayTime(1000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      setMode(helper, player, GameType.SPECTATOR);
+      overworld.setDayTime(14000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      if (state.isParticipant(player.getUUID()) || DuskwardHud.hasBar(player.getUUID())) {
+        helper.fail("Spectator joined the night");
+      }
+      overworld.setDayTime(1000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      if (state.isParticipant(player.getUUID()) || state.getNights(player.getUUID()) != 0) {
+        helper.fail("Spectator earned credit for the night");
+      }
+      setMode(helper, player, GameType.SURVIVAL);
+      overworld.setDayTime(14000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      overworld.setDayTime(1000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      if (state.isParticipant(player.getUUID()) || state.getNights(player.getUUID()) != 1) {
+        helper.fail("Surviving a full night did not earn one night");
+      }
+      overworld.setDayTime(14000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      if (!state.isParticipant(player.getUUID())) {
+        helper.fail("Survivor did not join the following night");
+      }
+      setMode(helper, player, GameType.SPECTATOR);
+      DuskwardTracker.tickServer(overworld.getServer());
+      if (state.isParticipant(player.getUUID())
+          || DuskwardHud.hasBar(player.getUUID())
+          || state.getNights(player.getUUID()) != 1) {
+        helper.fail("Switching to Spectator kept the night or lost the streak");
+      }
+      setMode(helper, player, GameType.SURVIVAL);
+      overworld.setDayTime(1000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      if (state.getNights(player.getUUID()) != 1 || state.getBest(player.getUUID()) != 1) {
+        helper.fail("Spectator night changed the streak: " + state.getNights(player.getUUID()));
+      }
+    } finally {
+      state.removeParticipant(player.getUUID());
+      state.resetNights(player.getUUID());
+      overworld.getServer().getPlayerList().remove(player);
+    }
+    helper.succeed();
+  }
+
+  private static void setMode(GameTestHelper helper, ServerPlayer player, GameType mode) {
+    player.setGameMode(mode);
+    // The mock player overrides isSpectator() to always return false.
+    if (player.gameMode.getGameModeForPlayer() != mode) {
+      helper.fail("Mock player did not switch to " + mode);
+    }
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_disconnect")

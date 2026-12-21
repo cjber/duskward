@@ -11,6 +11,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- Spectators no longer trigger waves or earn nights, and switching to Spectator forfeits only the current night.
 - If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn.
 - Portals space out simultaneous arrivals and return you to solid ground, leaving you where you are when no safe spot exists.
 - `/duskward status` shows the current night instead of the next night while a Duskward night is under way.
