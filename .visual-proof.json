@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "5312257ac8af7987e782c87bfd3566876cc6034f9f58687b287b55b34d26d94b",
-  "source_commit": "b3de3de9296a338625db311384c4db60577bc580",
+  "input_digest": "f7ce0fa410533b18d6020774334629b67aeaa583d42344c4b176829815a0de3d",
+  "source_commit": "4be183229de4f863cbb360d21964ee36e1bbbcc9",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/50800150694",
-    "finished_at": "2026-12-21T12:31:22Z"
+    "where": "local",
+    "finished_at": "2026-12-21T14:59:46Z"
   },
   "review": {
-    "reviewer": "model:gemini-4-neon",
-    "reviewed_at": "2026-12-21T12:34:18Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-21T15:00:08Z",
     "coverage": {
       "verdict": "pass",
-      "note": "All 8 fresh CI captures plus the redrawn isometric voxel Dawn Lantern icon cover every feature in README: portal, Waystone, Duskslate build, Night 5 & Night 11 escalation, Duskwraith & Gloamhound, charged Dawn Lantern ward, and First Dawn sunrise advancement."
+      "note": "Entry, terrain, waystone, defense, two enemy tiers and dawn reward are visible."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "58864d29791ab7b42c005e69ee2585450d584de641f341e233df821550794e86",
+      "sha256": "24f9fa898be38f2fb2cf83aab0663b30836893712c8895aa92378155c408cfac",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Sunrise over the Duskward return portal with the First Dawn advancement toast and dawn chat line."
+      "note": "The sunrise, First Dawn toast and complete survival message read clearly."
     },
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "157e1595b859d186a7df5e2b1e860066132637fc0120d9610e7b58e089e5f983",
+      "sha256": "69c59df17bce1484a955b58c5f282c9a7a0719fae8183dee40473b30aa6fc902",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -49,12 +49,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Duskslate gatehouse built from blocks, stairs, slabs and walls at sunset on the Gloam with glowing Duskblooms and lantern posts."
+      "note": "Gatehouse framed against intact crystal spires. No floating crowns."
     },
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "a20af9dd7592c44389deb9e015b6a9face5428d718287e1a9cfc15b2d6f540ef",
+      "sha256": "8005122885a4959c6fcb578665c971e4b7fd2017be8feeb545319773ae9def7d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -66,12 +66,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Night 11 escalation around the return portal with multiple Duskwraiths and Gloamhounds."
+      "note": "Armoured zombie and blaze stand out among the portal pack."
     },
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "aa9e902f222e03c9bbd8cdaf8f03eaabeb85f1e143cd8d31c865d25b61e59816",
+      "sha256": "e66153a28f1aa165bcd72995d4b89873931acd0dee5091fff7b9b9d99e098b42",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -83,12 +83,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Charged Dawn Lantern glowing on a Duskslate altar with Dusk Essence in an item frame and a Duskwraith visible at the edge."
+      "note": "Lit lantern and framed fuel are clear against the dark wall."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "4eda372ec7e382ff8433089ffa0552974e8663ae1c926627b592a5ee948db5e5",
+      "sha256": "82235c00c2717c9f48ff275ddb798174765f6dbeb8007afc6b03764618ea089f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,12 +100,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Night 5 in the Duskward gatehouse courtyard with Duskwraiths and Gloamhounds clearly lit by lanterns."
+      "note": "The illuminated gatehouse silhouettes the approaching pack."
     },
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "bbee5e724ca580a815857b7095ef8a374f82040251b0c1a1343966bbafe13067",
+      "sha256": "0b7fe63cdb62031f6d2610c4c9d8dd1b9a507d242a296a7be24b28a80abc430b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,12 +117,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Lit Duskward portal in a Duskslate frame at dusk with lanterns, Night Ember in frame, cherry grove and snowy mountains behind."
+      "note": "Continuous purple plane inside the obsidian frame, with the key visible on the approach."
     },
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "d348c2ff266df76fa9c47c5c094aa25eb6243934cf3666524fbf80637660dd1d",
+      "sha256": "cfbd86a6dafd3c1faa7e82f0fd5cbdc767afa9364adede75d19ffbfc794e15ad",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -134,12 +134,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Ruined Duskslate Waystone with lit Dawn Lantern among glowing Duskblooms on Gloam Turf with Duskslate Spires on the violet horizon."
+      "note": "Lit waystone in broken stone posts stands apart from the shoreline and turf."
     },
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "34ca3d2f88cbaef7a3d60b67b87c65678b869db0392746cff24e3d13db59fed6",
+      "sha256": "931993da0c64807aac977dc8f042a04b5178d667dd3288918bdcafb1eb723195",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -151,7 +151,7 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Close view of a hooded Duskwraith with glowing eyes on a Duskslate path alongside Gloamhounds."
+      "note": "Full wraith and hound models visible at melee range with distinct faces."
     },
     {
       "path": "media/icon-400.png",
@@ -160,7 +160,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Isometric 3D voxel Dawn Lantern in Duskslate and glowing amethyst glass on a plain midnight background; clean silhouette, margins and contrast at 400 px and 64 px."
+      "note": "Recognisable voxel lantern with a high contrast face."
     }
   ]
 }
