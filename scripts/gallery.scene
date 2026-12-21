@@ -316,7 +316,7 @@ hud off
 
 # A Waystone and Spires on the open Gloam at dusk, with Duskblooms and drifting motes around them.
 origin duskward:duskward 40 63 40
-brightness 0.8
+brightness 1
 time set 12700
 camera -3 3.6 -6.5 0.5 2.2 0 58
 wait 60
@@ -336,7 +336,7 @@ brightness 1
 
 # Night 5 at the gatehouse, with its yard levelled and a straight path. The mobs are placed for the shot.
 origin duskward:duskward -26 63 -14
-brightness 0.8
+brightness 1
 camera -1 3.6 16.5 1.5 2.8 3 50
 night 5 13600
 fill ~-14 ~1 ~4 ~14 ~3 ~16 minecraft:air
@@ -347,13 +347,17 @@ fill ~-3 ~1 ~5 ~-3 ~2 ~5 duskward:duskslate_wall
 setblock ~-3 ~3 ~5 minecraft:lantern
 fill ~3 ~1 ~5 ~3 ~2 ~5 duskward:duskslate_wall
 setblock ~3 ~3 ~5 minecraft:lantern
+fill ~-3 ~1 ~9 ~-3 ~2 ~9 duskward:duskslate_wall
+setblock ~-3 ~3 ~9 minecraft:lantern
+fill ~3 ~1 ~9 ~3 ~2 ~9 duskward:duskslate_wall
+setblock ~3 ~3 ~9 minecraft:lantern
 kill @e[type=item]
 mob gloamhound -0.6 1 9.8 15 5
-mob gloamhound 3.2 1 7.4 50 5
+mob gloamhound 4.0 1 6.4 50 5
 mob gloamhound -4.4 1 6.2 -25 5
 mob gloamhound 1.4 1 3.2 10 5
-mob duskwraith 3.8 1 3.6 -20 5
-mob duskwraith -2.6 1 11.6 20 5
+mob duskwraith -2.0 1 5.8 20 5
+mob duskwraith 2.4 1 10.6 30 5
 wait 100
 settle
 cull
@@ -364,15 +368,15 @@ brightness 1
 
 # A Duskwraith up close in the lantern-lit yard, with the mobs of night 6 behind it.
 origin duskward:duskward -26 63 -14
-brightness 0.8
-camera -0.6 2.5 12.8 0.2 1.7 8 48
+brightness 1
+camera -0.6 2.5 11.4 0.2 1.7 8 48
 night 6 13600
 kill @e[type=item]
 mob duskwraith 0.2 1 8 0 6
-mob duskwraith -3.4 1 5.2 25 6
-mob gloamhound 3.6 1 4.4 -20 6
-mob gloamhound -1.2 1 2.4 10 6
-mob gloamhound 5.2 1 7.6 50 6
+mob duskwraith -1.6 1 6.2 25 6
+mob gloamhound 3.0 1 4.4 -20 6
+mob gloamhound -1.0 1 2.4 10 6
+mob gloamhound 1.8 1 8.4 40 6
 wait 100
 settle
 cull
@@ -383,7 +387,7 @@ brightness 1
 
 # A charged Dawn Lantern on a Duskslate pillar, with the night held back around it.
 origin duskward:duskward -26 63 -14
-brightness 0.8
+brightness 1
 camera -1.0 3.5 12.4 1.0 3.3 8.5 55
 night 6 13900
 kill @e[type=item]
@@ -415,6 +419,10 @@ fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace duskward:duskslate
 fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace duskward:duskslate
 camera -2.2 3.2 9.5 0.5 2.4 -1 52
 night 11 18000
+fill ~-5 ~1 ~6 ~-5 ~2 ~6 duskward:duskslate_wall
+setblock ~-5 ~3 ~6 minecraft:lantern
+fill ~5 ~1 ~6 ~5 ~2 ~6 duskward:duskslate_wall
+setblock ~5 ~3 ~6 minecraft:lantern
 mob duskwraith 0.6 1 1.4 10 11
 mob duskwraith -2.6 1 2.4 -10 11
 mob duskwraith 3.4 1 3.6 30 11

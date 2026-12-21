@@ -61,9 +61,9 @@ A Duskwraith on night 6 with Gloamhounds close by. Each hit it lands blinds you 
 
 Craft a Dawn Lantern from a lantern, a block of Duskslate and two Dusk Essence. Right-click it with essence to charge it, up to 15 charges. While it holds a charge it glows and no Duskward mob spawns within 12 blocks, and it burns one charge for every 32 seconds of night, so a full lantern lasts about one night. Right-click with an empty hand to read its charge. Chain a few around a base and you can last far longer than the streak would otherwise allow.
 
-![A charged Dawn Lantern on a Duskslate pillar in the Duskward night, with a Dusk Essence in a frame beside it and a Duskwraith held back at the edge of its light](docs/screenshots/duskward-lantern.png)
+![A charged Dawn Lantern on a Duskslate pillar in the Duskward night, with a Dusk Essence in a frame beside it and a Duskwraith standing nearby](docs/screenshots/duskward-lantern.png)
 
-A charged Dawn Lantern on night 6, with Dusk Essence beside it and a Duskwraith held outside its ward.
+A charged Dawn Lantern on night 6, with Dusk Essence in a frame beside it and a Duskwraith standing nearby.
 
 ## Survive to dawn
 
