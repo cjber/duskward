@@ -215,8 +215,7 @@ public final class DuskwardSpawner {
       BlockPos start = outside ? column.atY(surface) : column;
       int reach = outside ? 0 : config.spawnCapRadius;
       for (BlockPos pos : BlockPos.withinManhattan(start, 0, reach, 0)) {
-        if ((!outside && pos.getY() >= surface)
-            || pos.getY() <= level.getMinBuildHeight()
+        if (pos.getY() <= level.getMinBuildHeight()
             || pos.getY() >= level.getMaxBuildHeight() - 1
             || !level.getBlockState(pos).isAir()
             || !level.getBlockState(pos.above()).isAir()) {
@@ -225,7 +224,11 @@ public final class DuskwardSpawner {
         BlockPos floor = pos.below();
         if (level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {
           AABB bounds = type.getAABB(x + 0.5, pos.getY(), z + 0.5);
-          if (level.noCollision(bounds)
+          if (level.isLoaded(BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ))
+              && level.isLoaded(BlockPos.containing(bounds.minX, bounds.minY, bounds.maxZ))
+              && level.isLoaded(BlockPos.containing(bounds.maxX, bounds.minY, bounds.minZ))
+              && level.isLoaded(BlockPos.containing(bounds.maxX, bounds.minY, bounds.maxZ))
+              && level.noCollision(bounds)
               && !level.containsAnyLiquid(bounds)
               && !DawnLanternBlock.isWarded(level, pos, config.lanternRadius)) {
             return pos.immutable();

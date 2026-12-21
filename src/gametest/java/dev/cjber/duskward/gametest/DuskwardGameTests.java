@@ -237,6 +237,19 @@ public class DuskwardGameTests implements FabricGameTest {
     config.spawnMinRadius = 2;
     config.spawnMaxRadius = 2;
     assertWaveHeight(helper, player, config, center.getY());
+    for (int x = 0; x <= 6; x++) {
+      for (int z = 0; z <= 6; z++) {
+        if (x != 3 || z != 3) {
+          helper.setBlock(x, 5, z, Blocks.AIR);
+        }
+      }
+    }
+    assertWaveHeight(helper, player, config, center.getY());
+    for (int x = 0; x <= 6; x++) {
+      for (int z = 0; z <= 6; z++) {
+        helper.setBlock(x, 5, z, ModBlocks.DUSKSLATE);
+      }
+    }
     helper.setBlock(3, 5, 3, Blocks.AIR);
     assertWaveHeight(helper, player, config, center.getY() + 4);
     helper.succeed();
