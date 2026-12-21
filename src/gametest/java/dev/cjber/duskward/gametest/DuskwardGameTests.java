@@ -60,6 +60,42 @@ public class DuskwardGameTests implements FabricGameTest {
     return duskward;
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_recipes")
+  public void ingredientsTeachRecipes(GameTestHelper helper) {
+    learnRecipes(helper, Items.AMETHYST_SHARD, "duskslate", "night_ember");
+    learnRecipes(
+        helper,
+        ModItems.DUSKSLATE,
+        "duskslate_stairs",
+        "duskslate_slab",
+        "duskslate_wall",
+        "duskslate_stairs_from_duskslate_stonecutting",
+        "duskslate_slab_from_duskslate_stonecutting",
+        "duskslate_wall_from_duskslate_stonecutting");
+    learnRecipes(helper, ModItems.DUSK_ESSENCE, "dawn_lantern");
+    helper.succeed();
+  }
+
+  private static void learnRecipes(GameTestHelper helper, Item ingredient, String... paths) {
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    try {
+      for (String path : paths) {
+        if (player.getRecipeBook().contains(new ResourceLocation("duskward", path))) {
+          helper.fail("Already knew " + path + " before receiving " + ingredient);
+        }
+      }
+      player.getInventory().add(new ItemStack(ingredient));
+      player.inventoryMenu.broadcastChanges();
+      for (String path : paths) {
+        if (!player.getRecipeBook().contains(new ResourceLocation("duskward", path))) {
+          helper.fail("Did not learn " + path + " from " + ingredient);
+        }
+      }
+    } finally {
+      helper.getLevel().getServer().getPlayerList().remove(player);
+    }
+  }
+
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_dimension")
   public void dimensionExists(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);

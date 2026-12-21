@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_duskslate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "duskward:duskslate"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "duskward:duskslate_stairs",
+      "duskward:duskslate_stairs_from_duskslate_stonecutting",
+      "duskward:duskslate_slab",
+      "duskward:duskslate_slab_from_duskslate_stonecutting",
+      "duskward:duskslate_wall",
+      "duskward:duskslate_wall_from_duskslate_stonecutting"
+    ]
+  },
+  "sends_telemetry_event": false
+}

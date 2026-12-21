@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "c47f4a5b9200b176364dabb2b7294677150200a3d641482a8f070a9ae367c9da",
-  "source_commit": "ac5b5ae71cb200c4cb319eae98f918e7d6c38643",
+  "input_digest": "057fb74628132a41da42f2e954e059aeb54d27b76981db5d2c294abe164e6276",
+  "source_commit": "0504a5d6c7434f6fff535df20e24dfe73968626f",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/50873893772",
-    "finished_at": "2026-12-21T18:58:26Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/50888665257",
+    "finished_at": "2026-12-21T20:18:34Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T19:01:49Z",
+    "reviewed_at": "2026-12-21T20:23:58Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery follows portal entry, Gloam terrain and defenses, both enemy types and the first dawn reward."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "8fb05f32ec85f18f216b90078edbb5564a2ef47b94b0689e51606bb1e020fe12",
+      "sha256": "a8e0dd9e2474550588d64a61f4b2fc5706412315b2ee79e1aeceea8e920c2161",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "a026da6924121d797e4fba2d5ea0c77943ba3dd5973fe51311d302febedb2843",
+      "sha256": "6c1e7a91c46ed18067d2eb9e77c6fee143a0a694046330887b8db5ab448b7c9d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -54,7 +54,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "a8776cbc9922cc7316f41f781c994db2d1ffefdb8df489057ed8001fdc2e1cc9",
+      "sha256": "6a6c094610acba538e466eef215b7cfd06ac332bacbe215ab359642ad17e98e3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -71,7 +71,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "38c0f36b7805f53b10ede8cedd324514ce9da415ec92b87b7f084f5a9b8ab2cf",
+      "sha256": "dce3ff25f5015e47764b28b74507fced6b5ef7460eb645863bef43d0f5101f06",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -88,7 +88,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "271cbd6f4e335b43c1167b72fab66561547cb5cfafdd0c32b09a089e1a502266",
+      "sha256": "02dea091d130e6d6bd7042d96a202db4ebb97aa54bb6bd81acb9340ca15df568",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +105,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "e8863818c0e6db2d60d0d81f8baa80dbb1358697387adce3359bf3c996a7cd99",
+      "sha256": "cd2643d3d140b27a1bfa1724e9c6416517f772300b531de47d0bc4577aa6cbcd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,12 +117,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "The lead shows an unbroken violet pane and a framed Night Ember against fully drawn snowy hills."
+      "note": "The violet portal and framed Night Ember are clearly visible against the hills and cherry tree at dusk."
     },
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "c7058bdf039036bdf914714683b4981b6c5239ab360f1850d6af301915941490",
+      "sha256": "a80511a8bab93c7f6d6a074df162e23cb09baf8a7bdb7ebbb7bf758f003503b4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -139,7 +139,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "97be788adfb6a7be9bd6dfbdec97e3d08fbc90eabe5d827fc0f17a98465ac9cb",
+      "sha256": "6a3c871179d07e885f371d624ce700e7d8c93b2fa8c14d9fcf1ca68988bdeda7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
