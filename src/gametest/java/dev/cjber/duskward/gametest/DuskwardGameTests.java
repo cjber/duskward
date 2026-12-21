@@ -245,16 +245,21 @@ public class DuskwardGameTests implements FabricGameTest {
   private static void assertWaveHeight(
       GameTestHelper helper, ServerPlayer player, DuskwardConfig config, int expectedY) {
     ServerLevel level = helper.getLevel();
-    int spawned = DuskwardSpawner.spawnCycleForPlayer(level, player, 1, config, level.random);
+    int spawned =
+        DuskwardSpawner.spawnCycleForPlayer(
+            level, player, 1, config, net.minecraft.util.RandomSource.create(41L));
     int inside = 0;
-    for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(6))) {
-      if (mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
-        if (mob.blockPosition().getY() == expectedY) {
-          inside++;
-        }
-        mob.discard();
+    List<Mob> wave =
+        level.getEntitiesOfClass(
+            Mob.class,
+            player.getBoundingBox().inflate(6),
+            mob -> mob.getTags().contains(DuskwardSpawner.MOB_TAG));
+    for (Mob mob : wave) {
+      if (!mob.isPassenger() && mob.blockPosition().getY() == expectedY) {
+        inside++;
       }
     }
+    wave.forEach(Mob::discard);
     if (spawned != 2 || inside != 2) {
       helper.fail("Expected both enemies at " + expectedY + ", found " + inside);
     }

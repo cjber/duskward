@@ -67,11 +67,11 @@ public final class DuskwardSpawner {
     int spawned = 0;
     List<MobKind> kinds = Escalation.spawnPool(night);
     for (int i = 0; i < allowed; i++) {
-      BlockPos pos = findSpawnPos(level, player, config, random);
+      MobKind kind = kinds.get(random.nextInt(kinds.size()));
+      BlockPos pos = findSpawnPos(level, player, config, random, entityType(kind));
       if (pos == null) {
         continue;
       }
-      MobKind kind = kinds.get(random.nextInt(kinds.size()));
       if (spawnMobAt(level, kind, pos, night, config, random) != null) {
         spawned++;
       }
@@ -187,7 +187,11 @@ public final class DuskwardSpawner {
   }
 
   private static BlockPos findSpawnPos(
-      ServerLevel level, ServerPlayer player, DuskwardConfig config, RandomSource random) {
+      ServerLevel level,
+      ServerPlayer player,
+      DuskwardConfig config,
+      RandomSource random,
+      EntityType<? extends Mob> type) {
     boolean outside =
         player.blockPosition().getY()
             >= level.getHeight(
@@ -220,7 +224,10 @@ public final class DuskwardSpawner {
         }
         BlockPos floor = pos.below();
         if (level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {
-          if (!DawnLanternBlock.isWarded(level, pos, config.lanternRadius)) {
+          AABB bounds = type.getAABB(x + 0.5, pos.getY(), z + 0.5);
+          if (level.noCollision(bounds)
+              && !level.containsAnyLiquid(bounds)
+              && !DawnLanternBlock.isWarded(level, pos, config.lanternRadius)) {
             return pos.immutable();
           }
           break;

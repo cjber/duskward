@@ -46,7 +46,16 @@ public final class DuskwardState extends SavedData {
       huntTicks = 0;
       setDirty();
     }
-    return encounterTime(time);
+    long adjusted = encounterTime(time);
+    int duration = (int) (Escalation.NIGHT_END - Escalation.NIGHT_START);
+    if (huntTicks > 0
+        && huntTicks < duration
+        && Escalation.isNightTime(time)
+        && !Escalation.isNightTime(adjusted)) {
+      huntTicks = duration;
+      setDirty();
+    }
+    return adjusted;
   }
 
   public void recordKill(long time, int ticks) {

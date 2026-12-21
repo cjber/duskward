@@ -6,15 +6,28 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class DuskwardPortalBlock extends Block {
   public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+
+  private static final VoxelShape X_PANE = Block.box(0, 0, 7, 16, 16, 9);
+  private static final VoxelShape Z_PANE = Block.box(7, 0, 0, 9, 16, 16);
+
+  @Override
+  @SuppressWarnings("deprecation")
+  public VoxelShape getShape(
+      BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    return state.getValue(AXIS) == Direction.Axis.X ? X_PANE : Z_PANE;
+  }
 
   public DuskwardPortalBlock(Properties properties) {
     super(properties);
@@ -30,7 +43,7 @@ public final class DuskwardPortalBlock extends Block {
   @SuppressWarnings("deprecation")
   public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
     if (!level.isClientSide && !entity.isPassenger() && entity.canChangeDimensions()) {
-      DuskwardTracker.portalInside(level, pos, entity);
+      DuskwardTracker.portalInside(level, entity);
     }
   }
 

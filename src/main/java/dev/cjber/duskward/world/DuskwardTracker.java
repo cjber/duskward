@@ -80,7 +80,7 @@ public final class DuskwardTracker {
     }
   }
 
-  public static void portalInside(Level level, BlockPos pos, Entity entity) {
+  public static void portalInside(Level level, Entity entity) {
     if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
       return;
     }
@@ -259,14 +259,18 @@ public final class DuskwardTracker {
   }
 
   private static boolean isInsidePortal(Entity entity, ServerLevel level) {
-    BlockPos feet = entity.blockPosition();
-    if (level.getBlockState(feet).is(ModBlocks.DUSKWARD_PORTAL)) {
-      return true;
+    var bounds = entity.getBoundingBox();
+    for (BlockPos pos :
+        BlockPos.betweenClosed(
+            BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
+            BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))) {
+      var state = level.getBlockState(pos);
+      if (state.is(ModBlocks.DUSKWARD_PORTAL)
+          && state.getShape(level, pos).bounds().move(pos).intersects(bounds)) {
+        return true;
+      }
     }
-    BlockPos mid =
-        BlockPos.containing(
-            entity.getX(), entity.getY() + entity.getEyeHeight() * 0.5, entity.getZ());
-    return level.getBlockState(mid).is(ModBlocks.DUSKWARD_PORTAL);
+    return false;
   }
 
   public static boolean isInDuskward(ServerPlayer player) {
