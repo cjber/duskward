@@ -4,6 +4,11 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn.
+- Portals space out simultaneous arrivals and return you to solid ground, leaving you where you are when no safe spot exists.
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed

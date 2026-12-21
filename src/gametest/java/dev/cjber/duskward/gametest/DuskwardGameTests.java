@@ -154,6 +154,102 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_simultaneous_arrival")
+  public void simultaneousArrivalPlacesPlayersApart(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    helper.setBlock(2, 1, 2, Blocks.STONE);
+    helper.setBlock(3, 1, 2, Blocks.STONE);
+    ServerPlayer first = helper.makeMockServerPlayerInLevel();
+    ServerPlayer second = helper.makeMockServerPlayerInLevel();
+    BlockPos firstStand = helper.absolutePos(new BlockPos(2, 2, 2));
+    BlockPos secondStand = helper.absolutePos(new BlockPos(3, 2, 2));
+    first.moveTo(firstStand.getX() + 0.5, firstStand.getY(), firstStand.getZ() + 0.5);
+    second.moveTo(secondStand.getX() + 0.5, secondStand.getY(), secondStand.getZ() + 0.5);
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(overworld.getServer());
+    if (surface == null) {
+      helper.fail("Arrival platform was not built");
+    }
+    DuskwardConfig config = new DuskwardConfig();
+    DuskwardPortalHelper.sendThroughPortal(first, overworld, config);
+    DuskwardPortalHelper.sendThroughPortal(second, overworld, config);
+    if (first.level() != duskward || second.level() != duskward) {
+      helper.fail("Both mock players did not enter the Duskward on the same tick");
+    }
+    if (first.position().equals(second.position())
+        || first.getBoundingBox().intersects(second.getBoundingBox())) {
+      helper.fail(
+          "Arriving players overlapped at " + first.position() + " and " + second.position());
+    }
+    assertOnArrivalPlatform(helper, duskward, surface, first);
+    assertOnArrivalPlatform(helper, duskward, surface, second);
+    overworld.getServer().getPlayerList().remove(first);
+    overworld.getServer().getPlayerList().remove(second);
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_return_landing")
+  public void returnLandingFindsSupportedFloor(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    helper.setBlock(2, 1, 2, Blocks.STONE);
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    BlockPos stand = helper.absolutePos(new BlockPos(2, 2, 2));
+    player.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+    DuskwardConfig config = new DuskwardConfig();
+    DuskwardPortalHelper.sendThroughPortal(player, overworld, config);
+    if (player.level() != duskward) {
+      helper.fail("Mock player could not enter the Duskward");
+    }
+    DuskwardState state = DuskwardState.get(overworld.getServer());
+    state.addNight(player.getUUID());
+    state.startNight(List.of(player.getUUID()));
+    var returnPoint = state.getReturnPoint(player.getUUID());
+    // Clear the return search volume and all possible supports.
+    for (int x = 0; x <= 4; x++) {
+      for (int y = 0; y <= 3; y++) {
+        for (int z = 0; z <= 4; z++) {
+          helper.setBlock(x, y, z, Blocks.AIR);
+        }
+      }
+    }
+    player.setPortalCooldown(0);
+    DuskwardPortalHelper.sendThroughPortal(player, duskward, config);
+    if (player.level() != duskward
+        || !returnPoint.equals(state.getReturnPoint(player.getUUID()))
+        || player.getPortalCooldown() != config.portalCooldownTicks
+        || state.getNights(player.getUUID()) != 1
+        || !state.isParticipant(player.getUUID())) {
+      helper.fail("Refused return changed the player or night state");
+    }
+    helper.setBlock(1, 1, 2, Blocks.STONE_SLAB);
+    DuskwardPortalHelper.sendThroughPortal(player, duskward, config);
+    BlockPos slab = helper.absolutePos(new BlockPos(1, 1, 2));
+    if (player.level() != overworld
+        || !player.blockPosition().equals(slab)
+        || player.getY() != slab.getY() + 0.5
+        || state.getNights(player.getUUID()) != 0) {
+      helper.fail("Return did not land half-height on the slab and reset the streak");
+    }
+    overworld.getServer().getPlayerList().remove(player);
+    helper.succeed();
+  }
+
+  private static void assertOnArrivalPlatform(
+      GameTestHelper helper, ServerLevel duskward, BlockPos surface, ServerPlayer player) {
+    BlockPos feet = player.blockPosition();
+    int dx = feet.getX() - surface.getX();
+    int dz = feet.getZ() - surface.getZ();
+    if (feet.getY() != surface.getY() + 1 || dx < -2 || dx > 2 || dz < -2 || dz > 2) {
+      helper.fail("Player did not land on the arrival platform: " + feet);
+    }
+    BlockPos floor = feet.below();
+    BlockState state = duskward.getBlockState(floor);
+    if (state.isAir() || state.getCollisionShape(duskward, floor).isEmpty()) {
+      helper.fail("Arrival platform has no solid floor under " + feet);
+    }
+  }
+
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_spawner")
   public void spawnerScalesAndDawnClears(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
@@ -353,6 +449,43 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("A late entrant was credited with surviving the night");
     }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_disconnect")
+  public void disconnectRemovesParticipantAndKeepsCompletedNights(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    DuskwardState state = DuskwardState.get(overworld.getServer());
+
+    ServerPlayer disconnected = helper.makeMockServerPlayerInLevel();
+    ServerPlayer guest = helper.makeMockServerPlayerInLevel();
+    for (ServerPlayer player : List.of(disconnected, guest)) {
+      DuskwardPortalHelper.sendThroughPortal(player, overworld, new DuskwardConfig());
+      if (player.level() != duskward) {
+        helper.fail("Mock player could not enter the Duskward");
+      }
+    }
+    state.addNight(disconnected.getUUID());
+    state.startNight(List.of(disconnected.getUUID(), guest.getUUID()));
+    disconnected.disconnect();
+    overworld.getServer().getPlayerList().remove(disconnected);
+    if (state.isParticipant(disconnected.getUUID())) {
+      helper.fail("Disconnected player stayed eligible for night credit");
+    }
+    if (!state.isParticipant(guest.getUUID())) {
+      helper.fail("Disconnect removed another participant");
+    }
+    if (state.getNights(disconnected.getUUID()) != 1
+        || state.getBest(disconnected.getUUID()) != 1) {
+      helper.fail("Disconnect lost completed nights");
+    }
+
+    overworld.getServer().getPlayerList().remove(guest);
+    if (!state.isParticipant(guest.getUUID())) {
+      helper.fail("Player list removal without disconnect dropped a LAN guest");
+    }
+    state.clearParticipants();
     helper.succeed();
   }
 

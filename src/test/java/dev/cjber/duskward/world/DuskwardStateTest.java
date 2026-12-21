@@ -1,5 +1,6 @@
 package dev.cjber.duskward.world;
 
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -38,5 +39,26 @@ class DuskwardStateTest {
     DuskwardState reloaded = DuskwardState.load(state.save(new net.minecraft.nbt.CompoundTag()));
     Assertions.assertEquals(1, reloaded.getNights(player));
     Assertions.assertEquals(3, reloaded.getBest(player));
+  }
+
+  @Test
+  void removingOneParticipantPersistsAcrossReload() {
+    UUID player = UUID.randomUUID();
+    UUID other = UUID.randomUUID();
+    DuskwardState state = new DuskwardState();
+    state.addNight(player);
+    state.addNight(player);
+    state.startNight(List.of(player, other));
+    state.setDirty(false);
+    Assertions.assertFalse(state.isDirty());
+
+    state.removeParticipant(player);
+
+    Assertions.assertTrue(state.isDirty());
+    DuskwardState reloaded = DuskwardState.load(state.save(new net.minecraft.nbt.CompoundTag()));
+    Assertions.assertFalse(reloaded.isParticipant(player));
+    Assertions.assertTrue(reloaded.isParticipant(other));
+    Assertions.assertEquals(2, reloaded.getNights(player));
+    Assertions.assertEquals(2, reloaded.getBest(player));
   }
 }
