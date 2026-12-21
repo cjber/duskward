@@ -1,26 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "f6293341d80dba01304dc380f20fbc73e41d736a479dced6bf62e2b11ddbbaa0",
-  "source_commit": "341030688f1ef13a1df171d61328b44ed879feed",
+  "input_digest": "ef525dde2d175ea26bef86753509080027dad338070b63f60f7e7387d3731531",
+  "digest_scheme": 4,
+  "source_commit": "ab95abe15cbd4327f8bf9ed9bbe6cd5c1853fda1",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/50895793391",
-    "finished_at": "2026-12-21T20:55:18Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/50924812167",
+    "finished_at": "2026-12-21T23:30:42Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T20:59:22Z",
+    "reviewer": "model:deepseek-v4.1-flash",
+    "reviewed_at": "2026-12-21T23:32:09Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery follows portal entry, Gloam terrain and defenses, both enemy types and the first dawn reward."
+      "note": "The gallery follows portal entry, Gloam terrain and defenses, both enemy types and the first dawn reward. The charged Dawn Lantern Darkness ward is covered by the gametest and the PR before/after capture."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "a18049bf48fcc491d4ef6849713b221f0ee8978d0afc9983d090fb502ebfb489",
+      "sha256": "31bc78728d511bdd85fa3d6cf6b7e45a8533d0e282ff982d175fdeb5b4e79a86",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +38,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "026367ee0e3c49664e123333a667e49c5fad53d7d51f748266a0b6422517df65",
+      "sha256": "32a8a9d84fa7228edd0553ecb243f1eaf3451ec3d7f5aa47aa13c35ad2a0800e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -54,7 +55,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "d7e2b2ae79818d8d959bfafa2141900f28a8fa55e5774b0e9c62682da2f430ce",
+      "sha256": "ce24957373932c29bfb9a176881365c5ed2271457be73234b88a7cbd34f69d0f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -71,7 +72,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "b2e6186243a3369ef2c9b8c1baac9fffbb05a0e0cdf73421535bac1c19c1ba2b",
+      "sha256": "eb213ced3f3b8f8c7fba648283c07eddd6c9f7b07b241893978962a0adc2b939",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -88,7 +89,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "ef520c1b2a5cf7df70e922f25e360261ae6cc5e1e59fd545c962283fb3b1fc2e",
+      "sha256": "c38ccf70df4a3407a76501307f30366b4b78cc47fb1cf2a5ac3f5daa8c2eb0d2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +106,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "74f510f7ef4113df285878c3586120300f576c0c58f8d0460847e729b8692059",
+      "sha256": "fcd1277d3424e2c21c9b2be8f904755699af487bddffda0974136d1a23cff900",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -122,7 +123,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "77c895c43e76f65d549f844a8a81e96d2debd08f550849b1b621e48bf23bf5d4",
+      "sha256": "08c70013ba59a0e2b15325ea405ce957d0e91675fcf0f5806d86d8bc5cb3fc30",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -139,7 +140,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "5104b5eb6828fd42bf84ae94cc4da57ab94513a8a46d1904148fe1ffa83c0279",
+      "sha256": "81f39a668f513736ba08e200125806c75b129656a6ba3b29f97062d4a6429608",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
