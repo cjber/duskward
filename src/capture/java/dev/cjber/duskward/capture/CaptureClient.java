@@ -24,12 +24,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -132,12 +134,31 @@ public final class CaptureClient implements ClientModInitializer {
   /** Counts the ticks since the last chunk arrived or was rebuilt. */
   private static void trackSettling(Minecraft client) {
     int chunks = client.level.getChunkSource().getLoadedChunksCount();
-    if (chunks == loadedChunks && client.levelRenderer.hasRenderedAllChunks()) {
+    if (chunks == loadedChunks
+        && client.levelRenderer.hasRenderedAllChunks()
+        && hasTerrain(client)) {
       settledTicks++;
     } else {
       settledTicks = 0;
       loadedChunks = chunks;
     }
+  }
+
+  /** Returns whether every chunk in the render distance around the player has arrived. */
+  private static boolean hasTerrain(Minecraft client) {
+    ChunkPos center = client.player.chunkPosition();
+    int radius = client.options.getEffectiveRenderDistance();
+    // ChunkMap includes neighbors one chunk beyond the radius along each axis.
+    int bound = radius + 1;
+    for (int dx = -bound; dx <= bound; dx++) {
+      for (int dz = -bound; dz <= bound; dz++) {
+        if (ChunkMap.isChunkInRange(dx, dz, 0, 0, radius)
+            && !client.level.getChunkSource().hasChunk(center.x + dx, center.z + dz)) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   private static void playNextLine(Minecraft client, IntegratedServer server) {

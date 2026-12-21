@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "f7ce0fa410533b18d6020774334629b67aeaa583d42344c4b176829815a0de3d",
-  "source_commit": "4be183229de4f863cbb360d21964ee36e1bbbcc9",
+  "input_digest": "92045478dae4a90faa6aeb90bfb59f8a7099f80ae1730b83395f339ee0e6ff93",
+  "source_commit": "d63ca3b6645cb38db79d5fa7679cbfe6021efa8e",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-21T14:59:46Z"
+    "finished_at": "2026-12-21T15:40:16Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T15:00:08Z",
+    "reviewed_at": "2026-12-21T15:40:35Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Entry, terrain, waystone, defense, two enemy tiers and dawn reward are visible."
+      "note": "Entry, terrain, waystone, defense, both custom enemies and dawn reward are visible."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "24f9fa898be38f2fb2cf83aab0663b30836893712c8895aa92378155c408cfac",
+      "sha256": "bd3037dc7690ade589bd9fd9f81772518582cd386510062790951d5da1071ac8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "69c59df17bce1484a955b58c5f282c9a7a0719fae8183dee40473b30aa6fc902",
+      "sha256": "efb3bdea5fb52b170fe2c8252f808488d5d731841924157c3064607228ec0dcc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -54,7 +54,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "8005122885a4959c6fcb578665c971e4b7fd2017be8feeb545319773ae9def7d",
+      "sha256": "84b5c9c6650beb55ccfc1b064a4e58da8d59bbc2e007e4ed3f24d9a8b0bb0eef",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -66,12 +66,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Armoured zombie and blaze stand out among the portal pack."
+      "note": "The portal is surrounded by a larger pack of Duskwraiths and Gloamhounds."
     },
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "e66153a28f1aa165bcd72995d4b89873931acd0dee5091fff7b9b9d99e098b42",
+      "sha256": "d84e3760224f755b505f08d58cd1d435e25881244188ee5bbce685e5d6f01c36",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -88,7 +88,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "82235c00c2717c9f48ff275ddb798174765f6dbeb8007afc6b03764618ea089f",
+      "sha256": "6c33361a78c48bc876c57826f9c5966240e5f9794fdf770293fdd2ec229641f4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +105,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "0b7fe63cdb62031f6d2610c4c9d8dd1b9a507d242a296a7be24b28a80abc430b",
+      "sha256": "8f250104d06f664e051518bbd1b5d985c85c9316865a451a725c1ecc4df1cbe6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,12 +117,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Continuous purple plane inside the obsidian frame, with the key visible on the approach."
+      "note": "Continuous purple plane inside the obsidian frame, with the key visible on the approach and snowy mountains loaded on both sides."
     },
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "cfbd86a6dafd3c1faa7e82f0fd5cbdc767afa9364adede75d19ffbfc794e15ad",
+      "sha256": "c53c3dba38b2df59aa1c9cd4833be64c3d43fc99148b33e3f624a6ec82479bcd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -139,7 +139,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "931993da0c64807aac977dc8f042a04b5178d667dd3288918bdcafb1eb723195",
+      "sha256": "958d6fe62869e6902fc928228d1754cbbf9d24c2065f444530ceae40c51ab9f6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
