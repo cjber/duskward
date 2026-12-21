@@ -20,8 +20,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 /** Spawns and clears the Duskward's escalating hostile mobs. */
@@ -200,25 +198,23 @@ public final class DuskwardSpawner {
       if (!level.isLoaded(column)) {
         continue;
       }
-      int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-      BlockPos pos = new BlockPos(x, y, z);
-      if (y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight() - 1) {
-        continue;
+      // Search from the player's elevation so a cave fight stays below the surface.
+      int reach = Math.min(config.spawnMinRadius, config.spawnCapRadius);
+      for (BlockPos pos : BlockPos.withinManhattan(column, 0, reach, 0)) {
+        if (pos.getY() <= level.getMinBuildHeight()
+            || pos.getY() >= level.getMaxBuildHeight() - 1
+            || !level.getBlockState(pos).isAir()
+            || !level.getBlockState(pos.above()).isAir()) {
+          continue;
+        }
+        BlockPos floor = pos.below();
+        if (level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {
+          if (!DawnLanternBlock.isWarded(level, pos, config.lanternRadius)) {
+            return pos.immutable();
+          }
+          break;
+        }
       }
-      BlockState below = level.getBlockState(pos.below());
-      if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) {
-        continue;
-      }
-      if (!level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.above()).isEmpty()) {
-        continue;
-      }
-      if (!below.isFaceSturdy(level, pos.below(), Direction.UP)) {
-        continue;
-      }
-      if (DawnLanternBlock.isWarded(level, pos, config.lanternRadius)) {
-        continue;
-      }
-      return pos;
     }
     return null;
   }

@@ -252,7 +252,8 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("Could not spawn a hostile for the hunt");
       return;
     }
-    hostile.hurt(duskward.damageSources().playerAttack(player), 1000.0F);
+    hostile.hurt(duskward.damageSources().playerAttack(player), 2.0F);
+    hostile.hurt(duskward.damageSources().fall(), 1000.0F);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (overworld.getDayTime() != 22970 || DuskwardTracker.isEncounterNight(duskward)) {
       helper.fail("The kill should finish only the Duskward encounter");
@@ -631,6 +632,10 @@ public class DuskwardGameTests implements FabricGameTest {
     }
     if (bloom.canSurvive(level, helper.absolutePos(new BlockPos(3, 2, 1)))) {
       helper.fail("Duskbloom stands on stone");
+    }
+    helper.setBlock(3, 1, 1, Blocks.DIRT);
+    if (bloom.canSurvive(level, helper.absolutePos(new BlockPos(3, 2, 1)))) {
+      helper.fail("Duskbloom stands on vanilla dirt");
     }
     helper.succeed();
   }

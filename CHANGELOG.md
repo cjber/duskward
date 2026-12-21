@@ -7,6 +7,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Changed
 
 - Each hostile you kill takes two seconds off the Duskward night. Waves start at two enemies instead of one, and the default first-night cap rises from eight to twelve.
+- Enemies hunt at your elevation in caves. Duskblooms now need Gloam Turf to grow.
 
 ## [1.0.0] - 2026-12-19
 

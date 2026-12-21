@@ -2,7 +2,6 @@ package dev.cjber.duskward.block;
 
 import dev.cjber.duskward.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,6 +14,6 @@ public final class DuskbloomBlock extends BushBlock {
 
   @Override
   protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-    return state.is(ModBlocks.GLOAM_TURF) || state.is(BlockTags.DIRT);
+    return state.is(ModBlocks.GLOAM_TURF);
   }
 }

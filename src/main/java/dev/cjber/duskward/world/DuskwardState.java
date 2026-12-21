@@ -39,6 +39,16 @@ public final class DuskwardState extends SavedData {
     return time + Math.min(huntTicks, Escalation.NIGHT_END - Math.floorMod(time, 24000L));
   }
 
+  public long tickEncounter(long time) {
+    // Keep the early finish latched until real daylight, even across a server restart.
+    if (huntTicks != 0
+        && (!Escalation.isNightTime(time) || huntDay != Math.floorDiv(time, 24000L))) {
+      huntTicks = 0;
+      setDirty();
+    }
+    return encounterTime(time);
+  }
+
   public void recordKill(long time, int ticks) {
     if (ticks <= 0 || !Escalation.isNightTime(encounterTime(time))) {
       return;
@@ -191,7 +201,6 @@ public final class DuskwardState extends SavedData {
   }
 
   public void startNight(Collection<UUID> players) {
-    huntTicks = 0;
     nightParticipants.clear();
     nightParticipants.addAll(players);
     setDirty();

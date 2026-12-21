@@ -17,6 +17,9 @@ class DuskwardStateTest {
     Assertions.assertEquals(13100, saved.encounterTime(13020));
     Assertions.assertEquals(23000, saved.encounterTime(22999));
     Assertions.assertEquals(37000, saved.encounterTime(37000));
+    Assertions.assertEquals(23000, saved.tickEncounter(22999));
+    saved.tickEncounter(1000);
+    Assertions.assertEquals(22999, saved.tickEncounter(22999));
   }
 
   @Test
