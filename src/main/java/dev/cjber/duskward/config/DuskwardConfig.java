@@ -48,6 +48,7 @@ public final class DuskwardConfig {
   public int lanternRadius = 12;
   public int lanternTicksPerCharge = 640;
   public int essenceCharge = 8;
+  public boolean lanternWardsDarkness = true;
 
   private static volatile DuskwardConfig active = new DuskwardConfig();
 

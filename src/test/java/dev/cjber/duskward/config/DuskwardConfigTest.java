@@ -37,6 +37,7 @@ class DuskwardConfigTest {
     Assertions.assertEquals(80, config.maxSpawnCap);
     Assertions.assertEquals(1, config.extraSpawnsPerCycle);
     Assertions.assertEquals(0.50, config.bonusDropMaxChance, 1.0E-9);
+    Assertions.assertTrue(config.lanternWardsDarkness);
   }
 
   @Test
