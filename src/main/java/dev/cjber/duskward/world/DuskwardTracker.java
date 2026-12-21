@@ -5,9 +5,11 @@ import dev.cjber.duskward.logic.Escalation;
 import dev.cjber.duskward.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -27,6 +29,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 
 /** Tracks nights survived, escalates spawns at night, clears the day and runs portal waits. */
@@ -35,12 +38,15 @@ public final class DuskwardTracker {
   private static final Map<UUID, Integer> PENDING_HUNT_TICKS = new HashMap<>();
   private static final Map<ResourceKey<Level>, Boolean> LAST_NIGHT = new HashMap<>();
   private static final Map<UUID, Integer> SPAWN_TIMERS = new HashMap<>();
+  private static final Set<Mob> PENDING_DISCARD = new HashSet<>();
   private static DuskwardConfig config = new DuskwardConfig();
 
   private DuskwardTracker() {}
 
   public static void register(DuskwardConfig loadedConfig) {
     config = loadedConfig;
+    // Remove daytime mobs before they can act. The end tick catches later arrivals.
+    ServerTickEvents.START_WORLD_TICK.register(DuskwardTracker::discardPendingMobs);
     ServerTickEvents.END_WORLD_TICK.register(DuskwardTracker::tickDuskwardLevel);
     ServerTickEvents.END_SERVER_TICK.register(DuskwardTracker::tickServer);
     ServerEntityEvents.ENTITY_LOAD.register(DuskwardTracker::onEntityLoad);
@@ -69,6 +75,7 @@ public final class DuskwardTracker {
     PENDING_HUNT_TICKS.clear();
     LAST_NIGHT.clear();
     SPAWN_TIMERS.clear();
+    PENDING_DISCARD.clear();
     DuskwardHud.clearAll();
   }
 
@@ -117,7 +124,8 @@ public final class DuskwardTracker {
     boolean night = isEncounterNight(level);
     if (!night) {
       if (mob instanceof Enemy || mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
-        mob.discard();
+        // Discarding during load mutates section visibility inside PersistentEntitySectionManager.
+        PENDING_DISCARD.add(mob);
       }
     } else if (mob instanceof Enemy && !mob.getTags().contains(DuskwardSpawner.MOB_TAG)) {
       mob.addTag(DuskwardSpawner.MOB_TAG);
@@ -136,6 +144,7 @@ public final class DuskwardTracker {
     if (!DuskwardDimension.isDuskward(level)) {
       return;
     }
+    discardPendingMobs(level);
     DuskwardState state = DuskwardState.get(level.getServer());
     long dayTime = state.tickEncounter(level.getDayTime());
     boolean night = Escalation.isNightTime(dayTime);
@@ -154,6 +163,19 @@ public final class DuskwardTracker {
     for (ServerPlayer player : players) {
       int nightNumber = Escalation.nightNumber(state.getNights(player.getUUID()));
       DuskwardHud.update(player, nightNumber, night, dayTime, config.showBossBar);
+    }
+  }
+
+  private static void discardPendingMobs(ServerLevel level) {
+    if (!DuskwardDimension.isDuskward(level) || PENDING_DISCARD.isEmpty()) {
+      return;
+    }
+    List<Mob> pending = new ArrayList<>(PENDING_DISCARD);
+    PENDING_DISCARD.clear();
+    for (Mob mob : pending) {
+      if (!mob.isRemoved() && mob.level() == level) {
+        mob.discard();
+      }
     }
   }
 
@@ -210,7 +232,7 @@ public final class DuskwardTracker {
   private static List<ServerPlayer> playersIn(ServerLevel level) {
     List<ServerPlayer> players = new ArrayList<>();
     for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-      if (player.level() == level) {
+      if (player.level() == level && player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
         players.add(player);
       }
     }
@@ -231,18 +253,17 @@ public final class DuskwardTracker {
     for (ServerPlayer player : server.getPlayerList().getPlayers()) {
       if (!DuskwardDimension.isDuskward(player.level())) {
         int lost = state.resetNights(player.getUUID());
-        state.removeParticipant(player.getUUID());
-        SPAWN_TIMERS.remove(player.getUUID());
-        DuskwardHud.remove(player);
         if (lost > 0) {
           player.sendSystemMessage(DuskwardMessages.left(lost));
         }
       } else if (player.isDeadOrDying()) {
         state.resetNights(player.getUUID());
-        state.removeParticipant(player.getUUID());
-        SPAWN_TIMERS.remove(player.getUUID());
-        DuskwardHud.remove(player);
+      } else if (player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
+        continue;
       }
+      state.removeParticipant(player.getUUID());
+      SPAWN_TIMERS.remove(player.getUUID());
+      DuskwardHud.remove(player);
     }
   }
 

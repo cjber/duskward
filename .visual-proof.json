@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "057fb74628132a41da42f2e954e059aeb54d27b76981db5d2c294abe164e6276",
-  "source_commit": "0504a5d6c7434f6fff535df20e24dfe73968626f",
+  "input_digest": "f6293341d80dba01304dc380f20fbc73e41d736a479dced6bf62e2b11ddbbaa0",
+  "source_commit": "341030688f1ef13a1df171d61328b44ed879feed",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/50888665257",
-    "finished_at": "2026-12-21T20:18:34Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/50895793391",
+    "finished_at": "2026-12-21T20:55:18Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T20:23:58Z",
+    "reviewed_at": "2026-12-21T20:59:22Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery follows portal entry, Gloam terrain and defenses, both enemy types and the first dawn reward."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "a8e0dd9e2474550588d64a61f4b2fc5706412315b2ee79e1aeceea8e920c2161",
+      "sha256": "a18049bf48fcc491d4ef6849713b221f0ee8978d0afc9983d090fb502ebfb489",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "The first night survival message is readable against the platform, with sunrise visible behind the portal."
+      "note": "The First Dawn toast and first night survival message are both legible, framing the sunrise behind the portal."
     },
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "6c1e7a91c46ed18067d2eb9e77c6fee143a0a694046330887b8db5ab448b7c9d",
+      "sha256": "026367ee0e3c49664e123333a667e49c5fad53d7d51f748266a0b6422517df65",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -54,7 +54,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "6a6c094610acba538e466eef215b7cfd06ac332bacbe215ab359642ad17e98e3",
+      "sha256": "d7e2b2ae79818d8d959bfafa2141900f28a8fa55e5774b0e9c62682da2f430ce",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -71,7 +71,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "dce3ff25f5015e47764b28b74507fced6b5ef7460eb645863bef43d0f5101f06",
+      "sha256": "b2e6186243a3369ef2c9b8c1baac9fffbb05a0e0cdf73421535bac1c19c1ba2b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -88,7 +88,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "02dea091d130e6d6bd7042d96a202db4ebb97aa54bb6bd81acb9340ca15df568",
+      "sha256": "ef520c1b2a5cf7df70e922f25e360261ae6cc5e1e59fd545c962283fb3b1fc2e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +105,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "cd2643d3d140b27a1bfa1724e9c6416517f772300b531de47d0bc4577aa6cbcd",
+      "sha256": "74f510f7ef4113df285878c3586120300f576c0c58f8d0460847e729b8692059",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -122,7 +122,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "a80511a8bab93c7f6d6a074df162e23cb09baf8a7bdb7ebbb7bf758f003503b4",
+      "sha256": "77c895c43e76f65d549f844a8a81e96d2debd08f550849b1b621e48bf23bf5d4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -139,7 +139,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "6a3c871179d07e885f371d624ce700e7d8c93b2fa8c14d9fcf1ca68988bdeda7",
+      "sha256": "5104b5eb6828fd42bf84ae94cc4da57ab94513a8a46d1904148fe1ffa83c0279",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
