@@ -298,13 +298,42 @@ public class DuskwardGameTests implements FabricGameTest {
     }
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
+  @GameTest(
+      template = FabricGameTest.EMPTY_STRUCTURE,
+      batch = "duskward_portal",
+      timeoutTicks = 2000)
   public void arrivalPortalGoesOutAndRestores(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     if (surface == null) {
       helper.fail("Arrival platform was not built");
     }
+    // The pane and the floor are in different chunks, and drops are hidden until theirs has loaded.
+    BlockPos pane = surface.offset(1, 1, -2);
+    BlockPos floor = surface.offset(2, 0, 2);
+    for (BlockPos pos : List.of(pane, floor)) {
+      duskward.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
+    }
+    helper
+        .startSequence()
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                duskward.isPositionEntityTicking(pane) && duskward.isPositionEntityTicking(floor),
+                "Arrival platform is not ticking"))
+        .thenExecute(() -> {
+          try {
+            checkArrivalRestores(helper, duskward, surface);
+          } finally {
+            for (BlockPos pos : List.of(pane, floor)) {
+              duskward.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
+            }
+          }
+        })
+        .thenSucceed();
+  }
+
+  private static void checkArrivalRestores(
+      GameTestHelper helper, ServerLevel duskward, BlockPos surface) {
     try {
       BlockPos side = surface.offset(-1, 2, -2);
       // The test world is kept between runs, so a failed run can leave this block missing.
@@ -348,7 +377,6 @@ public class DuskwardGameTests implements FabricGameTest {
           .forEach(Entity::discard);
       DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     }
-    helper.succeed();
   }
 
   private static void assertArrivalFrame(
