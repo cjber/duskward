@@ -31,6 +31,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -380,6 +381,19 @@ public class DuskwardGameTests implements FabricGameTest {
     DuskwardConfig config = new DuskwardConfig();
     config.spawnMinRadius = 2;
     config.spawnMaxRadius = 2;
+    var worldData = level.getServer().getWorldData();
+    Difficulty previousDifficulty = worldData.getDifficulty();
+    worldData.setDifficulty(Difficulty.PEACEFUL);
+    try {
+      int spawned =
+          DuskwardSpawner.spawnCycleForPlayer(
+              level, player, 1, config, net.minecraft.util.RandomSource.create(41L));
+      if (spawned != 0) {
+        helper.fail("Peaceful spawned " + spawned + " enemies");
+      }
+    } finally {
+      worldData.setDifficulty(previousDifficulty);
+    }
     assertWaveHeight(helper, player, config, center.getY());
     for (int x = 0; x <= 6; x++) {
       for (int z = 0; z <= 6; z++) {

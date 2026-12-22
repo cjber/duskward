@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "eb7703056e1eb49381cab17538345018f2e9143bd6498519893315574baf2cbc",
-  "source_commit": "e5534aa84628cfd0d0680de1aaad2bbda85e4c07",
+  "input_digest": "572e517b3b99a87d8105da06904b5cf17571c16b183fb39324bd7d3d0b5d27d3",
+  "source_commit": "a2881ac25ef0686b464254449904d4588ca86781",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "local",
-    "finished_at": "2026-12-22T01:04:29Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/50981187821",
+    "finished_at": "2026-12-22T05:33:46Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T01:05:01Z",
+    "reviewed_at": "2026-12-22T05:35:33Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery covers the portal, building materials, Waystone, two enemy types, the ward, increasing wave pressure and the first dawn."
+      "note": "The eight captures follow portal entry, terrain and building materials, escalating enemy waves, lantern defense and the first dawn reward."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "22ac06577c6bc8bdc97bbb80800d15005ed1b8737874141bfbccc67395edfadf",
+      "sha256": "7db5b019052671714743e7b75e14e17cbb1dc628cca0f54eb909eb082d17faae",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -29,15 +29,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "The First Dawn toast and the night one message are legible beside the sunrise."
+      "note": "First Dawn toast and survival message are legible above the hotbar and beside the sunrise over the return portal."
     },
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "833c54cf13c0a33a8637e8bdce45ca2f637798410c1297f3d72c49c1117e2af4",
+      "sha256": "0e03cd20c74820046f808cb58da64468aa08a0255ec2432c4a259b5ce92a28c5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,15 +45,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Lantern posts and a lit gatehouse show the building palette against the sunset."
+      "note": "Lantern posts flank the winding stone path. The gatehouse windows stand out against the sunset."
     },
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "6dd1114351914306235f5b641d201d8abbc51f78c077c9579ef4b173c3514a3f",
+      "sha256": "bc8d7e379791ae2c6a9f4b7efd785a07ca76f205ce2636a0a7300c44f670c7aa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,15 +61,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "The wide shot shows several enemies on both sides of the portal steps."
+      "note": "Three wraiths and a dense pack of hounds fill the area around the glowing portal with spires beyond."
     },
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "03aad8f2c0a64791cdea399ceac80b7e181563a776446ad8e27910e2343eb014",
+      "sha256": "616a5aafe1765994faddf4fa682d65b576ab6eacf7cf06a5f68603529de87369",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,15 +77,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "The pale ward on the stairs contrasts with the amber lights and the wraith beside it."
+      "note": "The charged lantern stands out from orange lamps, with framed essence to its left and a wraith at right."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "4e556fbb2704b5a02e4986beb5d5a3da3967137955f37e5f767bc405df1af8c9",
+      "sha256": "09834fd80ad43e69a0d0ed3f6b25c9ed4f2816f3af2fc59637bfdff79735e7f1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -97,15 +93,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "The hounds and wraiths stand out along the path through the two lit towers."
+      "note": "White eyes distinguish the hounds and wraiths on the lit path between the gatehouse windows."
     },
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "9eaf0893ebbaec7aa1295e169a4d9bdfba72f35b35ce0fae9b78fdb447c84c44",
+      "sha256": "eb70c7cfd73cf2e89eb6192f01a1af78de7f4dc4882df1d1594477748b76f0fa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -114,15 +109,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Strongest lead alongside the gatehouse view. Warm lanterns frame the bright portal and the path draws the eye toward it."
+      "note": "The purple portal framed by lanterns and the cherry tree reads clearly at thumbnail size against snowy peaks."
     },
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "12ca64df2dc4b2ac82ba75482162d515eee0a791303edfc33d956d7b9e04a087",
+      "sha256": "4ff29dc886ff6c1a857620b9024ba4580bb5c4173868c815a8b20ab69580dc61",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -131,15 +125,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "A bright lantern sits between ruined pillars with the lake and spires behind."
+      "note": "The lilac lamp and glowing blooms pick out the Waystone by the lake below the spires."
     },
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "ce525c2c4c3d9557475d11e76478a6d8e40934a2bd4e4a90045828dcec85f938",
+      "sha256": "6bb1bbabe5526463d552abe6ec38915bbc4b86fe91cf0bf315f6f37854aefbb5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -148,10 +141,9 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Front view clearly shows the white eyes and purple markings of both enemy shapes."
+      "note": "The central hood and bright eyes are clear at close range with a second wraith and several hounds visible."
     },
     {
       "path": "media/icon-400.png",
@@ -160,7 +152,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Bright faces and the dark handle give the lantern a clear outline."
+      "note": "The pixel lantern retains its silhouette and luminous center at 64 pixels."
     }
   ]
 }

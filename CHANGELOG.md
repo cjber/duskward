@@ -22,6 +22,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Leaving the Duskward after a single night says your streak of one night is over.
 - The Duskward entry message fits one line and no longer overlaps the action bar during early dawn.
 - Loading a Duskward chunk with enemies during the day no longer crashes the server.
+- Peaceful difficulty stops Duskward waves from spawning enemies.
 
 ## [1.1.0] - 2026-12-21
 
