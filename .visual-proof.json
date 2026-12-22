@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "cd21482a9e7314d791ba512566571f4eae17e2b24c911b75106fff3e7dd6c305",
-  "source_commit": "13b7f8b120023c781149046f8a1a80c825202a84",
+  "input_digest": "93b23bc6fe1906e4327ecb06a1fb18b24d6e53824182f6080c1cd73a1f248fae",
+  "source_commit": "688ed946d8cf341827a0cd0f2a9cbc99d4a87c87",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/51002275373",
-    "finished_at": "2026-12-22T07:46:21Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/51004493604",
+    "finished_at": "2026-12-22T07:58:25Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T07:47:25Z",
+    "reviewed_at": "2026-12-22T07:59:28Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The captures cover portal entry, building blocks, escalating waves, both Duskward mobs, the Dawn Lantern, the Waystone and first dawn. Keeping charge through mining has no new visual and is covered by a game test."
+      "note": "The captures cover portal entry, building blocks, escalating waves, both Duskward mobs, the Dawn Lantern, the Waystone and first dawn. Keeping charge and burn timing through mining have no new visual and are covered by game tests."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "de20823cdbe3460b360b2b6cc0080d1eb927da2b403058f48a7d478ef89ee6a2",
+      "sha256": "72a3f14fcb95b3350a4dc301f41478ac678315f1a99d72d8acf736a0aecfd39c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +36,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "80b3b512ff7c81300f58dff9534611fd91171ed3f26313010e61e47d0f78da6e",
+      "sha256": "b19f3b0214919dd5e2a6333ba4a4914986cd45e141ec3689bda9cdbed9f217f6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "96d0ce54736980a7b687a58124f7b97c0c4346aa7fa2299ef3db73981741ca59",
+      "sha256": "523862c7e5029961378f358d659f0f21b3ca9f527147296e2aedf5003c15f9c6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "28e77bad472bec049dc90ce958df6408b7712c657f4048b386d90918a80ba065",
+      "sha256": "ab229f80f1761ae96111a1c9c09fbd161e071235c1ec4e3ce4b9d22d52ff62d3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The charged Dawn Lantern is the focal point, with framed essence at left and a wraith at the right edge."
+      "note": "The charged Dawn Lantern is the focal point, with framed essence at left and a wraith at right."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "3b0d5dee841c37d666974824a52f87ca7098123b8bf10ced0d0662d12e7d74a1",
+      "sha256": "45f625a710f7ff54351bfe4460154f5f09191f23a3bf1b5a4078cdfc2f37b2c1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,7 +100,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "12326e2ced641858015a80b6c2cb17aed39f31ef70d0a9c072191c8fbe553dec",
+      "sha256": "db0e0fe127fcc317d634fad04c83613c41ad495477d19451128472972ace501a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -116,7 +116,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "c76c0c1cb2fd7e8c9b134ffc229d6e9058bc7bb524c4372b26f436146599a773",
+      "sha256": "c10d280d402a34350eb1e8ab25780ed158ebbef4f22cb70ecb8514518897c255",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -132,7 +132,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "37f39201b5d5eeac2e892d8af9e906880d2fcd89c021a2bf7293be1d01a33433",
+      "sha256": "e83deb32388f0fdc4a619ad34ecdb56152cf7c019d5542ae18f11ca02039c334",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,7 +143,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A hooded wraith fills the centre with a second wraith and hounds behind."
+      "note": "A hooded wraith fills the centre with a second wraith and hounds around it."
     },
     {
       "path": "media/icon-400.png",
