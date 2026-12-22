@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "e051ec2e6702cdaa953526001ede399bc50391f5d054379aa769892478b2fc63",
+  "input_digest": "e081bb1c483c79b5f3e49584671015a482e85c4f0dc9206d2f6c1e8a27306fd3",
   "digest_scheme": 4,
-  "source_commit": "71d2b454a71f87376d8d5ff318e366f64ac7eeaa",
+  "source_commit": "4f2502b29907f5061aae44b61836c60c8eea8dd2",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/51043103532",
-    "finished_at": "2026-12-22T11:20:48Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/51048738048",
+    "finished_at": "2026-12-22T11:49:33Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T11:21:41Z",
+    "reviewed_at": "2026-12-22T11:51:16Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The portal, gatehouse, hostile waves, lantern, shoreline Waystone and first dawn show the progression from entry to survival."
+      "note": "The gallery shows entry, building, waves, the Dawn Lantern, the Waystone and surviving until dawn."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "556bc5186afa207fee26f3fd3f79d99abe3599677ba7c43449ca33fdfaaa4ee8",
+      "sha256": "e7351a8f93ffadbc4612483e2e722693361ded1d778f34239c2f524afe0f154f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "627ed3108732ac48cb1e831821472c32d45e0ed3ca841b6e52f2ba5c68d9c43f",
+      "sha256": "aa425f735d7513a64c98c33bcdf38c3700158d04fd9d5d2d72fc32bfd8f6658e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "843a8932a390075f7a54336d8d226affb098bd347f1ce3b3ecd4846e2e6e2a6c",
+      "sha256": "bf6cf58a92ef1b95e6c2b80b231ea85dbe09038d0de6488e5a1c9977ca500340",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "d8543ad3482e4f84dc7090f3ad709ac37b3b6217e12ca8b85ba77cbe48a96fde",
+      "sha256": "3c5fa056efaad39fa31391cb54e77ce41c62c0744e6c55990cdc53ecffa881d5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The lilac lantern is framed by amber lamps, an item frame and a wraith on the right."
+      "note": "The lilac Dawn Lantern stands out between amber lamps. A wraith is visible next to the steps."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "c865e810a11d121918bb50ba40758fceb9464bd00e1e6c920c4fcafb78859170",
+      "sha256": "4f2109d2bd40d6d6668d88f3e7870d43a74c444ddfc281d5ce79b6174c181f25",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "f3aad4ab440b6a9d93be740aa2f31f861628082efc54e27c5fed1f7a3ff2eefa",
+      "sha256": "e2572d07dd2734c22216c8a22d479aa877adde9b2f707592ccc8edaec556beaf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "17c784698ec4d80dfb57ba3c540501a4111caac146ad93ff7886d652713012f5",
+      "sha256": "4e1a1d7b2dd022c8c1484fd976918f347c84c64ac610a019d77547f8b7256765",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "f3baa8304b7749063771a65ed7dbe0effbb2a52154c479eed412eab03eb6450e",
+      "sha256": "f5334fead49a1a815b2f2b4b4419465a4cb398c2c635a5fe558fa13581468f5e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
