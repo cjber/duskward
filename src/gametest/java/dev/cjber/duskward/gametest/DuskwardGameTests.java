@@ -1524,14 +1524,16 @@ public class DuskwardGameTests implements FabricGameTest {
     fillWraithCell(duskward, cell, Blocks.STONE.defaultBlockState());
     ServerPlayer hider = helper.makeMockServerPlayerInLevel();
     ServerPlayer hunter = helper.makeMockServerPlayerInLevel();
-    placeSurvivor(hider, duskward, cell);
     List<Mob> wraiths = new ArrayList<>();
     helper
         .startSequence()
         .thenWaitUntil(() ->
             helper.assertTrue(
                 duskward.isPositionEntityTicking(cell), "Duskwraith chunk is not ticking"))
-        .thenExecute(() -> wraiths.add(spawnWraith(duskward, cell.offset(6, 0, 0))))
+        .thenExecute(() -> {
+          placeSurvivor(hider, duskward, cell);
+          wraiths.add(spawnWraith(duskward, cell.offset(6, 0, 0)));
+        })
         .thenWaitUntil(() ->
             helper.assertTrue(
                 wraiths.get(0).getTarget() == hider, "Duskwraith did not sense the sealed player"))
