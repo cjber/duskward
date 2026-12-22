@@ -116,7 +116,13 @@ public final class DawnLanternBlock extends Block {
     if (charge == 0) {
       return;
     }
-    int next = Lantern.drain(charge, DuskwardTracker.isEncounterNight(level));
+    // Generation queues an immediate tick. Only a shared burn boundary costs charge.
+    int next =
+        Lantern.drain(
+            charge,
+            DuskwardTracker.isEncounterNight(level),
+            level.getGameTime(),
+            DuskwardConfig.active().lanternTicksPerCharge);
     if (next != charge) {
       level.setBlock(pos, state.setValue(CHARGE, next), Block.UPDATE_ALL);
     }

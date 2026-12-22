@@ -13,10 +13,11 @@ class LanternTest {
   }
 
   @Test
-  void chargeOnlyDrainsAtNight() {
-    Assertions.assertEquals(5, Lantern.drain(5, false));
-    Assertions.assertEquals(4, Lantern.drain(5, true));
-    Assertions.assertEquals(0, Lantern.drain(0, true));
+  void chargeOnlyDrainsAtNightOnTheSharedTick() {
+    Assertions.assertEquals(5, Lantern.drain(5, false, 640, 640));
+    Assertions.assertEquals(5, Lantern.drain(5, true, 639, 640));
+    Assertions.assertEquals(4, Lantern.drain(5, true, 640, 640));
+    Assertions.assertEquals(0, Lantern.drain(0, true, 640, 640));
   }
 
   @Test

@@ -8,6 +8,7 @@ import dev.cjber.duskward.logic.Escalation.MobKind;
 import dev.cjber.duskward.logic.Lantern;
 import dev.cjber.duskward.registry.ModBlocks;
 import dev.cjber.duskward.registry.ModEntities;
+import dev.cjber.duskward.registry.ModFeatures;
 import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.world.DuskwardAdvancements;
 import dev.cjber.duskward.world.DuskwardDimension;
@@ -24,12 +25,14 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Difficulty;
@@ -52,12 +55,17 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WallSide;
+import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
@@ -1059,15 +1067,66 @@ public class DuskwardGameTests implements FabricGameTest {
     if (level.getBlockState(lantern).getValue(DawnLanternBlock.CHARGE) != Lantern.MAX_CHARGE) {
       helper.fail("The lantern drained in daylight");
     }
-    level.setDayTime(15000);
-    level.getBlockState(lantern).tick(level, lantern, level.random);
     level.setDayTime(time);
-    if (level.getBlockState(lantern).getValue(DawnLanternBlock.CHARGE) != Lantern.MAX_CHARGE - 1) {
-      helper.fail("The lantern did not drain at night");
-    }
     level.setBlock(lantern, ModBlocks.DAWN_LANTERN.defaultBlockState(), 3);
     if (DawnLanternBlock.isWarded(level, near, 12)) {
       helper.fail("A spent lantern still wards");
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_waystone")
+  public void waystoneBuildsFloorAndLightsLantern(GameTestHelper helper) {
+    ServerLevel server = helper.getLevel();
+    // A live ServerLevel would call onPlace and mask missing worldgen ticks.
+    ProtoChunk chunk =
+        new ProtoChunk(
+            new ChunkPos(0, 0),
+            UpgradeData.EMPTY,
+            server,
+            server.registryAccess().registryOrThrow(Registries.BIOME),
+            null);
+    chunk.setStatus(ChunkStatus.CARVERS);
+    WorldGenRegion level = new WorldGenRegion(server, List.of(chunk), ChunkStatus.FEATURES, 0);
+    BlockPos origin = new BlockPos(8, 64, 8);
+    for (int dx = -2; dx <= 2; dx++) {
+      for (int dz = -2; dz <= 2; dz++) {
+        BlockPos floor = origin.offset(dx, -1, dz);
+        level.setBlock(floor.below(), Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(floor, ModBlocks.GLOAM_TURF.defaultBlockState(), 3);
+      }
+    }
+    BlockPos corner = origin.offset(-2, -1, -2);
+    level.setBlock(corner, Blocks.AIR.defaultBlockState(), 3);
+    level.setBlock(corner.below(), Blocks.AIR.defaultBlockState(), 3);
+    level.setBlock(corner.below(2), Blocks.STONE.defaultBlockState(), 3);
+    if (!ModFeatures.WAYSTONE.place(
+        NoneFeatureConfiguration.INSTANCE,
+        level,
+        server.getChunkSource().getGenerator(),
+        server.random,
+        origin)) {
+      helper.fail("Waystone did not place on a supported site");
+    }
+    for (int dx = -2; dx <= 2; dx++) {
+      for (int dz = -2; dz <= 2; dz++) {
+        BlockPos floor = origin.offset(dx, -1, dz);
+        if (!level.getBlockState(floor).is(ModBlocks.DUSKSLATE)) {
+          helper.fail("Waystone floor is incomplete at " + floor);
+        }
+      }
+    }
+    if (!level.getBlockState(corner.below(2)).is(Blocks.STONE)
+        || !level.getBlockState(corner.below()).is(ModBlocks.DUSKSLATE)) {
+      helper.fail("Waystone corner is not supported");
+    }
+    BlockPos lantern = origin.above();
+    BlockState state = level.getBlockState(lantern);
+    if (!state.is(ModBlocks.DAWN_LANTERN) || state.getValue(DawnLanternBlock.CHARGE) <= 0) {
+      helper.fail("Waystone has no charged Dawn Lantern above its center");
+    }
+    if (!chunk.getBlockTicks().hasScheduledTick(lantern, ModBlocks.DAWN_LANTERN)) {
+      helper.fail("Waystone lantern is missing its scheduled tick");
     }
     helper.succeed();
   }

@@ -16,8 +16,8 @@ public final class Lantern {
   }
 
   /** The charge after one drain step: it only falls at night, and never below zero. */
-  public static int drain(int charge, boolean night) {
-    return night && charge > 0 ? charge - 1 : charge;
+  public static int drain(int charge, boolean night, long gameTime, int period) {
+    return night && charge > 0 && gameTime % period == 0 ? charge - 1 : charge;
   }
 
   /**
