@@ -29,6 +29,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -47,7 +49,9 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
@@ -689,6 +693,24 @@ public class DuskwardGameTests implements FabricGameTest {
       if (!result.is(entry.getValue()) || result.getCount() < 1) {
         helper.fail("Recipe " + id + " has wrong result " + result);
       }
+    }
+    if (!ModBlocks.DUSKSLATE_SLAB.defaultBlockState().is(BlockTags.SLABS)
+        || !ModBlocks.DUSKSLATE_STAIRS.defaultBlockState().is(BlockTags.STAIRS)
+        || !ModItems.DUSKSLATE_SLAB.getDefaultInstance().is(ItemTags.SLABS)
+        || !ModItems.DUSKSLATE_STAIRS.getDefaultInstance().is(ItemTags.STAIRS)
+        || !ModItems.DUSKSLATE_WALL.getDefaultInstance().is(ItemTags.WALLS)) {
+      helper.fail("Duskslate building blocks or items are missing their vanilla tags");
+    }
+    ServerLevel level = helper.getLevel();
+    BlockPos left = helper.absolutePos(new BlockPos(1, 2, 2));
+    BlockPos middle = helper.absolutePos(new BlockPos(2, 2, 2));
+    BlockPos right = helper.absolutePos(new BlockPos(3, 2, 2));
+    level.setBlockAndUpdate(right, ModBlocks.DUSKSLATE_WALL.defaultBlockState());
+    level.setBlockAndUpdate(middle, ModBlocks.DUSKSLATE_WALL.defaultBlockState());
+    level.setBlockAndUpdate(left, Blocks.COBBLESTONE_WALL.defaultBlockState());
+    if (level.getBlockState(middle).getValue(WallBlock.WEST_WALL) == WallSide.NONE
+        || level.getBlockState(right).getValue(WallBlock.WEST_WALL) == WallSide.NONE) {
+      helper.fail("Duskslate walls did not connect to adjacent walls");
     }
     helper.succeed();
   }
