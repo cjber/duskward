@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "266dbff42469c210d7321c42ff73ed5f3c79f0b98076a8f9c99df2a752929088",
-  "source_commit": "50765e9f74526192e40c11012f4b414c3567190a",
+  "input_digest": "da14a82a8a8c6bea19418067ce0ded33697a8ccc2cb7ab5b39b929d6dfe80a52",
+  "source_commit": "032534bb506d06a96da398b66ca13710307bc7a3",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/51011139633",
-    "finished_at": "2026-12-22T08:36:22Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/51016010951",
+    "finished_at": "2026-12-22T09:02:41Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T08:37:04Z",
+    "reviewed_at": "2026-12-22T09:04:21Z",
     "coverage": {
       "verdict": "pass",
       "note": "The eight captures follow portal entry, terrain and building materials, escalating enemy waves, lantern defense and the first dawn reward."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "5c25b964bdb54a0da72e617736da765b69c1fa0e71f6d0aa4d80946807fee0a3",
+      "sha256": "3a4e25ffce2b400d4d8c4c6f2426149aa09f44a5a6b006d4b03f9889e5951164",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "First Dawn toast and survival message are legible above the hotbar and beside the sunrise over the return portal."
+      "note": "The First Dawn toast and one-night survival message are both readable with the return portal and rising sun visible."
     },
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "fde91e8a8e04802be2425b5d94176132487bb586b0b4221b1c7d399b1d608121",
+      "sha256": "ee02505ef53b96c3a145337a5b39ab96a12e45ccfbca0642f58a43f81f9cc4aa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "f181f054fa003c351c12cebfec8a899e5f1edbb3eb0e77e18cb052ab0fbac886",
+      "sha256": "b402bb9abd06ffbed5939fb4199d82cf3cb79ad664ce6a320bc9d85d7bfe4cde",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "c720a66f1da90492c24695f7a5fdf2918ff46edf876364bd7fbdc349eb5aae6c",
+      "sha256": "f02e19ad0adcbac42d32f8b8063a1a911a30203b54c9ebc1c287214340f994ad",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -84,7 +84,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "ae64509f69b08ebbb19b490f67ed107131e5d901d5175c775d2881d9fdef2a0d",
+      "sha256": "65cb9126caa41661467bf566456df86d42112fd6cf529f44cd94c8e26bf25cb7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,7 +100,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "0520aab2df32d1d9e17492f0f59a1cd436bd7315b5a9f0ab6f99f3f74e1d32ba",
+      "sha256": "0cc09826cb8def987fe0a3e131f8410e7bfc27876579d2bb2d148dc3ecb868a7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -116,7 +116,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "c35eb16da7ebf3060b60ea6773c78a4b6087329a4f7ccb33f85e167738c7f2c8",
+      "sha256": "f7712b0d51eebd8c6d449f73ba2a54d58cccdcff935fbf5b2902819181cfd2d2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -127,12 +127,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The lilac lamp and glowing blooms pick out the Waystone by the lake below the spires."
+      "note": "Lilac flowers frame the lit stone structure on the shoreline with spires visible across the water."
     },
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "41b4fe05883181d2ccf7840b6156f3ef95cb375ee4fabd6cfa7c7d09d4694082",
+      "sha256": "294d5d968450e9a9f6cf11072f15dd411334a7635065a16b8ff94892375b8567",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
