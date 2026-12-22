@@ -14,6 +14,12 @@ public final class DuskwardMessages {
         : Component.translatable("message.duskward.left", lost);
   }
 
+  static Component died(int lost) {
+    return lost == 1
+        ? Component.translatable("message.duskward.died.single")
+        : Component.translatable("message.duskward.died", lost);
+  }
+
   static Component hunt(int savedTicks) {
     String seconds =
         BigDecimal.valueOf(savedTicks)

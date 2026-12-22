@@ -873,6 +873,35 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_death")
+  public void deathOnDawnTickDoesNotAwardAnotherNight(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    DuskwardState state = DuskwardState.get(overworld.getServer());
+    try {
+      DuskwardPortalHelper.sendThroughPortal(player, overworld, new DuskwardConfig());
+      if (player.level() != duskward) helper.fail("Player did not enter Duskward");
+      state.resetNights(player.getUUID());
+      state.addNight(player.getUUID());
+      int best = state.getBest(player.getUUID());
+      state.startNight(List.of(player.getUUID()));
+      player.setHealth(0);
+      // The world tick processes dawn before the server tick clears the lost streak.
+      DuskwardTracker.handleDawn(duskward, state);
+      if (state.getNights(player.getUUID()) != 1 || state.getBest(player.getUUID()) != best) {
+        helper.fail("Dawn credited a dead player");
+      }
+      DuskwardTracker.tickServer(overworld.getServer());
+      if (state.getNights(player.getUUID()) != 0 || state.getBest(player.getUUID()) != best) {
+        helper.fail("Death should reset only the current streak");
+      }
+    } finally {
+      overworld.getServer().getPlayerList().remove(player);
+    }
+    helper.succeed();
+  }
+
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_lantern")
   public void minedDawnLanternKeepsItsCharge(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();

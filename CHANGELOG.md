@@ -9,9 +9,11 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - A Dawn Lantern item's tooltip shows its charge, including zero on plain lanterns.
 - Amethyst shards unlock the portal recipes, Duskslate unlocks its building variants and Dusk Essence unlocks the Dawn Lantern.
 - The action bar shows time saved by hostile kills, including the total for a sweeping hit.
+- Dying in the Duskward tells you that your streak ended.
 
 ### Fixed
 
+- Dying as dawn breaks no longer counts as surviving that night.
 - A mined Dawn Lantern keeps its charge when you place it again. Lanterns burn their charges on a shared clock, so moving one does not put off its next burn.
 - Duskslate walls connect to each other and to vanilla walls.
 - Data packs can match Duskslate slabs, stairs and walls through the standard block and item tags.

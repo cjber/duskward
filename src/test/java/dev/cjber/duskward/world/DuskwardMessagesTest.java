@@ -41,6 +41,12 @@ class DuskwardMessagesTest {
   }
 
   @Test
+  void diedMessageUsesSingularOnlyForOne() {
+    assertMessage(DuskwardMessages.died(1), "message.duskward.died.single");
+    assertMessage(DuskwardMessages.died(2), "message.duskward.died", 2);
+  }
+
+  @Test
   void huntMessageFormatsSavedTicksAsSeconds() {
     assertMessage(DuskwardMessages.hunt(20), "message.duskward.hunt", "1");
     assertMessage(DuskwardMessages.hunt(40), "message.duskward.hunt", "2");
