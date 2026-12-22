@@ -8,6 +8,7 @@ import dev.cjber.duskward.world.DuskwardTracker;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -54,10 +55,10 @@ public final class DawnLanternBlock extends Block {
       ItemStack stack, BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
     super.appendHoverText(stack, level, tooltip, flag);
     CompoundTag blockState = stack.getTagElement(BlockItem.BLOCK_STATE_TAG);
-    int charge =
-        blockState == null ? 0 : CHARGE.getValue(blockState.getString(CHARGE.getName())).orElse(0);
+    Tag stored = blockState == null ? null : blockState.get(CHARGE.getName());
+    int charge = stored == null ? 0 : CHARGE.getValue(stored.getAsString()).orElse(0);
     tooltip.add(
-        Component.translatable("message.duskward.lantern_charge", charge, Lantern.MAX_CHARGE));
+        Component.translatable("tooltip.duskward.lantern_charge", charge, Lantern.MAX_CHARGE));
   }
 
   @Override

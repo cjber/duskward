@@ -44,6 +44,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -895,9 +896,16 @@ public class DuskwardGameTests implements FabricGameTest {
       }
       ItemStack lantern = drops.get(0);
       Component expectedCharge =
-          Component.translatable("message.duskward.lantern_charge", charge, Lantern.MAX_CHARGE);
+          Component.translatable("tooltip.duskward.lantern_charge", charge, Lantern.MAX_CHARGE);
       if (!lantern.getTooltipLines(player, TooltipFlag.Default.NORMAL).contains(expectedCharge)) {
         helper.fail("The mined lantern tooltip should show " + charge + " charges");
+      }
+      ItemStack numeric = new ItemStack(ModItems.DAWN_LANTERN);
+      numeric
+          .getOrCreateTagElement(BlockItem.BLOCK_STATE_TAG)
+          .putInt(DawnLanternBlock.CHARGE.getName(), charge);
+      if (!numeric.getTooltipLines(player, TooltipFlag.Default.NORMAL).contains(expectedCharge)) {
+        helper.fail("Numeric block state should show " + charge + " charges too");
       }
       if (charge == 0
           && !ItemStack.isSameItemSameTags(lantern, new ItemStack(ModItems.DAWN_LANTERN))) {
