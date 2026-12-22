@@ -28,6 +28,8 @@ public final class DuskwardConfig {
   public int baseSpawnCap = 12;
   public int spawnCapPerNight = 6;
   public int maxSpawnCap = 80;
+  public int maxNearbyRanged = 3;
+  public int maxNearbyWraiths = 3;
   public int spawnCapRadius = 48;
   public int baseSpawnIntervalTicks = 140;
   public int spawnIntervalStepTicks = 15;
@@ -102,6 +104,8 @@ public final class DuskwardConfig {
     baseSpawnCap = clamp(baseSpawnCap, 0, 200);
     spawnCapPerNight = clamp(spawnCapPerNight, 0, 100);
     maxSpawnCap = clamp(maxSpawnCap, baseSpawnCap, 500);
+    maxNearbyRanged = clamp(maxNearbyRanged, 0, 200);
+    maxNearbyWraiths = clamp(maxNearbyWraiths, 0, 200);
     spawnCapRadius = clamp(spawnCapRadius, 8, 128);
     baseSpawnIntervalTicks = clamp(baseSpawnIntervalTicks, 1, 12000);
     spawnIntervalStepTicks = clamp(spawnIntervalStepTicks, 0, 1000);

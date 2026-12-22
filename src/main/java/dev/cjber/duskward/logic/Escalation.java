@@ -17,28 +17,36 @@ public final class Escalation {
   /** The draw weight of the Duskward's own mobs, so they carry the night over the vanilla ones. */
   private static final int OWN_WEIGHT = 7;
 
+  public enum MobGroup {
+    MELEE,
+    RANGED,
+    WRAITH
+  }
+
   public enum MobKind {
-    ZOMBIE(1, 1),
-    SKELETON(1, 1),
-    SPIDER(1, 1),
-    CREEPER(2, 1),
-    GLOAMHOUND(2, OWN_WEIGHT),
-    HUSK(3, 1),
-    WITCH(4, 1),
-    DUSKWRAITH(4, OWN_WEIGHT),
-    ENDERMAN(5, 1),
-    PHANTOM(6, 1),
-    BLAZE(7, 1),
-    PILLAGER(8, 1),
-    WITHER_SKELETON(9, 1),
-    EVOKER(11, 1);
+    ZOMBIE(1, 1, MobGroup.MELEE),
+    SKELETON(1, 1, MobGroup.RANGED),
+    SPIDER(1, 1, MobGroup.MELEE),
+    CREEPER(2, 1, MobGroup.MELEE),
+    GLOAMHOUND(2, OWN_WEIGHT, MobGroup.MELEE),
+    HUSK(3, 1, MobGroup.MELEE),
+    WITCH(4, 1, MobGroup.RANGED),
+    DUSKWRAITH(4, OWN_WEIGHT, MobGroup.WRAITH),
+    ENDERMAN(5, 1, MobGroup.MELEE),
+    PHANTOM(6, 1, MobGroup.MELEE),
+    BLAZE(7, 1, MobGroup.RANGED),
+    PILLAGER(8, 1, MobGroup.RANGED),
+    WITHER_SKELETON(9, 1, MobGroup.MELEE),
+    EVOKER(11, 1, MobGroup.RANGED);
 
     private final int unlockNight;
     private final int weight;
+    private final MobGroup group;
 
-    MobKind(int unlockNight, int weight) {
+    MobKind(int unlockNight, int weight, MobGroup group) {
       this.unlockNight = unlockNight;
       this.weight = weight;
+      this.group = group;
     }
 
     /** How many entries this kind takes in a spawn draw, against 1 for a vanilla mob. */
@@ -48,6 +56,10 @@ public final class Escalation {
 
     public int unlockNight() {
       return unlockNight;
+    }
+
+    public MobGroup group() {
+      return group;
     }
   }
 
@@ -97,6 +109,25 @@ public final class Escalation {
       }
     }
     return pool;
+  }
+
+  /** The spawn draw with any group already at its nearby limit left out. */
+  public static List<MobKind> spawnPool(
+      int night, int nearbyRanged, int nearbyWraiths, DuskwardConfig config) {
+    List<MobKind> pool = spawnPool(night);
+    if (nearbyRanged >= config.maxNearbyRanged) {
+      pool.removeIf(kind -> kind.group() == MobGroup.RANGED);
+    }
+    if (nearbyWraiths >= config.maxNearbyWraiths) {
+      pool.removeIf(kind -> kind.group() == MobGroup.WRAITH);
+    }
+    return pool;
+  }
+
+  /** Only Duskwraiths count against the cap here: a wave stuck outside must not shield a hider. */
+  public static int idleWraithsForVisit(
+      int visit, int night, int nearbyWraiths, DuskwardConfig config) {
+    return Math.max(1, Math.min(visit, mobCap(night, config) - nearbyWraiths));
   }
 
   public static int spawnIntervalTicks(int night, DuskwardConfig config) {

@@ -3,6 +3,7 @@ package dev.cjber.duskward.world;
 import dev.cjber.duskward.block.DawnLanternBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.logic.Escalation;
+import dev.cjber.duskward.logic.Escalation.MobGroup;
 import dev.cjber.duskward.logic.Escalation.MobKind;
 import dev.cjber.duskward.registry.ModEntities;
 import java.util.List;
@@ -29,6 +30,7 @@ import net.minecraft.world.phys.AABB;
 /** Spawns and clears the Duskward's escalating hostile mobs. */
 public final class DuskwardSpawner {
   public static final String MOB_TAG = "duskward_mob";
+  public static final String IDLE_WRAITH_TAG = "duskward_idle_wraith";
   private static final String NIGHT_TAG_PREFIX = "duskward_night_";
 
   private DuskwardSpawner() {}
@@ -71,8 +73,16 @@ public final class DuskwardSpawner {
     int nearby = countNearby(level, player, config.spawnCapRadius);
     int allowed = Math.min(Escalation.spawnsPerCycle(night, config), Math.max(0, cap - nearby));
     int spawned = 0;
-    List<MobKind> kinds = Escalation.spawnPool(night);
     for (int i = 0; i < allowed; i++) {
+      List<MobKind> kinds =
+          Escalation.spawnPool(
+              night,
+              countNearby(level, player, config.spawnCapRadius, MobGroup.RANGED),
+              countNearby(level, player, config.spawnCapRadius, MobGroup.WRAITH),
+              config);
+      if (kinds.isEmpty()) {
+        break;
+      }
       MobKind kind = kinds.get(random.nextInt(kinds.size()));
       BlockPos pos = findSpawnPos(level, player, config, random, entityType(kind));
       if (pos == null) {
@@ -107,30 +117,38 @@ public final class DuskwardSpawner {
     return mob;
   }
 
-  public static Mob spawnIdleWraith(
+  public static int spawnIdleWraiths(
       ServerLevel level,
       ServerPlayer player,
       int night,
       DuskwardConfig config,
-      RandomSource random) {
+      RandomSource random,
+      int count) {
     if (level.getDifficulty() == Difficulty.PEACEFUL) {
-      return null;
+      return 0;
     }
-    double angle = random.nextDouble() * Math.PI * 2.0;
-    int x = (int) Math.floor(player.getX() + Math.cos(angle) * config.spawnMaxRadius);
-    int z = (int) Math.floor(player.getZ() + Math.sin(angle) * config.spawnMaxRadius);
-    BlockPos pos = new BlockPos(x, player.blockPosition().getY(), z);
-    if (!level.isLoaded(pos)) {
-      return null;
+    int spawned = 0;
+    for (int i = 0; i < count; i++) {
+      double angle = random.nextDouble() * Math.PI * 2.0;
+      int x = (int) Math.floor(player.getX() + Math.cos(angle) * config.spawnMaxRadius);
+      int z = (int) Math.floor(player.getZ() + Math.sin(angle) * config.spawnMaxRadius);
+      BlockPos pos = new BlockPos(x, player.blockPosition().getY(), z);
+      if (!level.isLoaded(pos)) {
+        continue;
+      }
+      Mob wraith = spawnMobAt(level, MobKind.DUSKWRAITH, pos, night, config, random);
+      if (wraith == null) {
+        continue;
+      }
+      wraith.addTag(IDLE_WRAITH_TAG);
+      wraith.setTarget(player);
+      spawned++;
     }
-    Mob wraith = spawnMobAt(level, MobKind.DUSKWRAITH, pos, night, config, random);
-    if (wraith == null) {
-      return null;
+    if (spawned > 0) {
+      player.displayClientMessage(DuskwardMessages.idleWraith(), true);
+      player.playNotifySound(SoundEvents.VEX_CHARGE, SoundSource.HOSTILE, 1.0F, 1.0F);
     }
-    wraith.setTarget(player);
-    player.displayClientMessage(DuskwardMessages.idleWraith(), true);
-    player.playNotifySound(SoundEvents.VEX_CHARGE, SoundSource.HOSTILE, 1.0F, 1.0F);
-    return wraith;
+    return spawned;
   }
 
   public static void applyEscalation(
@@ -216,6 +234,26 @@ public final class DuskwardSpawner {
   public static int countNearby(ServerLevel level, ServerPlayer player, double radius) {
     AABB box = player.getBoundingBox().inflate(radius);
     return level.getEntitiesOfClass(Mob.class, box, mob -> mob.getTags().contains(MOB_TAG)).size();
+  }
+
+  public static int countNearby(
+      ServerLevel level, ServerPlayer player, double radius, MobGroup group) {
+    AABB box = player.getBoundingBox().inflate(radius);
+    return level
+        .getEntitiesOfClass(
+            Mob.class,
+            box,
+            mob -> mob.getTags().contains(MOB_TAG) && groupOf(mob.getType()) == group)
+        .size();
+  }
+
+  private static MobGroup groupOf(EntityType<?> type) {
+    for (MobKind kind : MobKind.values()) {
+      if (entityType(kind) == type) {
+        return kind.group();
+      }
+    }
+    return MobGroup.MELEE;
   }
 
   private static BlockPos findSpawnPos(

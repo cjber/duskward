@@ -1633,14 +1633,18 @@ public class DuskwardGameTests implements FabricGameTest {
             assertWraithsAfter(helper, duskward, player, 19, 0);
             assertWraithsAfter(helper, duskward, player, 1, 1);
             assertWraithsAfter(helper, duskward, player, 19, 1);
+            assertWraithsAfter(helper, duskward, player, 1, 3);
+            killIdleWraith(helper, duskward, player);
+            assertWraithsAfter(helper, duskward, player, 19, 2);
+            assertWraithsAfter(helper, duskward, player, 1, 5);
             Mob hostile =
                 DuskwardSpawner.spawnMobAt(
                     duskward, MobKind.ZOMBIE, surface.offset(1, 1, 1), 1, config, duskward.random);
             hostile.hurt(duskward.damageSources().playerAttack(player), 1000.0F);
-            assertWraithsAfter(helper, duskward, player, 19, 1);
-            assertWraithsAfter(helper, duskward, player, 1, 2);
+            assertWraithsAfter(helper, duskward, player, 19, 5);
+            assertWraithsAfter(helper, duskward, player, 1, 6);
             config.idleWraithTicks = 0;
-            assertWraithsAfter(helper, duskward, player, 40, 2);
+            assertWraithsAfter(helper, duskward, player, 40, 6);
           } finally {
             DuskwardSpawner.clearAll(duskward);
             config.idleWraithTicks = originalIdle;
@@ -1657,6 +1661,25 @@ public class DuskwardGameTests implements FabricGameTest {
         .thenSucceed();
   }
 
+  private static void killIdleWraith(
+      GameTestHelper helper, ServerLevel level, ServerPlayer player) {
+    List<DuskwraithEntity> wraiths =
+        level.getEntitiesOfClass(
+            DuskwraithEntity.class,
+            player.getBoundingBox().inflate(16.0),
+            wraith -> wraith.isAlive() && wraith.getTarget() == player);
+    if (wraiths.isEmpty()) {
+      helper.fail("No Duskwraith hunting the idle player to kill");
+      return;
+    }
+    DuskwraithEntity wraith = wraiths.get(0);
+    if (!wraith.getTags().contains(DuskwardSpawner.IDLE_WRAITH_TAG)) {
+      helper.fail("A Duskwraith sent for an idle player is missing its tag");
+    }
+    wraith.hurt(level.damageSources().playerAttack(player), 1000.0F);
+    wraith.discard();
+  }
+
   private static void assertWraithsAfter(
       GameTestHelper helper, ServerLevel level, ServerPlayer player, int ticks, int expected) {
     for (int tick = 0; tick < ticks; tick++) {
@@ -1667,7 +1690,7 @@ public class DuskwardGameTests implements FabricGameTest {
             .getEntitiesOfClass(
                 DuskwraithEntity.class,
                 player.getBoundingBox().inflate(16.0),
-                wraith -> wraith.getTarget() == player)
+                wraith -> wraith.isAlive() && wraith.getTarget() == player)
             .size();
     helper.assertTrue(
         found == expected,

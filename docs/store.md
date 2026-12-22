@@ -28,11 +28,11 @@ A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset,
 
 ## Every night is worse
 
-Each hostile you kill in survival or adventure takes ten seconds off the night for everyone in the Duskward, and the killer sees the time saved in the action bar. Hiding does not work: go 45 seconds of any night without a kill and a Duskwraith comes for you through the walls, then another every 45 seconds until you kill again. The sky keeps its usual schedule. Duskslate lines the caves beneath the turf. Underground, enemies can appear on nearby cave floors.
+Each hostile you kill in survival or adventure takes ten seconds off the night for everyone in the Duskward, and the killer sees the time saved in the action bar. Hiding does not work: go 45 seconds of any night without a kill and a Duskwraith comes for you through the walls, then two, then three, one more every 45 seconds. Killing them saves night time but does not call them off: only killing something else does. The sky keeps its usual schedule. Duskslate lines the caves beneath the turf. Underground, enemies can appear on nearby cave floors.
 
 Nothing hostile spawns during the day, and dawn clears every mob left from the night. Each night you survive from dusk to dawn adds one to your streak, and a higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited. If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn. Leaving the dimension or dying resets the streak, and `/duskward status` shows your streak and best streak. It shows the current night during a Duskward encounter and the next night otherwise.
 
-Duskward's own mobs carry the nights: Gloamhounds from night 2 and Duskwraiths from night 4 make up most of what spawns in waves. The usual mobs join as the streak grows: creepers on night 2, husks on night 3, witches on night 4, endermen on night 5, phantoms on night 6, blazes on night 7, pillagers on night 8, wither skeletons on night 9 and evokers on night 11. A night bar shows the night number and how much of it is left; turn it off with `showBossBar`. Mobs sometimes drop an amethyst shard, more often on later nights.
+Duskward's own mobs carry the nights: Gloamhounds from night 2 and Duskwraiths from night 4 make up most of what spawns in waves. The usual mobs join as the streak grows: creepers on night 2, husks on night 3, witches on night 4, endermen on night 5, phantoms on night 6, blazes on night 7, pillagers on night 8, wither skeletons on night 9 and evokers on night 11. Waves keep at most three ranged mobs and three Duskwraiths near you at a time and send other mobs for the rest. A night bar shows the night number and how much of it is left; turn it off with `showBossBar`. Mobs sometimes drop an amethyst shard, more often on later nights.
 
 ![Night 5 in the Duskward, with a Duskwraith and Gloamhounds in the lantern-lit yard of a Duskslate gatehouse](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-night.png)
 
@@ -44,7 +44,7 @@ Night 11 at the return portal, where a longer streak brings Duskwraiths and Gloa
 
 ## Meet the Gloamhound and the Duskwraith
 
-A Duskwraith is a hooded spectre that glides straight through blocks and walls to reach its target. Waves include them from night 4, and one comes on any night for a player who stops hunting. It is quick, scales with your streak like every other mob, and each hit it lands blinds you with Darkness for five seconds unless you stand in the ward of a charged Dawn Lantern. It drops up to two Dusk Essence, more with Looting.
+A Duskwraith is a hooded spectre that glides straight through blocks and walls to reach its target. Waves include them from night 4, and on any night they come for a player who stops hunting, in growing numbers. It is quick, scales with your streak like every other mob, and each hit it lands blinds you with Darkness for five seconds unless you stand in the ward of a charged Dawn Lantern. It drops up to two Dusk Essence, more with Looting.
 
 From night 2 the Gloamhound hunts in the open. It is faster than you on foot and every bite slows you, so running from a pack does not work for long. It drops Dusk Essence too.
 
