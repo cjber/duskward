@@ -21,6 +21,7 @@ public final class DuskwardCommand {
   private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
     dispatcher.register(
         Commands.literal("duskward")
+            .executes(context -> status(context.getSource()))
             .then(Commands.literal("status").executes(context -> status(context.getSource()))));
   }
 
