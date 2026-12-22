@@ -36,9 +36,9 @@ public final class DuskwardConfig {
   public int minSpawnIntervalTicks = 20;
   public int maxSpawnsPerCycle = 4;
   public int extraSpawnsPerCycle = 1;
-  public double healthPerNight = 0.15;
+  public double healthPerNight = 0.05;
   public double maxHealthMultiplier = 4.0;
-  public double damagePerNight = 0.5;
+  public double damagePerNight = 0.25;
   public double maxDamageBonus = 6.0;
   public double speedPerNight = 0.012;
   public double maxSpeedBonus = 0.10;
@@ -112,9 +112,9 @@ public final class DuskwardConfig {
     minSpawnIntervalTicks = clamp(minSpawnIntervalTicks, 1, baseSpawnIntervalTicks);
     maxSpawnsPerCycle = clamp(maxSpawnsPerCycle, 1, 20);
     extraSpawnsPerCycle = clamp(extraSpawnsPerCycle, 0, 20);
-    healthPerNight = clampDouble(healthPerNight, 0.0, 5.0, 0.15);
+    healthPerNight = clampDouble(healthPerNight, 0.0, 5.0, 0.05);
     maxHealthMultiplier = clampDouble(maxHealthMultiplier, 1.0, 20.0, 4.0);
-    damagePerNight = clampDouble(damagePerNight, 0.0, 5.0, 0.5);
+    damagePerNight = clampDouble(damagePerNight, 0.0, 5.0, 0.25);
     maxDamageBonus = clampDouble(maxDamageBonus, 0.0, 30.0, 6.0);
     speedPerNight = clampDouble(speedPerNight, 0.0, 1.0, 0.012);
     maxSpeedBonus = clampDouble(maxSpeedBonus, 0.0, 2.0, 0.10);

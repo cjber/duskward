@@ -539,7 +539,7 @@ public class DuskwardGameTests implements FabricGameTest {
     if (health1 < 18.0F || health1 > 22.0F) {
       helper.fail("Night 1 zombie health was " + health1);
     }
-    if (health6 < 30.0F || health6 > 40.0F) {
+    if (health6 < 24.0F || health6 > 27.0F) {
       helper.fail("Night 6 zombie health was " + health6);
     }
     if (night6.getAttributeValue(Attributes.ATTACK_DAMAGE) <= 3.0) {
@@ -1634,7 +1634,14 @@ public class DuskwardGameTests implements FabricGameTest {
             assertWraithsAfter(helper, duskward, player, 1, 1);
             assertWraithsAfter(helper, duskward, player, 19, 1);
             assertWraithsAfter(helper, duskward, player, 1, 3);
+            DuskwardState state = DuskwardState.get(overworld.getServer());
+            long before = state.encounterTime(overworld.getDayTime());
+            config.killProgressTicks = 200;
             killIdleWraith(helper, duskward, player);
+            config.killProgressTicks = 0;
+            helper.assertTrue(
+                state.encounterTime(overworld.getDayTime()) == before,
+                "Killing a Duskwraith sent for an idle player shortened the night");
             assertWraithsAfter(helper, duskward, player, 19, 2);
             assertWraithsAfter(helper, duskward, player, 1, 5);
             Mob hostile =

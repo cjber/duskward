@@ -127,7 +127,8 @@ public final class Escalation {
   /** Only Duskwraiths count against the cap here: a wave stuck outside must not shield a hider. */
   public static int idleWraithsForVisit(
       int visit, int night, int nearbyWraiths, DuskwardConfig config) {
-    return Math.max(1, Math.min(visit, mobCap(night, config) - nearbyWraiths));
+    int sent = visit + Math.max(0, night - 1) / 3;
+    return Math.max(1, Math.min(sent, mobCap(night, config) - nearbyWraiths));
   }
 
   public static int spawnIntervalTicks(int night, DuskwardConfig config) {

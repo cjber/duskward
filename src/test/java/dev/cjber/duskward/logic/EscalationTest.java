@@ -162,6 +162,7 @@ class EscalationTest {
     int cap = Escalation.mobCap(1, config);
     Assertions.assertEquals(1, Escalation.idleWraithsForVisit(1, 1, 0, config));
     Assertions.assertEquals(3, Escalation.idleWraithsForVisit(3, 1, 0, config));
+    Assertions.assertEquals(3, Escalation.idleWraithsForVisit(1, 7, 0, config));
     Assertions.assertEquals(2, Escalation.idleWraithsForVisit(3, 1, cap - 2, config));
     Assertions.assertEquals(1, Escalation.idleWraithsForVisit(3, 1, cap + 4, config));
   }

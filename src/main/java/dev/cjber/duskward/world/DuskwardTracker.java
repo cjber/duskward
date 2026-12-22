@@ -88,17 +88,12 @@ public final class DuskwardTracker {
       return;
     }
     if (mob instanceof Enemy
+        && !mob.getTags().contains(DuskwardSpawner.IDLE_WRAITH_TAG)
         && mob.getKillCredit() instanceof ServerPlayer player
         && player.level() == level
         && player.isAlive()
         && player.gameMode.getGameModeForPlayer().isSurvival()) {
-      if (!mob.getTags().contains(DuskwardSpawner.IDLE_WRAITH_TAG)) {
-        IdleWraith idle = IDLE_WRAITHS.get(player.getUUID());
-        if (idle != null) {
-          idle.ticks = 0;
-          idle.visits = 0;
-        }
-      }
+      IDLE_WRAITHS.remove(player.getUUID());
       int saved =
           DuskwardState.get(level.getServer())
               .recordKill(level.getDayTime(), config.killProgressTicks);
