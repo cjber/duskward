@@ -38,6 +38,7 @@ public final class DuskwardTracker {
   private static final Map<UUID, Integer> PENDING_HUNT_TICKS = new HashMap<>();
   private static final Map<ResourceKey<Level>, Boolean> LAST_NIGHT = new HashMap<>();
   private static final Map<UUID, Integer> SPAWN_TIMERS = new HashMap<>();
+  private static final Map<UUID, Integer> IDLE_WRAITH_TIMERS = new HashMap<>();
   private static final Set<Mob> PENDING_DISCARD = new HashSet<>();
   private static DuskwardConfig config = new DuskwardConfig();
 
@@ -75,6 +76,7 @@ public final class DuskwardTracker {
     PENDING_HUNT_TICKS.clear();
     LAST_NIGHT.clear();
     SPAWN_TIMERS.clear();
+    IDLE_WRAITH_TIMERS.clear();
     PENDING_DISCARD.clear();
     DuskwardHud.clearAll();
   }
@@ -90,6 +92,7 @@ public final class DuskwardTracker {
         && player.level() == level
         && player.isAlive()
         && player.gameMode.getGameModeForPlayer().isSurvival()) {
+      IDLE_WRAITH_TIMERS.put(player.getUUID(), 0);
       int saved =
           DuskwardState.get(level.getServer())
               .recordKill(level.getDayTime(), config.killProgressTicks);
@@ -180,6 +183,7 @@ public final class DuskwardTracker {
   }
 
   private static void announceNightfall(ServerLevel level, DuskwardState state) {
+    IDLE_WRAITH_TIMERS.clear();
     List<ServerPlayer> players = playersIn(level);
     List<UUID> participants = new ArrayList<>();
     for (ServerPlayer player : players) {
@@ -193,6 +197,7 @@ public final class DuskwardTracker {
   public static void handleDawn(ServerLevel level, DuskwardState state) {
     DuskwardSpawner.clearAll(level);
     SPAWN_TIMERS.clear();
+    IDLE_WRAITH_TIMERS.clear();
     for (ServerPlayer player : playersIn(level)) {
       if (!state.isParticipant(player.getUUID())) {
         continue;
@@ -225,6 +230,15 @@ public final class DuskwardTracker {
       if (timer >= interval) {
         SPAWN_TIMERS.put(player.getUUID(), 0);
         DuskwardSpawner.spawnCycleForPlayer(level, player, night, config, level.random);
+      }
+      if (player.gameMode.getGameModeForPlayer().isSurvival()) {
+        int idle = IDLE_WRAITH_TIMERS.merge(player.getUUID(), 1, Integer::sum);
+        if (config.idleWraithTicks > 0
+            && idle >= config.idleWraithTicks
+            && DuskwardSpawner.spawnIdleWraith(level, player, night, config, level.random)
+                != null) {
+          IDLE_WRAITH_TIMERS.put(player.getUUID(), 0);
+        }
       }
     }
   }
@@ -265,6 +279,7 @@ public final class DuskwardTracker {
       }
       state.removeParticipant(player.getUUID());
       SPAWN_TIMERS.remove(player.getUUID());
+      IDLE_WRAITH_TIMERS.remove(player.getUUID());
       DuskwardHud.remove(player);
     }
   }

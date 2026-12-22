@@ -34,6 +34,8 @@ class DuskwardConfigTest {
     Assertions.assertEquals(0.08, config.bonusDropBaseChance, 1.0E-9);
     Assertions.assertEquals(0.04, config.bonusDropChancePerNight, 1.0E-9);
     Assertions.assertEquals(12, config.baseSpawnCap);
+    Assertions.assertEquals(200, config.killProgressTicks);
+    Assertions.assertEquals(900, config.idleWraithTicks);
     Assertions.assertEquals(80, config.maxSpawnCap);
     Assertions.assertEquals(1, config.extraSpawnsPerCycle);
     Assertions.assertEquals(0.50, config.bonusDropMaxChance, 1.0E-9);
@@ -44,6 +46,7 @@ class DuskwardConfigTest {
   void invalidValuesAreClamped() {
     DuskwardConfig config = new DuskwardConfig();
     config.portalWaitTicks = 0;
+    config.idleWraithTicks = 30000;
     config.baseSpawnCap = 500;
     config.maxSpawnCap = 10;
     config.healthPerNight = Double.NaN;
@@ -56,6 +59,7 @@ class DuskwardConfigTest {
     config.extraSpawnsPerCycle = -1;
     config.clamp();
     Assertions.assertEquals(1, config.portalWaitTicks);
+    Assertions.assertEquals(24000, config.idleWraithTicks);
     Assertions.assertEquals(200, config.baseSpawnCap);
     Assertions.assertEquals(config.baseSpawnCap, config.maxSpawnCap);
     Assertions.assertEquals(0.15, config.healthPerNight, 1.0E-9);

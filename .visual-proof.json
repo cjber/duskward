@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "818d050791e2573741379b9504e9353995d015f21c5bb8717bba89f4958f95d9",
+  "input_digest": "5122f484da93430bbfe66d20e945f97daa1e84bb500aa7d3a5437269f1aba9ec",
   "digest_scheme": 4,
-  "source_commit": "762a44aee10d86e62e8e009c92d7d90759537564",
+  "source_commit": "422d0443edb826ba88d7041cb1f5ba9932428d0a",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/51082781734",
-    "finished_at": "2026-12-22T14:36:21Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/51113707791",
+    "finished_at": "2026-12-22T16:52:45Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-22T14:37:16Z",
+    "reviewed_at": "2026-12-22T17:02:13Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery shows entry, building, waves, the Dawn Lantern, the Waystone and surviving until dawn."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "2466e60757da9f543f9d633e2f5f3176f161d9d4dec0855f338bb67483f184d6",
+      "sha256": "e7f0d88fc9c0d6f647b171df8bc36119386b391ddbcdc34f83658bb41175e541",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "bdb4a45a616b6d7e05aabe560bb605ffc4c568c699b6d1a1ea30edaa7a3867a3",
+      "sha256": "5b7e156e306beeabd6c5fedceb97b6cb23d12d38a8f215d1c4fe825771c2e09f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "34b912b6acdecd11fabd7a9b64299edfbaeee47647f7de64eb83cde0812a9440",
+      "sha256": "f947b5ac913fcc651e7d36aebd39a3f37f45a1ae07af8043990bd06628ad86b7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "991c187555041ae3e4e3595e2c5be9eaa8402c5cb6aa6cb73656c7d0eb1f0391",
+      "sha256": "9224087db3f3711778f1203aefe785c0596b2a73f5febbcfd6d9d3776f841f51",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "32be0d1cf3ae85697f6a2da74fe9d3209751ad4b56b8ab7f71e90aaaf96a4e91",
+      "sha256": "fb745f3167b82e76b564a2c04a65cc6a2fe477a34e843f4ffad25f12a9ae9161",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "b1ae2101f4510ef63a013b9215f8e62df74aaa1eccca62dfe69d151b3d46b947",
+      "sha256": "ebf429780c16b4fda331ee17445ac83f8802e0eba89d3265c4e8b90d46a2b897",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "8e21a54e419d2c4594a4bd142a989154074f86b03909ffa3fb84d0e7d9af4f88",
+      "sha256": "ca4a8a714a27172c99c527134f8be999a7dd985f207b8c3cf0cd13ecaeffbb13",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "7e36a506434a1a160b529313c56cdd4815b655487c2da43c82e8218d05c58a34",
+      "sha256": "63f5732e239d839e6ef3f6d7126f7c290555c07009ad952ba7669d9917721e72",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,7 +144,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two wraiths face the camera, and the hound on the right shows its teeth and bright eyes."
+      "note": "One wraith faces the camera with a second side-on behind it, and the hound on the right shows its teeth and bright eyes."
     },
     {
       "path": "media/icon-400.png",

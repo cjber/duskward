@@ -60,6 +60,11 @@ class DuskwardMessagesTest {
   }
 
   @Test
+  void idleWraithMessageUsesKey() {
+    assertMessage(DuskwardMessages.idleWraith(), "message.duskward.idle_wraith");
+  }
+
+  @Test
   void statusUsesDayNightAndOutsideKeys() {
     assertMessage(
         DuskwardMessages.status(true, false, 3, 7), "command.duskward.status.in", 3, 7, 4);

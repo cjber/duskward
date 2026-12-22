@@ -10,6 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
@@ -103,6 +105,32 @@ public final class DuskwardSpawner {
       }
     }
     return mob;
+  }
+
+  public static Mob spawnIdleWraith(
+      ServerLevel level,
+      ServerPlayer player,
+      int night,
+      DuskwardConfig config,
+      RandomSource random) {
+    if (level.getDifficulty() == Difficulty.PEACEFUL) {
+      return null;
+    }
+    double angle = random.nextDouble() * Math.PI * 2.0;
+    int x = (int) Math.floor(player.getX() + Math.cos(angle) * config.spawnMaxRadius);
+    int z = (int) Math.floor(player.getZ() + Math.sin(angle) * config.spawnMaxRadius);
+    BlockPos pos = new BlockPos(x, player.blockPosition().getY(), z);
+    if (!level.isLoaded(pos)) {
+      return null;
+    }
+    Mob wraith = spawnMobAt(level, MobKind.DUSKWRAITH, pos, night, config, random);
+    if (wraith == null) {
+      return null;
+    }
+    wraith.setTarget(player);
+    player.displayClientMessage(DuskwardMessages.idleWraith(), true);
+    player.playNotifySound(SoundEvents.VEX_CHARGE, SoundSource.HOSTILE, 1.0F, 1.0F);
+    return wraith;
   }
 
   public static void applyEscalation(
