@@ -90,7 +90,7 @@ public final class DawnLanternBlock extends Block {
   public void onPlace(
       BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
     if (!level.isClientSide && state.getValue(CHARGE) > 0) {
-      level.scheduleTick(pos, this, DuskwardConfig.active().lanternTicksPerCharge);
+      scheduleBurn(level, pos);
     }
   }
 
@@ -105,8 +105,13 @@ public final class DawnLanternBlock extends Block {
       level.setBlock(pos, state.setValue(CHARGE, next), Block.UPDATE_ALL);
     }
     if (next > 0) {
-      level.scheduleTick(pos, this, DuskwardConfig.active().lanternTicksPerCharge);
+      scheduleBurn(level, pos);
     }
+  }
+
+  private void scheduleBurn(Level level, BlockPos pos) {
+    int period = DuskwardConfig.active().lanternTicksPerCharge;
+    level.scheduleTick(pos, this, Lantern.ticksUntilBurn(level.getGameTime(), period));
   }
 
   @Override

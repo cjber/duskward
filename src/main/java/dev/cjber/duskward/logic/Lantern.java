@@ -20,6 +20,14 @@ public final class Lantern {
     return night && charge > 0 ? charge - 1 : charge;
   }
 
+  /**
+   * The wait before a lantern next burns. Every lantern burns on the same multiples of the period,
+   * so mining one and placing it again does not put the burn off.
+   */
+  public static int ticksUntilBurn(long gameTime, int period) {
+    return period - (int) Math.floorMod(gameTime, (long) period);
+  }
+
   /** Whether an active ward stops a new Duskwraith hit from applying Darkness. */
   public static boolean wardsDarkness(boolean nearChargedLantern, DuskwardConfig config) {
     return nearChargedLantern && config.lanternWardsDarkness;

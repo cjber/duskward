@@ -6,7 +6,24 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "duskward:dawn_lantern"
+          "name": "duskward:dawn_lantern",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "duskward:dawn_lantern",
+              "properties": ["charge"],
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "condition": "minecraft:block_state_property",
+                    "block": "duskward:dawn_lantern",
+                    "properties": { "charge": "0" }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [
