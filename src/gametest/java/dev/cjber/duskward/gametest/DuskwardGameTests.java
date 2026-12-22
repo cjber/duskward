@@ -29,6 +29,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -691,6 +693,13 @@ public class DuskwardGameTests implements FabricGameTest {
       if (!result.is(entry.getValue()) || result.getCount() < 1) {
         helper.fail("Recipe " + id + " has wrong result " + result);
       }
+    }
+    if (!ModBlocks.DUSKSLATE_SLAB.defaultBlockState().is(BlockTags.SLABS)
+        || !ModBlocks.DUSKSLATE_STAIRS.defaultBlockState().is(BlockTags.STAIRS)
+        || !ModItems.DUSKSLATE_SLAB.getDefaultInstance().is(ItemTags.SLABS)
+        || !ModItems.DUSKSLATE_STAIRS.getDefaultInstance().is(ItemTags.STAIRS)
+        || !ModItems.DUSKSLATE_WALL.getDefaultInstance().is(ItemTags.WALLS)) {
+      helper.fail("Duskslate building blocks or items are missing their vanilla tags");
     }
     ServerLevel level = helper.getLevel();
     BlockPos left = helper.absolutePos(new BlockPos(1, 2, 2));

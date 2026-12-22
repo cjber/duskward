@@ -12,6 +12,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Fixed
 
 - Duskslate walls connect to each other and to vanilla walls.
+- Data packs can match Duskslate slabs, stairs and walls through the standard block and item tags.
 - Charged Dawn Lanterns stop new Duskwraith hits from blinding you inside their light.
 - Spectators do not trigger waves, and spending even one game tick in Spectator forfeits credit for that night while keeping previously completed nights.
 - If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn.
