@@ -50,13 +50,13 @@ From night 2 the Gloamhound hunts in the open. It is faster than you on foot and
 
 ![A Duskwraith, a hooded spectre with glowing eyes, on a Duskslate path with another Duskwraith and Gloamhounds behind it](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-wraith.png)
 
-A Duskwraith on night 6 with Gloamhounds close by. Each hit it lands blinds you with Darkness.
+A Duskwraith on night 6 with Gloamhounds close by.
 
 ## Hold the line with the Dawn Lantern
 
 Craft a Dawn Lantern from a lantern, a block of Duskslate and two Dusk Essence. Right-click it with essence to charge it, up to 15 charges. A full lantern lasts about one night, burning one charge every 32 seconds of night. Right-click with an empty hand to read its charge. A lantern you mine keeps its charge.
 
-A charged lantern glows and protects a 25 by 25 square centered on it by default. The ward reaches six blocks above and below the lantern. In a tall base, place lanterns on multiple floors. Duskward mobs cannot spawn inside the ward, but they can walk in and attack. Duskwraith hits cannot inflict Darkness while you stand inside.
+A charged lantern glows and protects a 25 by 25 square centered on it by default. The ward reaches six blocks above and below the lantern. In a tall base, place lanterns on multiple floors. Duskward waves cannot spawn mobs inside the ward, but enemies can walk in and attack. Duskwraith hits cannot inflict Darkness while you stand inside.
 
 ![A charged Dawn Lantern on a Duskslate pillar in the Duskward night, with a Dusk Essence in a frame beside it and a Duskwraith standing nearby](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-lantern.png)
 
