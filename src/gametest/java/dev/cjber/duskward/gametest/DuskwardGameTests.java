@@ -1468,7 +1468,7 @@ public class DuskwardGameTests implements FabricGameTest {
   @GameTest(
       template = FabricGameTest.EMPTY_STRUCTURE,
       batch = "duskward_wraith_walls",
-      timeoutTicks = 200)
+      timeoutTicks = 2000)
   public void duskwraithPassesThroughWalls(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
@@ -1493,6 +1493,9 @@ public class DuskwardGameTests implements FabricGameTest {
     wraith.setTarget(victim);
     helper
         .startSequence()
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                duskward.isPositionEntityTicking(cell), "Duskwraith chunk is not ticking"))
         .thenWaitUntil(() ->
             helper.assertTrue(
                 victim.getHealth() < victim.getMaxHealth(),
@@ -1548,7 +1551,8 @@ public class DuskwardGameTests implements FabricGameTest {
             config.idleWraithTicks = 20;
             config.killProgressTicks = 0;
             config.baseSpawnIntervalTicks = 24000;
-            config.spawnMaxRadius = 8;
+            // Only the arrival chunk is ticking, and the platform sits on its corner.
+            config.spawnMaxRadius = 0;
             DuskwardTracker.tickDuskwardLevel(duskward);
             overworld.setDayTime(14000);
             assertWraithsAfter(helper, duskward, player, 19, 0);
