@@ -9,6 +9,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - A Dawn Lantern item's tooltip shows its charge, including zero on plain lanterns.
 - Amethyst shards unlock the portal recipes, Duskslate unlocks its building variants and Dusk Essence unlocks the Dawn Lantern.
 - The action bar shows time saved by hostile kills, including the total for a sweeping hit.
+- Dying in the Duskward tells you that your streak ended.
 
 ### Fixed
 

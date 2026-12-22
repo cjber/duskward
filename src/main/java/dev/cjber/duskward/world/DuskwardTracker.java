@@ -257,7 +257,10 @@ public final class DuskwardTracker {
           player.sendSystemMessage(DuskwardMessages.left(lost));
         }
       } else if (player.isDeadOrDying()) {
-        state.resetNights(player.getUUID());
+        int lost = state.resetNights(player.getUUID());
+        if (lost > 0) {
+          player.sendSystemMessage(DuskwardMessages.died(lost));
+        }
       } else if (player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
         continue;
       }
