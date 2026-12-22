@@ -241,8 +241,7 @@ public final class DuskwardTracker {
               Escalation.idleWraithsForVisit(
                   visit,
                   night,
-                  DuskwardSpawner.countNearby(
-                      level, player, config.spawnCapRadius, Escalation.MobGroup.WRAITH),
+                  DuskwardSpawner.countNearbyWraiths(level, player, config.spawnCapRadius),
                   config);
           if (DuskwardSpawner.spawnIdleWraiths(level, player, night, config, level.random, count)
               > 0) {

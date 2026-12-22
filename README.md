@@ -35,7 +35,7 @@ A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset,
 
 ## Every night is worse
 
-Each hostile you kill in survival or adventure takes ten seconds off the night for everyone in the Duskward, and the killer sees the time saved in the action bar. Hiding does not work: go 45 seconds of any night without a kill and a Duskwraith comes for you through the walls, then two, then three, one more every 45 seconds, and later nights send bigger groups. Killing them neither shortens the night nor calls them off: only hunting something else does. The sky keeps its usual schedule. Duskslate lines the caves beneath the turf. Underground, enemies can appear on nearby cave floors.
+Each hostile you kill in survival or adventure takes ten seconds off the night for everyone in the Duskward, and the killer sees the time saved in the action bar. Hiding does not work: go 45 seconds of any night without a kill and a Duskwraith comes for you through the walls, then two, then three, one more every 45 seconds, and later nights send bigger groups, up to the night's mob cap. Killing them neither shortens the night nor calls them off: only hunting something else does. The sky keeps its usual schedule. Duskslate lines the caves beneath the turf. Underground, enemies can appear on nearby cave floors.
 
 Nothing hostile spawns during the day, and dawn clears every mob left from the night. Each night you survive from dusk to dawn adds one to your streak, and a higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited. If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn. Spectators do not trigger waves, and spending even one game tick in Spectator forfeits credit for that night while keeping previously completed nights. Leaving the dimension or dying resets the streak. Use `/duskward` or `/duskward status` to check your streak and personal best. Both commands show the current night during a Duskward encounter and the next night otherwise.
 
@@ -86,7 +86,7 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `portalWaitTicks` | 60 | Ticks standing in a portal before travelling. |
 | `portalCooldownTicks` | 100 | Ticks before the same entity can use a portal again. |
 | `killProgressTicks` | 200 | Night ticks saved per hostile kill, except the Duskwraiths sent for a player who hides. Set to 0 to disable. |
-| `idleWraithTicks` | 900 | Night ticks a survival or adventure player can go without a kill before a Duskwraith comes for them, and between visits after that. Each visit brings one more than the last. Set to 0 to disable. |
+| `idleWraithTicks` | 900 | Night ticks a survival or adventure player can go without a kill before a Duskwraith comes for them, and between visits after that. Each visit brings one more than the last, up to the night's mob cap and always at least one. Set to 0 to disable. |
 | `extraSpawnsPerCycle` | 1 | Extra spawn attempts per cycle, up to the configured limit. |
 | `baseSpawnCap` | 12 | Nearby mob cap for waves on night 1. |
 | `spawnCapPerNight` | 6 | Increase in the cap for each night survived. |
@@ -115,7 +115,7 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `essenceCharge` | 8 | Charge one Dusk Essence adds, out of 15. |
 | `lanternWardsDarkness` | true | Prevents new Duskwraith hits from applying Darkness to players inside the ward. |
 
-Before each wave, Duskward counts nearby Duskward mobs for each player. With 78 mobs and a cap of 80, the wave makes at most two spawn attempts for that player. Riders, summoned enemies and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
+Before each wave, Duskward counts nearby Duskward mobs for each player, leaving out Duskwraiths sent for a player who hides. With 78 mobs and a cap of 80, the wave makes at most two spawn attempts for that player. Riders, summoned enemies and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
 ## Install
 
 Needs Minecraft 1.20.1 with [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). Put the jar in your `mods` folder.

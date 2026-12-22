@@ -7,6 +7,7 @@ import dev.cjber.duskward.logic.Escalation.MobGroup;
 import dev.cjber.duskward.logic.Escalation.MobKind;
 import dev.cjber.duskward.registry.ModEntities;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -80,9 +81,6 @@ public final class DuskwardSpawner {
               countNearby(level, player, config.spawnCapRadius, MobGroup.RANGED),
               countNearby(level, player, config.spawnCapRadius, MobGroup.WRAITH),
               config);
-      if (kinds.isEmpty()) {
-        break;
-      }
       MobKind kind = kinds.get(random.nextInt(kinds.size()));
       BlockPos pos = findSpawnPos(level, player, config, random, entityType(kind));
       if (pos == null) {
@@ -231,19 +229,32 @@ public final class DuskwardSpawner {
     };
   }
 
+  /** Counts wave mobs. Duskwraiths sent for a hider must not crowd out a nearby hunter's prey. */
   public static int countNearby(ServerLevel level, ServerPlayer player, double radius) {
-    AABB box = player.getBoundingBox().inflate(radius);
-    return level.getEntitiesOfClass(Mob.class, box, mob -> mob.getTags().contains(MOB_TAG)).size();
+    return countNearby(level, player, radius, mob -> !mob.getTags().contains(IDLE_WRAITH_TAG));
   }
 
-  public static int countNearby(
+  private static int countNearby(
       ServerLevel level, ServerPlayer player, double radius, MobGroup group) {
+    return countNearby(
+        level,
+        player,
+        radius,
+        mob -> !mob.getTags().contains(IDLE_WRAITH_TAG) && groupOf(mob.getType()) == group);
+  }
+
+  /** Counts every Duskwraith, from waves and sent for a hider alike. */
+  public static int countNearbyWraiths(ServerLevel level, ServerPlayer player, double radius) {
+    return countNearby(
+        level, player, radius, mob -> mob.getType() == entityType(MobKind.DUSKWRAITH));
+  }
+
+  private static int countNearby(
+      ServerLevel level, ServerPlayer player, double radius, Predicate<Mob> filter) {
     AABB box = player.getBoundingBox().inflate(radius);
     return level
         .getEntitiesOfClass(
-            Mob.class,
-            box,
-            mob -> mob.getTags().contains(MOB_TAG) && groupOf(mob.getType()) == group)
+            Mob.class, box, mob -> mob.getTags().contains(MOB_TAG) && filter.test(mob))
         .size();
   }
 

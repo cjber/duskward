@@ -21,6 +21,7 @@ import dev.cjber.duskward.world.DuskwardTracker;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.advancements.Advancement;
@@ -639,6 +640,72 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_wave_limits")
+  public void wavesKeepToTheirNearbyLimits(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    BlockPos center = helper.absolutePos(new BlockPos(3, 2, 3));
+    player.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+    for (int x = 0; x <= 6; x++) {
+      for (int z = 0; z <= 6; z++) {
+        helper.setBlock(x, 1, z, ModBlocks.DUSKSLATE);
+      }
+    }
+    DuskwardConfig config = new DuskwardConfig();
+    config.spawnMinRadius = 2;
+    config.spawnMaxRadius = 2;
+    config.spawnCapRadius = 6;
+    config.maxNearbyRanged = 1;
+    config.maxNearbyWraiths = 3;
+    var random = net.minecraft.util.RandomSource.create(41L);
+    try {
+      DuskwardSpawner.spawnMobAt(level, MobKind.SKELETON, center, 11, config, random);
+      for (int i = 0; i < config.maxNearbyWraiths; i++) {
+        DuskwardSpawner.spawnMobAt(level, MobKind.DUSKWRAITH, center, 11, config, random);
+      }
+      int spawned = 0;
+      for (int cycle = 0; cycle < 6; cycle++) {
+        spawned += DuskwardSpawner.spawnCycleForPlayer(level, player, 11, config, random);
+      }
+      List<Mob> wave = taggedMobs(level, player);
+      long wraiths = wave.stream().filter(DuskwraithEntity.class::isInstance).count();
+      // A spider can bring its own skeleton rider, which no wave chose.
+      long ranged =
+          wave.stream()
+              .filter(mob -> !mob.isPassenger() && RANGED_MOBS.contains(mob.getType()))
+              .count();
+      if (spawned == 0 || wraiths != 3 || ranged != 1) {
+        helper.fail(spawned + " spawned, " + wraiths + " Duskwraiths, " + ranged + " ranged mobs");
+      }
+      wave.forEach(Mob::discard);
+      for (int i = 0; i < Escalation.mobCap(1, config); i++) {
+        DuskwardSpawner.spawnMobAt(level, MobKind.DUSKWRAITH, center, 1, config, random)
+            .addTag(DuskwardSpawner.IDLE_WRAITH_TAG);
+      }
+      if (DuskwardSpawner.spawnCycleForPlayer(level, player, 1, config, random) == 0) {
+        helper.fail("Duskwraiths sent for a hider stopped the wave");
+      }
+    } finally {
+      taggedMobs(level, player).forEach(Mob::discard);
+    }
+    helper.succeed();
+  }
+
+  private static final Set<net.minecraft.world.entity.EntityType<?>> RANGED_MOBS =
+      Set.of(
+          net.minecraft.world.entity.EntityType.SKELETON,
+          net.minecraft.world.entity.EntityType.WITCH,
+          net.minecraft.world.entity.EntityType.BLAZE,
+          net.minecraft.world.entity.EntityType.PILLAGER,
+          net.minecraft.world.entity.EntityType.EVOKER);
+
+  private static List<Mob> taggedMobs(ServerLevel level, ServerPlayer player) {
+    return level.getEntitiesOfClass(
+        Mob.class,
+        player.getBoundingBox().inflate(6),
+        mob -> mob.getTags().contains(DuskwardSpawner.MOB_TAG));
+  }
+
   private static void assertWaveHeight(
       GameTestHelper helper, ServerPlayer player, DuskwardConfig config, int expectedY) {
     ServerLevel level = helper.getLevel();
@@ -646,11 +713,7 @@ public class DuskwardGameTests implements FabricGameTest {
         DuskwardSpawner.spawnCycleForPlayer(
             level, player, 1, config, net.minecraft.util.RandomSource.create(41L));
     int inside = 0;
-    List<Mob> wave =
-        level.getEntitiesOfClass(
-            Mob.class,
-            player.getBoundingBox().inflate(6),
-            mob -> mob.getTags().contains(DuskwardSpawner.MOB_TAG));
+    List<Mob> wave = taggedMobs(level, player);
     for (Mob mob : wave) {
       if (!mob.isPassenger() && mob.blockPosition().getY() == expectedY) {
         inside++;
