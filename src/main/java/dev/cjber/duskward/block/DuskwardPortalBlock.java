@@ -1,5 +1,6 @@
 package dev.cjber.duskward.block;
 
+import dev.cjber.duskward.registry.ModBlocks;
 import dev.cjber.duskward.world.DuskwardTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,7 +9,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -37,6 +40,25 @@ public final class DuskwardPortalBlock extends Block {
   @Override
   protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
     builder.add(AXIS);
+  }
+
+  @Override
+  @SuppressWarnings("deprecation")
+  public BlockState updateShape(
+      BlockState state,
+      Direction direction,
+      BlockState neighborState,
+      LevelAccessor level,
+      BlockPos pos,
+      BlockPos neighborPos) {
+    Direction.Axis axis = state.getValue(AXIS);
+    Direction.Axis changed = direction.getAxis();
+    if ((changed.isVertical() || changed == axis)
+        && !neighborState.is(ModBlocks.DUSKSLATE)
+        && !(neighborState.is(ModBlocks.DUSKWARD_PORTAL) && neighborState.getValue(AXIS) == axis)) {
+      return Blocks.AIR.defaultBlockState();
+    }
+    return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
   }
 
   @Override

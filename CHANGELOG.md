@@ -14,6 +14,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- Mining a side, top or bottom block of a portal frame now puts out the portal instead of leaving portal blocks you cannot remove. This includes the return portal in the Duskward. Repair the frame and use a Night Ember to light it again.
+- Entering the Duskward rebuilds a broken return portal in full and drops any blocks you left in its way instead of deleting them.
 - New Waystones have a solid floor on slopes. Their Dawn Lanterns now use charge at night.
 - Dying as dawn breaks no longer counts as surviving that night.
 - A mined Dawn Lantern keeps its charge when you place it again. Lanterns burn their charges on a shared clock, so moving one does not put off its next burn.

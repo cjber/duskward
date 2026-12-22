@@ -428,14 +428,6 @@ brightness 1
 
 # Night 11 at the return portal.
 origin duskward:duskward 0 64 0
-fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace minecraft:amethyst_cluster
-fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace minecraft:amethyst_block
-fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace duskward:duskslate_slab
-fill ~-9 ~1 ~-7 ~-1 ~40 ~7 minecraft:air replace duskward:duskslate
-fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace minecraft:amethyst_cluster
-fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace minecraft:amethyst_block
-fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace duskward:duskslate_slab
-fill ~3 ~1 ~-7 ~9 ~40 ~7 minecraft:air replace duskward:duskslate
 camera -2.2 3.2 9.5 0.5 2.4 -1 52
 night 11 18000
 fill ~-5 ~1 ~6 ~-5 ~2 ~6 duskward:duskslate_wall
