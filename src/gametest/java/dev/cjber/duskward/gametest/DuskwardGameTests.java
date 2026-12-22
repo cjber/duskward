@@ -8,6 +8,7 @@ import dev.cjber.duskward.logic.Escalation.MobKind;
 import dev.cjber.duskward.logic.Lantern;
 import dev.cjber.duskward.registry.ModBlocks;
 import dev.cjber.duskward.registry.ModEntities;
+import dev.cjber.duskward.registry.ModFeatures;
 import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.world.DuskwardAdvancements;
 import dev.cjber.duskward.world.DuskwardDimension;
@@ -58,6 +59,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WallSide;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
@@ -1068,6 +1070,52 @@ public class DuskwardGameTests implements FabricGameTest {
     level.setBlock(lantern, ModBlocks.DAWN_LANTERN.defaultBlockState(), 3);
     if (DawnLanternBlock.isWarded(level, near, 12)) {
       helper.fail("A spent lantern still wards");
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_waystone")
+  public void waystoneBuildsFloorAndLightsLantern(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos origin = helper.absolutePos(new BlockPos(3, 4, 3));
+    for (int dx = -2; dx <= 2; dx++) {
+      for (int dz = -2; dz <= 2; dz++) {
+        BlockPos floor = origin.offset(dx, -1, dz);
+        level.setBlock(floor.below(), Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(floor, ModBlocks.GLOAM_TURF.defaultBlockState(), 3);
+      }
+    }
+    BlockPos corner = origin.offset(-2, -1, -2);
+    level.setBlock(corner, Blocks.AIR.defaultBlockState(), 3);
+    level.setBlock(corner.below(), Blocks.AIR.defaultBlockState(), 3);
+    level.setBlock(corner.below(2), Blocks.STONE.defaultBlockState(), 3);
+    if (!ModFeatures.WAYSTONE.place(
+        NoneFeatureConfiguration.INSTANCE,
+        level,
+        level.getChunkSource().getGenerator(),
+        level.random,
+        origin)) {
+      helper.fail("Waystone did not place on a supported site");
+    }
+    for (int dx = -2; dx <= 2; dx++) {
+      for (int dz = -2; dz <= 2; dz++) {
+        BlockPos floor = origin.offset(dx, -1, dz);
+        if (!level.getBlockState(floor).is(ModBlocks.DUSKSLATE)) {
+          helper.fail("Waystone floor is incomplete at " + floor);
+        }
+      }
+    }
+    if (!level.getBlockState(corner.below(2)).is(Blocks.STONE)
+        || !level.getBlockState(corner.below()).is(ModBlocks.DUSKSLATE)) {
+      helper.fail("Waystone corner is not supported");
+    }
+    BlockPos lantern = origin.above();
+    BlockState state = level.getBlockState(lantern);
+    if (!state.is(ModBlocks.DAWN_LANTERN) || state.getValue(DawnLanternBlock.CHARGE) <= 0) {
+      helper.fail("Waystone has no charged Dawn Lantern above its center");
+    }
+    if (!level.getBlockTicks().hasScheduledTick(lantern, ModBlocks.DAWN_LANTERN)) {
+      helper.fail("Waystone lantern is missing its scheduled tick");
     }
     helper.succeed();
   }

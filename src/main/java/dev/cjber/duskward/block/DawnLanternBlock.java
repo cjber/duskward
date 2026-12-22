@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -125,9 +126,10 @@ public final class DawnLanternBlock extends Block {
     }
   }
 
-  private void scheduleBurn(Level level, BlockPos pos) {
+  public void scheduleBurn(LevelAccessor level, BlockPos pos) {
     int period = DuskwardConfig.active().lanternTicksPerCharge;
-    level.scheduleTick(pos, this, Lantern.ticksUntilBurn(level.getGameTime(), period));
+    level.scheduleTick(
+        pos, this, Lantern.ticksUntilBurn(level.getLevelData().getGameTime(), period));
   }
 
   @Override
