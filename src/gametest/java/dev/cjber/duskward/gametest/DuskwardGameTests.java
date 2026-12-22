@@ -1,6 +1,7 @@
 package dev.cjber.duskward.gametest;
 
 import dev.cjber.duskward.block.DawnLanternBlock;
+import dev.cjber.duskward.block.DuskwardPortalBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.entity.DuskwraithEntity;
 import dev.cjber.duskward.logic.Escalation;
@@ -184,6 +185,146 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("Broken frame lit");
     }
     helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
+  public void portalGoesOutWhenFrameBreaks(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
+      clearPortalTestArea(helper);
+      BlockPos origin = axis == Direction.Axis.X ? new BlockPos(2, 2, 5) : new BlockPos(6, 2, 5);
+      BlockPos other = axis == Direction.Axis.X ? new BlockPos(2, 2, 7) : new BlockPos(1, 2, 5);
+      buildPortalFrame(helper, origin, axis);
+      buildPortalFrame(helper, other, axis);
+      if (!lightPortal(helper, origin, axis) || !lightPortal(helper, other, axis)) {
+        helper.fail("Valid frame did not light for " + axis);
+      }
+      assertPortalState(helper, origin, axis, true, "Portal missing after lighting");
+      assertPortalState(helper, other, axis, true, "Second portal missing after lighting");
+
+      BlockPos pane = portalPos(helper, origin, axis, 0, 0);
+      BlockPos front = pane.relative(axis == Direction.Axis.X ? Direction.SOUTH : Direction.EAST);
+      level.setBlockAndUpdate(front, Blocks.STONE.defaultBlockState());
+      assertPortalState(helper, origin, axis, true, "Block in front put out the portal");
+      level.setBlockAndUpdate(front, Blocks.AIR.defaultBlockState());
+      assertPortalState(helper, origin, axis, true, "Removing front block put out the portal");
+
+      BlockPos side = portalPos(helper, origin, axis, -1, 1);
+      level.setBlockAndUpdate(side, Blocks.AIR.defaultBlockState());
+      assertPortalState(helper, origin, axis, false, "Portal stayed lit after frame broke");
+      assertPortalState(helper, other, axis, true, "Nearby portal went out with another frame");
+
+      level.setBlockAndUpdate(side, ModBlocks.DUSKSLATE.defaultBlockState());
+      if (!lightPortal(helper, origin, axis)) {
+        helper.fail("Repaired frame did not relight for " + axis);
+      }
+      assertPortalState(helper, origin, axis, true, "Portal missing after relighting");
+    }
+    helper.succeed();
+  }
+
+  private static void clearPortalTestArea(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    for (int x = 0; x <= 7; x++) {
+      for (int y = 0; y <= 7; y++) {
+        for (int z = 3; z <= 7; z++) {
+          level.setBlockAndUpdate(
+              helper.absolutePos(new BlockPos(x, y, z)), Blocks.AIR.defaultBlockState());
+        }
+      }
+    }
+  }
+
+  private static BlockPos portalPos(
+      GameTestHelper helper, BlockPos origin, Direction.Axis axis, int dx, int dy) {
+    int x = origin.getX() + (axis == Direction.Axis.X ? dx : 0);
+    int z = origin.getZ() + (axis == Direction.Axis.Z ? dx : 0);
+    return helper.absolutePos(new BlockPos(x, origin.getY() + dy, z));
+  }
+
+  private static void buildPortalFrame(
+      GameTestHelper helper, BlockPos origin, Direction.Axis axis) {
+    ServerLevel level = helper.getLevel();
+    for (int dx = -1; dx <= 2; dx++) {
+      for (int dy = -1; dy <= 3; dy++) {
+        boolean border = dx < 0 || dx > 1 || dy < 0 || dy > 2;
+        BlockState state =
+            border ? ModBlocks.DUSKSLATE.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        level.setBlockAndUpdate(portalPos(helper, origin, axis, dx, dy), state);
+      }
+    }
+  }
+
+  private static boolean lightPortal(GameTestHelper helper, BlockPos origin, Direction.Axis axis) {
+    return DuskwardPortalHelper.tryLight(helper.getLevel(), portalPos(helper, origin, axis, -1, 0));
+  }
+
+  private static void assertPortalState(
+      GameTestHelper helper, BlockPos origin, Direction.Axis axis, boolean lit, String message) {
+    ServerLevel level = helper.getLevel();
+    for (int dx = 0; dx <= 1; dx++) {
+      for (int dy = 0; dy <= 2; dy++) {
+        BlockPos pos = portalPos(helper, origin, axis, dx, dy);
+        BlockState state = level.getBlockState(pos);
+        boolean isLit = state.is(ModBlocks.DUSKWARD_PORTAL);
+        if (isLit && state.getValue(DuskwardPortalBlock.AXIS) != axis) {
+          helper.fail("Portal has the wrong axis at " + pos);
+        }
+        if (isLit != lit) {
+          helper.fail(message + " at " + pos);
+        }
+      }
+    }
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
+  public void arrivalPortalGoesOutAndRestores(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    if (surface == null) {
+      helper.fail("Arrival platform was not built");
+    }
+    try {
+      BlockPos side = surface.offset(-1, 2, -2);
+      // The test world is kept between runs, so a failed run can leave this block missing.
+      duskward.setBlockAndUpdate(side, ModBlocks.DUSKSLATE.defaultBlockState());
+      duskward.setBlockAndUpdate(side, Blocks.AIR.defaultBlockState());
+      for (int dx = 0; dx <= 1; dx++) {
+        for (int dy = 1; dy <= 3; dy++) {
+          BlockPos pos = surface.offset(dx, dy, -2);
+          if (duskward.getBlockState(pos).is(ModBlocks.DUSKWARD_PORTAL)) {
+            helper.fail("Arrival portal stayed lit at " + pos);
+          }
+        }
+      }
+      BlockPos restored = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+      if (!surface.equals(restored)) {
+        helper.fail("Arrival moved when its portal was restored");
+      }
+      assertArrivalFrame(helper, duskward, surface);
+    } finally {
+      DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    }
+    helper.succeed();
+  }
+
+  private static void assertArrivalFrame(
+      GameTestHelper helper, ServerLevel level, BlockPos surface) {
+    for (int dx = -1; dx <= 2; dx++) {
+      for (int dy = 0; dy <= 4; dy++) {
+        BlockPos pos = surface.offset(dx, dy, -2);
+        BlockState state = level.getBlockState(pos);
+        boolean border = dx < 0 || dx > 1 || dy < 1 || dy > 3;
+        boolean intact =
+            border
+                ? state.is(ModBlocks.DUSKSLATE)
+                : state.is(ModBlocks.DUSKWARD_PORTAL)
+                    && state.getValue(DuskwardPortalBlock.AXIS) == Direction.Axis.X;
+        if (!intact) {
+          helper.fail("Arrival portal or frame missing at " + pos);
+        }
+      }
+    }
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
