@@ -1556,12 +1556,7 @@ public class DuskwardGameTests implements FabricGameTest {
             assertWraithsAfter(helper, duskward, player, 19, 1);
             Mob hostile =
                 DuskwardSpawner.spawnMobAt(
-                    duskward,
-                    MobKind.ZOMBIE,
-                    surface.offset(1, 1, 1),
-                    1,
-                    config,
-                    duskward.random);
+                    duskward, MobKind.ZOMBIE, surface.offset(1, 1, 1), 1, config, duskward.random);
             hostile.hurt(duskward.damageSources().playerAttack(player), 1000.0F);
             assertWraithsAfter(helper, duskward, player, 19, 1);
             assertWraithsAfter(helper, duskward, player, 1, 2);
