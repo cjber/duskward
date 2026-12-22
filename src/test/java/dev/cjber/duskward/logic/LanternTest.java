@@ -20,6 +20,13 @@ class LanternTest {
   }
 
   @Test
+  void burnsFallOnSharedMultiplesOfThePeriod() {
+    Assertions.assertEquals(640, Lantern.ticksUntilBurn(0, 640));
+    Assertions.assertEquals(1, Lantern.ticksUntilBurn(639, 640));
+    Assertions.assertEquals(640, Lantern.ticksUntilBurn(1280, 640));
+  }
+
+  @Test
   void chargedLanternWardsDarknessWhenEnabled() {
     DuskwardConfig config = new DuskwardConfig();
     Assertions.assertTrue(Lantern.wardsDarkness(true, config));

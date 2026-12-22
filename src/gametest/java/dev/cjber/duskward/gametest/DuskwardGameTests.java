@@ -873,12 +873,15 @@ public class DuskwardGameTests implements FabricGameTest {
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_lantern")
   public void minedDawnLanternKeepsItsCharge(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    BlockPos from = helper.absolutePos(new BlockPos(1, 2, 1));
-    BlockPos floor = helper.absolutePos(new BlockPos(5, 1, 5));
-    BlockPos to = floor.above();
-    level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
     Player player = helper.makeMockPlayer();
-    for (int charge : new int[] {Lantern.MAX_CHARGE, 7, 0}) {
+    int[] charges = {Lantern.MAX_CHARGE, 7, 0};
+    for (int i = 0; i < charges.length; i++) {
+      int charge = charges[i];
+      // Each case has its own positions, so no tick left by another case can stand in for its own.
+      BlockPos from = helper.absolutePos(new BlockPos(1, 2, 1 + 2 * i));
+      BlockPos floor = helper.absolutePos(new BlockPos(5, 1, 1 + 2 * i));
+      BlockPos to = floor.above();
+      level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
       BlockState placed =
           ModBlocks.DAWN_LANTERN.defaultBlockState().setValue(DawnLanternBlock.CHARGE, charge);
       level.setBlock(from, placed, 3);
@@ -893,13 +896,7 @@ public class DuskwardGameTests implements FabricGameTest {
           && !ItemStack.isSameItemSameTags(lantern, new ItemStack(ModItems.DAWN_LANTERN))) {
         helper.fail("A spent lantern should stack with a new one, got " + lantern.getTag());
       }
-      level.setBlock(to, Blocks.AIR.defaultBlockState(), 3);
-      player.setItemInHand(InteractionHand.MAIN_HAND, lantern);
-      lantern.useOn(
-          new UseOnContext(
-              player,
-              InteractionHand.MAIN_HAND,
-              new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+      placeOn(player, lantern, floor);
       BlockState moved = level.getBlockState(to);
       if (!moved.is(ModBlocks.DAWN_LANTERN) || moved.getValue(DawnLanternBlock.CHARGE) != charge) {
         helper.fail("A lantern with charge " + charge + " was placed again as " + moved);
@@ -909,6 +906,65 @@ public class DuskwardGameTests implements FabricGameTest {
       }
     }
     helper.succeed();
+  }
+
+  @GameTest(
+      template = FabricGameTest.EMPTY_STRUCTURE,
+      batch = "duskward_lantern_burn",
+      timeoutTicks = 1400)
+  public void movingADawnLanternDoesNotDelayItsBurn(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    int period = DuskwardConfig.active().lanternTicksPerCharge;
+    BlockPos first = helper.absolutePos(new BlockPos(1, 2, 1));
+    BlockPos floor = helper.absolutePos(new BlockPos(5, 1, 5));
+    level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
+    BlockState placed =
+        ModBlocks.DAWN_LANTERN.defaultBlockState().setValue(DawnLanternBlock.CHARGE, 5);
+    level.setBlock(first, placed, 3);
+    long now = level.getGameTime();
+    long burn = now - now % period + period;
+    if (burn - now < 40) {
+      burn += period;
+    }
+    int untilBurn = (int) (burn - now);
+    long dayTime = level.getDayTime();
+    level.setDayTime(6000);
+    Player player = helper.makeMockPlayer();
+    helper.runAfterDelay(
+        untilBurn - 20,
+        () -> {
+          ItemStack lantern =
+              Block.getDrops(
+                      level.getBlockState(first),
+                      level,
+                      first,
+                      null,
+                      player,
+                      new ItemStack(Items.DIAMOND_PICKAXE))
+                  .get(0);
+          level.setBlock(first, Blocks.AIR.defaultBlockState(), 3);
+          placeOn(player, lantern, floor);
+          level.setDayTime(15000);
+        });
+    helper.runAfterDelay(
+        untilBurn + 5,
+        () -> {
+          BlockState moved = level.getBlockState(floor.above());
+          level.setDayTime(dayTime);
+          if (!moved.is(ModBlocks.DAWN_LANTERN) || moved.getValue(DawnLanternBlock.CHARGE) != 4) {
+            helper.fail("A lantern moved just before it was due to burn kept its charge: " + moved);
+          }
+          helper.succeed();
+        });
+  }
+
+  private static void placeOn(Player player, ItemStack stack, BlockPos floor) {
+    player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+    stack.useOn(
+        new UseOnContext(
+            player,
+            InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_lantern")
