@@ -22,7 +22,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -117,7 +116,13 @@ public final class DawnLanternBlock extends Block {
     if (charge == 0) {
       return;
     }
-    int next = Lantern.drain(charge, DuskwardTracker.isEncounterNight(level));
+    // Generation queues an immediate tick. Only a shared burn boundary costs charge.
+    int next =
+        Lantern.drain(
+            charge,
+            DuskwardTracker.isEncounterNight(level),
+            level.getGameTime(),
+            DuskwardConfig.active().lanternTicksPerCharge);
     if (next != charge) {
       level.setBlock(pos, state.setValue(CHARGE, next), Block.UPDATE_ALL);
     }
@@ -126,10 +131,9 @@ public final class DawnLanternBlock extends Block {
     }
   }
 
-  public void scheduleBurn(LevelAccessor level, BlockPos pos) {
+  private void scheduleBurn(Level level, BlockPos pos) {
     int period = DuskwardConfig.active().lanternTicksPerCharge;
-    level.scheduleTick(
-        pos, this, Lantern.ticksUntilBurn(level.getLevelData().getGameTime(), period));
+    level.scheduleTick(pos, this, Lantern.ticksUntilBurn(level.getGameTime(), period));
   }
 
   @Override

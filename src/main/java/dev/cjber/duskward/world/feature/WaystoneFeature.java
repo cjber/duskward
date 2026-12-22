@@ -77,7 +77,7 @@ public final class WaystoneFeature extends Feature<NoneFeatureConfiguration> {
             .setValue(DawnLanternBlock.CHARGE, LANTERN_CHARGE),
         2);
     // Chunk generation bypasses the normal block placement callback.
-    ModBlocks.DAWN_LANTERN.scheduleBurn(level, lantern);
+    level.scheduleTick(lantern, ModBlocks.DAWN_LANTERN, 0);
     return true;
   }
 
