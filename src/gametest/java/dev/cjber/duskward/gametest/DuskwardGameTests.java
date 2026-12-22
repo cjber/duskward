@@ -528,6 +528,13 @@ public class DuskwardGameTests implements FabricGameTest {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos floor = new BlockPos(8, 179, 8);
     var chunk = new net.minecraft.world.level.ChunkPos(floor);
+    // Accelerated GameTests tick entities before normal chunk loading catches up, so load the two
+    // surrounding chunk rings synchronously first.
+    for (int dx = -2; dx <= 2; dx++) {
+      for (int dz = -2; dz <= 2; dz++) {
+        duskward.getChunk(chunk.x + dx, chunk.z + dz);
+      }
+    }
     boolean forced = duskward.setChunkForced(chunk.x, chunk.z, true);
     helper
         .startSequence()
