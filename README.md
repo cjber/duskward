@@ -92,7 +92,7 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `baseSpawnIntervalTicks` | 140 | Ticks between spawn cycles on night 1. |
 | `spawnIntervalStepTicks` | 15 | Fewer ticks between cycles per night survived. |
 | `minSpawnIntervalTicks` | 20 | Shortest spawn interval. |
-| `maxSpawnsPerCycle` | 4 | Most mobs a spawn cycle can add. |
+| `maxSpawnsPerCycle` | 4 | Maximum spawn attempts per player in one wave. |
 | `healthPerNight` | 0.15 | Added health multiplier per night. |
 | `maxHealthMultiplier` | 4.0 | Health multiplier cap. |
 | `damagePerNight` | 0.5 | Added attack damage per night. |
@@ -110,7 +110,7 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `essenceCharge` | 8 | Charge one Dusk Essence adds, out of 15. |
 | `lanternWardsDarkness` | true | Charged Dawn Lanterns stop new Duskwraith hits from applying Darkness within their radius. |
 
-Before each wave, Duskward counts nearby Duskward mobs for each player. With 78 mobs and a cap of 80, the wave can add at most two for that player. Summons and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
+Before each wave, Duskward counts nearby Duskward mobs for each player. With 78 mobs and a cap of 80, the wave makes at most two spawn attempts for that player. Riders, summoned enemies and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
 
 ## Install
 
