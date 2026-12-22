@@ -1541,29 +1541,33 @@ public class DuskwardGameTests implements FabricGameTest {
           sent.setTarget(hider);
           wraiths.add(sent);
         })
-        .thenExecuteAfter(60, () -> {
-          for (Mob wraith : wraiths) {
-            helper.assertTrue(
-                wraith.getTarget() == hider, "Duskwraith left its prey for a nearer player");
-          }
-          hunter.setGameMode(GameType.SPECTATOR);
-          FabricDimensions.teleport(
-              hider, overworld, new PortalInfo(Vec3.atCenterOf(cell), Vec3.ZERO, 0.0F, 0.0F));
-        })
-        .thenExecuteAfter(5, () -> {
-          for (Mob wraith : wraiths) {
-            helper.assertTrue(
-                wraith.getTarget() == null, "Duskwraith still hunts a player who left");
-            wraith.discard();
-          }
-          fillWraithCell(duskward, cell, Blocks.AIR.defaultBlockState());
-          config.idleWraithTicks = originalIdle;
-          config.baseSpawnIntervalTicks = originalInterval;
-          overworld.setDayTime(originalTime);
-          duskward.setChunkForced(chunk.x, chunk.z, false);
-          overworld.getServer().getPlayerList().remove(hider);
-          overworld.getServer().getPlayerList().remove(hunter);
-        })
+        .thenExecuteAfter(
+            60,
+            () -> {
+              for (Mob wraith : wraiths) {
+                helper.assertTrue(
+                    wraith.getTarget() == hider, "Duskwraith left its prey for a nearer player");
+              }
+              hunter.setGameMode(GameType.SPECTATOR);
+              FabricDimensions.teleport(
+                  hider, overworld, new PortalInfo(Vec3.atCenterOf(cell), Vec3.ZERO, 0.0F, 0.0F));
+            })
+        .thenExecuteAfter(
+            5,
+            () -> {
+              for (Mob wraith : wraiths) {
+                helper.assertTrue(
+                    wraith.getTarget() == null, "Duskwraith still hunts a player who left");
+                wraith.discard();
+              }
+              fillWraithCell(duskward, cell, Blocks.AIR.defaultBlockState());
+              config.idleWraithTicks = originalIdle;
+              config.baseSpawnIntervalTicks = originalInterval;
+              overworld.setDayTime(originalTime);
+              duskward.setChunkForced(chunk.x, chunk.z, false);
+              overworld.getServer().getPlayerList().remove(hider);
+              overworld.getServer().getPlayerList().remove(hunter);
+            })
         .thenSucceed();
   }
 
