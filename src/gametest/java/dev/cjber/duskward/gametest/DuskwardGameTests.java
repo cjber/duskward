@@ -18,6 +18,7 @@ import dev.cjber.duskward.world.DuskwardPortalHelper;
 import dev.cjber.duskward.world.DuskwardSpawner;
 import dev.cjber.duskward.world.DuskwardState;
 import dev.cjber.duskward.world.DuskwardTracker;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
@@ -1482,14 +1483,7 @@ public class DuskwardGameTests implements FabricGameTest {
     victim.moveTo(Vec3.atBottomCenterOf(cell));
     victim.setNoAi(true);
     duskward.addFreshEntity(victim);
-    Mob wraith =
-        DuskwardSpawner.spawnMobAt(
-            duskward,
-            MobKind.DUSKWRAITH,
-            cell.offset(6, 0, 0),
-            1,
-            new DuskwardConfig(),
-            duskward.random);
+    Mob wraith = spawnWraith(duskward, cell.offset(6, 0, 0));
     wraith.setTarget(victim);
     helper
         .startSequence()
@@ -1508,6 +1502,82 @@ public class DuskwardGameTests implements FabricGameTest {
           duskward.setChunkForced(chunk.x, chunk.z, false);
         })
         .thenSucceed();
+  }
+
+  @GameTest(
+      template = FabricGameTest.EMPTY_STRUCTURE,
+      batch = "duskward_wraith_prey",
+      timeoutTicks = 2000)
+  public void duskwraithKeepsToItsPrey(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    BlockPos cell = new BlockPos(88, 300, 88);
+    ChunkPos chunk = new ChunkPos(cell);
+    DuskwardConfig config = DuskwardConfig.active();
+    int originalIdle = config.idleWraithTicks;
+    int originalInterval = config.baseSpawnIntervalTicks;
+    long originalTime = overworld.getDayTime();
+    config.idleWraithTicks = 0;
+    config.baseSpawnIntervalTicks = 24000;
+    duskward.setChunkForced(chunk.x, chunk.z, true);
+    overworld.setDayTime(14000);
+    fillWraithCell(duskward, cell, Blocks.STONE.defaultBlockState());
+    ServerPlayer hider = helper.makeMockServerPlayerInLevel();
+    ServerPlayer hunter = helper.makeMockServerPlayerInLevel();
+    placeSurvivor(hider, duskward, cell);
+    List<Mob> wraiths = new ArrayList<>();
+    helper
+        .startSequence()
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                duskward.isPositionEntityTicking(cell), "Duskwraith chunk is not ticking"))
+        .thenExecute(() -> wraiths.add(spawnWraith(duskward, cell.offset(6, 0, 0))))
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                wraiths.get(0).getTarget() == hider, "Duskwraith did not sense the sealed player"))
+        .thenExecute(() -> {
+          placeSurvivor(hunter, duskward, cell.offset(6, 0, 4));
+          Mob sent = spawnWraith(duskward, cell.offset(6, 0, 2));
+          sent.setTarget(hider);
+          wraiths.add(sent);
+        })
+        .thenExecuteAfter(60, () -> {
+          for (Mob wraith : wraiths) {
+            helper.assertTrue(
+                wraith.getTarget() == hider, "Duskwraith left its prey for a nearer player");
+          }
+          hunter.setGameMode(GameType.SPECTATOR);
+          FabricDimensions.teleport(
+              hider, overworld, new PortalInfo(Vec3.atCenterOf(cell), Vec3.ZERO, 0.0F, 0.0F));
+        })
+        .thenExecuteAfter(5, () -> {
+          for (Mob wraith : wraiths) {
+            helper.assertTrue(
+                wraith.getTarget() == null, "Duskwraith still hunts a player who left");
+            wraith.discard();
+          }
+          fillWraithCell(duskward, cell, Blocks.AIR.defaultBlockState());
+          config.idleWraithTicks = originalIdle;
+          config.baseSpawnIntervalTicks = originalInterval;
+          overworld.setDayTime(originalTime);
+          duskward.setChunkForced(chunk.x, chunk.z, false);
+          overworld.getServer().getPlayerList().remove(hider);
+          overworld.getServer().getPlayerList().remove(hunter);
+        })
+        .thenSucceed();
+  }
+
+  private static Mob spawnWraith(ServerLevel level, BlockPos pos) {
+    return DuskwardSpawner.spawnMobAt(
+        level, MobKind.DUSKWRAITH, pos, 1, new DuskwardConfig(), level.random);
+  }
+
+  /** Puts a survival player at the position who cannot be killed before the test ends. */
+  private static void placeSurvivor(ServerPlayer player, ServerLevel level, BlockPos pos) {
+    FabricDimensions.teleport(
+        player, level, new PortalInfo(Vec3.atBottomCenterOf(pos), Vec3.ZERO, 0.0F, 0.0F));
+    player.setGameMode(GameType.SURVIVAL);
+    player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 24000, 4));
   }
 
   /** Surrounds a two-block-high space with the given block on every side. */

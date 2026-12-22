@@ -12,7 +12,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -59,11 +58,20 @@ public final class DuskwraithEntity extends Monster {
     goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
     goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     targetSelector.addGoal(1, new HurtByTargetGoal(this));
-    targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
+    targetSelector.addGoal(2, new HuntPlayerGoal(this));
+  }
+
+  /** A player who left for another dimension keeps the same entity, so the level is checked too. */
+  @Override
+  public boolean canAttack(LivingEntity target) {
+    return target.level() == level() && super.canAttack(target);
   }
 
   @Override
   public void tick() {
+    if (getTarget() != null && !canAttack(getTarget())) {
+      setTarget(null);
+    }
     boolean phasing =
         getTarget() != null
             || level()
@@ -111,6 +119,19 @@ public final class DuskwraithEntity extends Monster {
     return SoundEvents.VEX_DEATH;
   }
 
+  /** Senses players through walls, and never swaps the prey it already has for a nearer one. */
+  private static final class HuntPlayerGoal extends NearestAttackableTargetGoal<Player> {
+    HuntPlayerGoal(Mob mob) {
+      super(mob, Player.class, false);
+      targetConditions.ignoreLineOfSight();
+    }
+
+    @Override
+    public boolean canUse() {
+      return mob.getTarget() == null && super.canUse();
+    }
+  }
+
   private static final class GlideAttackGoal extends Goal {
     private static final int ATTACK_COOLDOWN_TICKS = 20;
     private static final double SIGHT_STOP_DISTANCE = 1.0D;
@@ -131,10 +152,7 @@ public final class DuskwraithEntity extends Monster {
     @Override
     public boolean canUse() {
       LivingEntity target = mob.getTarget();
-      return target != null
-          && target.isAlive()
-          && mob.canAttack(target)
-          && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(target);
+      return target != null && mob.canAttack(target);
     }
 
     @Override
@@ -145,10 +163,6 @@ public final class DuskwraithEntity extends Monster {
 
     @Override
     public void stop() {
-      LivingEntity target = mob.getTarget();
-      if (!EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(target)) {
-        mob.setTarget(null);
-      }
       mob.getNavigation().stop();
     }
 
