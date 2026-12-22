@@ -13,6 +13,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- Dying as dawn breaks no longer counts as surviving that night.
 - A mined Dawn Lantern keeps its charge when you place it again. Lanterns burn their charges on a shared clock, so moving one does not put off its next burn.
 - Duskslate walls connect to each other and to vanilla walls.
 - Data packs can match Duskslate slabs, stairs and walls through the standard block and item tags.

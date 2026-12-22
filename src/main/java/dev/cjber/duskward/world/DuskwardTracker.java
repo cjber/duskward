@@ -232,7 +232,9 @@ public final class DuskwardTracker {
   private static List<ServerPlayer> playersIn(ServerLevel level) {
     List<ServerPlayer> players = new ArrayList<>();
     for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-      if (player.level() == level && player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
+      if (player.level() == level
+          && player.isAlive()
+          && player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
         players.add(player);
       }
     }
@@ -251,15 +253,12 @@ public final class DuskwardTracker {
     tickPendingPortals();
     DuskwardState state = DuskwardState.get(server);
     for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-      if (!DuskwardDimension.isDuskward(player.level())) {
+      boolean outside = !isInDuskward(player);
+      if (outside || player.isDeadOrDying()) {
         int lost = state.resetNights(player.getUUID());
         if (lost > 0) {
-          player.sendSystemMessage(DuskwardMessages.left(lost));
-        }
-      } else if (player.isDeadOrDying()) {
-        int lost = state.resetNights(player.getUUID());
-        if (lost > 0) {
-          player.sendSystemMessage(DuskwardMessages.died(lost));
+          player.sendSystemMessage(
+              outside ? DuskwardMessages.left(lost) : DuskwardMessages.died(lost));
         }
       } else if (player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
         continue;
