@@ -26,6 +26,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,6 +47,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -892,6 +894,11 @@ public class DuskwardGameTests implements FabricGameTest {
         helper.fail("Mining a lantern should drop exactly one, got " + drops);
       }
       ItemStack lantern = drops.get(0);
+      Component expectedCharge =
+          Component.translatable("message.duskward.lantern_charge", charge, Lantern.MAX_CHARGE);
+      if (!lantern.getTooltipLines(player, TooltipFlag.Default.NORMAL).contains(expectedCharge)) {
+        helper.fail("The mined lantern tooltip should show " + charge + " charges");
+      }
       if (charge == 0
           && !ItemStack.isSameItemSameTags(lantern, new ItemStack(ModItems.DAWN_LANTERN))) {
         helper.fail("A spent lantern should stack with a new one, got " + lantern.getTag());
