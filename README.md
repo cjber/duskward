@@ -85,10 +85,10 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `portalCooldownTicks` | 100 | Ticks before the same entity can use a portal again. |
 | `killProgressTicks` | 40 | Night ticks saved per hostile kill. Set to 0 to disable. |
 | `extraSpawnsPerCycle` | 1 | Extra spawn attempts per cycle, up to the configured limit. |
-| `baseSpawnCap` | 12 | Hostile mob cap around a player on night 1. |
-| `spawnCapPerNight` | 6 | Extra cap per night survived. |
-| `maxSpawnCap` | 80 | Highest mob cap. |
-| `spawnCapRadius` | 48 | Radius used to count nearby Duskward mobs. |
+| `baseSpawnCap` | 12 | Nearby mob cap for waves on night 1. |
+| `spawnCapPerNight` | 6 | Increase in the cap for each night survived. |
+| `maxSpawnCap` | 80 | Highest cap a wave can use. |
+| `spawnCapRadius` | 48 | Blocks added to each side of the player's bounding box when counting mobs, including above and below. Also limits the vertical distance to a spawn site on the surface or underground. |
 | `baseSpawnIntervalTicks` | 140 | Ticks between spawn cycles on night 1. |
 | `spawnIntervalStepTicks` | 15 | Fewer ticks between cycles per night survived. |
 | `minSpawnIntervalTicks` | 20 | Shortest spawn interval. |
@@ -109,6 +109,8 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `lanternTicksPerCharge` | 640 | Ticks between charge steps. A lantern only burns charge at night. |
 | `essenceCharge` | 8 | Charge one Dusk Essence adds, out of 15. |
 | `lanternWardsDarkness` | true | Charged Dawn Lanterns stop new Duskwraith hits from applying Darkness within their radius. |
+
+Before each wave, Duskward counts nearby Duskward mobs for each player. With 78 mobs and a cap of 80, the wave can add at most two for that player. Summons and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
 
 ## Install
 
