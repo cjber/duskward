@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "e081bb1c483c79b5f3e49584671015a482e85c4f0dc9206d2f6c1e8a27306fd3",
+  "input_digest": "4efea189e9fdbdf89ca4dfe5d2e6f84b5073509355f6caa1dad831d7a7faa16a",
   "digest_scheme": 4,
-  "source_commit": "4f2502b29907f5061aae44b61836c60c8eea8dd2",
+  "source_commit": "ac83083354d14e1dd032704d9e6037dc156236bd",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/51048738048",
-    "finished_at": "2026-12-22T11:49:33Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/51054444500",
+    "finished_at": "2026-12-22T12:19:09Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T11:51:16Z",
+    "reviewed_at": "2026-12-22T12:20:49Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery shows entry, building, waves, the Dawn Lantern, the Waystone and surviving until dawn."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "e7351a8f93ffadbc4612483e2e722693361ded1d778f34239c2f524afe0f154f",
+      "sha256": "c1ae7df9a172464ce4a87bae5b54b39bb2944edf85aa28902270545f7669c52c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "aa425f735d7513a64c98c33bcdf38c3700158d04fd9d5d2d72fc32bfd8f6658e",
+      "sha256": "67a9794d202909ae829af5adb8e90938804763a52b815e3c730a3324f89cce06",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "bf6cf58a92ef1b95e6c2b80b231ea85dbe09038d0de6488e5a1c9977ca500340",
+      "sha256": "5274220e65719cede271e6f69f9b139a3bf9075e3a732f9552bdb14b409254c1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "3c5fa056efaad39fa31391cb54e77ce41c62c0744e6c55990cdc53ecffa881d5",
+      "sha256": "eaea561b48b754e3b67a22349db82e6d91afa3756e1a32d2b8e2a52f7c31ea57",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "4f2109d2bd40d6d6668d88f3e7870d43a74c444ddfc281d5ce79b6174c181f25",
+      "sha256": "2d43f7894cbe056c3078d785d2ab785a9a043c50a364a3d0992ece8f6f0132ee",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "e2572d07dd2734c22216c8a22d479aa877adde9b2f707592ccc8edaec556beaf",
+      "sha256": "7574cc5bb4cd6fa728ea1c87d936784a2a6888a2402e504b5a435a7eb1c6d608",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "4e1a1d7b2dd022c8c1484fd976918f347c84c64ac610a019d77547f8b7256765",
+      "sha256": "61590fe20cddca97b9c3d1b9b6b246ecc6caec0801d2908554f9a3701d517978",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lilac flowers frame the lit stone structure on the shoreline with spires visible across the water."
+      "note": "The square Duskslate floor and tall corner pillar stand out at the water\u2019s edge, with the charged lantern in the middle."
     },
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "f5334fead49a1a815b2f2b4b4419465a4cb398c2c635a5fe558fa13581468f5e",
+      "sha256": "c2b9a89f2d7ac25fed2e0d74566c4b390f2d23413206abb5b27f2b525d176e5c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,7 +144,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two wraiths and a foreground hound stand out on the dark path. The lantern posts frame their glowing eyes."
+      "note": "The two wraiths face the camera. The hound on the right shows its teeth and bright eyes."
     },
     {
       "path": "media/icon-400.png",
