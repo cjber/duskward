@@ -683,7 +683,7 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Streak changed during the night");
     }
-    overworld.setDayTime(22900);
+    overworld.setDayTime(22700);
     player.setGameMode(GameType.SURVIVAL);
     Mob hostile =
         DuskwardSpawner.spawnMobAt(
@@ -695,8 +695,8 @@ public class DuskwardGameTests implements FabricGameTest {
     hostile.hurt(duskward.damageSources().playerAttack(player), 2.0F);
     hostile.hurt(duskward.damageSources().fall(), 1000.0F);
     DuskwardTracker.tickDuskwardLevel(duskward);
-    if (state.encounterTime(overworld.getDayTime()) != 22980) {
-      helper.fail("Expected exactly 80 ticks for the indirect kill");
+    if (state.encounterTime(overworld.getDayTime()) != 22900) {
+      helper.fail("Expected exactly 200 ticks for the indirect kill");
     }
     overworld.setDayTime(22960);
     DuskwardTracker.tickDuskwardLevel(duskward);
@@ -1463,6 +1463,141 @@ public class DuskwardGameTests implements FabricGameTest {
     duskward.setBlock(edgeLantern, Blocks.AIR.defaultBlockState(), 3);
     wraith.discard();
     helper.succeed();
+  }
+
+  @GameTest(
+      template = FabricGameTest.EMPTY_STRUCTURE,
+      batch = "duskward_wraith_walls",
+      timeoutTicks = 200)
+  public void duskwraithPassesThroughWalls(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    BlockPos cell = new BlockPos(88, 300, 88);
+    ChunkPos chunk = new ChunkPos(cell);
+    long originalTime = overworld.getDayTime();
+    duskward.setChunkForced(chunk.x, chunk.z, true);
+    overworld.setDayTime(14000);
+    fillWraithCell(duskward, cell, Blocks.STONE.defaultBlockState());
+    Villager victim = EntityType.VILLAGER.create(duskward);
+    victim.moveTo(Vec3.atBottomCenterOf(cell));
+    victim.setNoAi(true);
+    duskward.addFreshEntity(victim);
+    Mob wraith =
+        DuskwardSpawner.spawnMobAt(
+            duskward,
+            MobKind.DUSKWRAITH,
+            cell.offset(6, 0, 0),
+            1,
+            new DuskwardConfig(),
+            duskward.random);
+    wraith.setTarget(victim);
+    helper
+        .startSequence()
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                victim.getHealth() < victim.getMaxHealth(),
+                "Duskwraith did not reach the villager through the walls"))
+        .thenExecute(() -> {
+          victim.discard();
+          wraith.discard();
+          fillWraithCell(duskward, cell, Blocks.AIR.defaultBlockState());
+          overworld.setDayTime(originalTime);
+          duskward.setChunkForced(chunk.x, chunk.z, false);
+        })
+        .thenSucceed();
+  }
+
+  /** Surrounds a two-block-high space with the given block on every side. */
+  private static void fillWraithCell(ServerLevel level, BlockPos cell, BlockState wall) {
+    for (BlockPos pos : BlockPos.betweenClosed(cell.offset(-1, -1, -1), cell.offset(1, 2, 1))) {
+      boolean interior = pos.equals(cell) || pos.equals(cell.above());
+      level.setBlockAndUpdate(pos, interior ? Blocks.AIR.defaultBlockState() : wall);
+    }
+  }
+
+  @GameTest(
+      template = FabricGameTest.EMPTY_STRUCTURE,
+      batch = "duskward_idle_wraith",
+      timeoutTicks = 2000)
+  public void idlePlayerIsFoundByDuskwraith(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    DuskwardConfig config = DuskwardConfig.active();
+    int originalIdle = config.idleWraithTicks;
+    int originalKill = config.killProgressTicks;
+    int originalInterval = config.baseSpawnIntervalTicks;
+    int originalRadius = config.spawnMaxRadius;
+    long originalTime = overworld.getDayTime();
+    BlockPos surface = DuskwardPortalHelper.ensureArrival(overworld.getServer());
+    ChunkPos chunk = new ChunkPos(surface);
+    duskward.setChunkForced(chunk.x, chunk.z, true);
+    overworld.setDayTime(1000);
+    FabricDimensions.teleport(
+        player,
+        duskward,
+        new PortalInfo(Vec3.atBottomCenterOf(surface.above()), Vec3.ZERO, 0.0F, 0.0F));
+    helper
+        .startSequence()
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                duskward.isPositionEntityTicking(surface), "Arrival chunk is not ticking"))
+        .thenExecute(() -> {
+          try {
+            player.setGameMode(GameType.SURVIVAL);
+            config.idleWraithTicks = 20;
+            config.killProgressTicks = 0;
+            config.baseSpawnIntervalTicks = 24000;
+            config.spawnMaxRadius = 8;
+            DuskwardTracker.tickDuskwardLevel(duskward);
+            overworld.setDayTime(14000);
+            assertWraithsAfter(helper, duskward, player, 19, 0);
+            assertWraithsAfter(helper, duskward, player, 1, 1);
+            assertWraithsAfter(helper, duskward, player, 19, 1);
+            Mob hostile =
+                DuskwardSpawner.spawnMobAt(
+                    duskward,
+                    MobKind.ZOMBIE,
+                    surface.offset(1, 1, 1),
+                    1,
+                    config,
+                    duskward.random);
+            hostile.hurt(duskward.damageSources().playerAttack(player), 1000.0F);
+            assertWraithsAfter(helper, duskward, player, 19, 1);
+            assertWraithsAfter(helper, duskward, player, 1, 2);
+            config.idleWraithTicks = 0;
+            assertWraithsAfter(helper, duskward, player, 40, 2);
+          } finally {
+            DuskwardSpawner.clearAll(duskward);
+            config.idleWraithTicks = originalIdle;
+            config.killProgressTicks = originalKill;
+            config.baseSpawnIntervalTicks = originalInterval;
+            config.spawnMaxRadius = originalRadius;
+            overworld.setDayTime(originalTime);
+            duskward.setChunkForced(chunk.x, chunk.z, false);
+            player.setGameMode(GameType.SPECTATOR);
+            DuskwardTracker.tickServer(overworld.getServer());
+            overworld.getServer().getPlayerList().remove(player);
+          }
+        })
+        .thenSucceed();
+  }
+
+  private static void assertWraithsAfter(
+      GameTestHelper helper, ServerLevel level, ServerPlayer player, int ticks, int expected) {
+    for (int tick = 0; tick < ticks; tick++) {
+      DuskwardTracker.tickDuskwardLevel(level);
+    }
+    int found =
+        level
+            .getEntitiesOfClass(
+                DuskwraithEntity.class,
+                player.getBoundingBox().inflate(16.0),
+                wraith -> wraith.getTarget() == player)
+            .size();
+    helper.assertTrue(
+        found == expected,
+        "Expected " + expected + " Duskwraiths hunting the idle player, found " + found);
   }
 
   private static void assertHitDarkness(

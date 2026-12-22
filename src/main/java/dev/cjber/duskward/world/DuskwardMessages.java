@@ -33,6 +33,10 @@ public final class DuskwardMessages {
     return Component.translatable("message.duskward.blocked");
   }
 
+  static Component idleWraith() {
+    return Component.translatable("message.duskward.idle_wraith");
+  }
+
   public static Component status(boolean inside, boolean activeNight, int nights, int best) {
     String key;
     if (inside) {

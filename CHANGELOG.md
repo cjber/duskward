@@ -6,7 +6,9 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Changed
 
-- Each hostile you kill takes four seconds off the Duskward night instead of two. An existing `config/duskward.json` keeps its saved value, so set `killProgressTicks` to 80 there to get the change.
+- Each hostile you kill takes ten seconds off the Duskward night instead of two. An existing `config/duskward.json` keeps its saved value, so set `killProgressTicks` to 200 there to get the change.
+- Duskwraiths glide straight through blocks to reach you, so a sealed shelter no longer keeps them out. They cannot hit you from the other side of a wall.
+- Go 45 seconds of any night without a kill and a Duskwraith comes for you, then another every 45 seconds until you kill again. Set `idleWraithTicks` to change the wait, or to 0 to turn it off.
 
 ### Added
 

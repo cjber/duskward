@@ -23,7 +23,8 @@ public final class DuskwardConfig {
 
   public int portalWaitTicks = 60;
   public int portalCooldownTicks = 100;
-  public int killProgressTicks = 80;
+  public int killProgressTicks = 200;
+  public int idleWraithTicks = 900;
   public int baseSpawnCap = 12;
   public int spawnCapPerNight = 6;
   public int maxSpawnCap = 80;
@@ -97,6 +98,7 @@ public final class DuskwardConfig {
     portalWaitTicks = clamp(portalWaitTicks, 1, 600);
     portalCooldownTicks = clamp(portalCooldownTicks, 0, 1200);
     killProgressTicks = clamp(killProgressTicks, 0, 10000);
+    idleWraithTicks = clamp(idleWraithTicks, 0, 24000);
     baseSpawnCap = clamp(baseSpawnCap, 0, 200);
     spawnCapPerNight = clamp(spawnCapPerNight, 0, 100);
     maxSpawnCap = clamp(maxSpawnCap, baseSpawnCap, 500);
