@@ -31,6 +31,7 @@
   "block.duskward.dawn_lantern": "Dawn Lantern",
   "item.duskward.dusk_essence": "Dusk Essence",
   "entity.duskward.duskwraith": "Duskwraith",
+  "tooltip.duskward.lantern_charge": "Charge: %s of %s",
   "message.duskward.lantern_charge": "Dawn Lantern charge: %s of %s",
   "advancements.duskward.keep_the_dark_out.title": "Keep the Dark Out",
   "advancements.duskward.keep_the_dark_out.description": "Hold a Dawn Lantern, made from Dusk Essence.",
