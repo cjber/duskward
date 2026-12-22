@@ -755,14 +755,7 @@ public class DuskwardGameTests implements FabricGameTest {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos floor = new BlockPos(8, 179, 8);
     var chunk = new net.minecraft.world.level.ChunkPos(floor);
-    // Accelerated GameTests tick entities before normal chunk loading catches up, so load the two
-    // surrounding chunk rings synchronously first.
-    for (int dx = -2; dx <= 2; dx++) {
-      for (int dz = -2; dz <= 2; dz++) {
-        duskward.getChunk(chunk.x + dx, chunk.z + dz);
-      }
-    }
-    boolean forced = duskward.setChunkForced(chunk.x, chunk.z, true);
+    boolean forced = forceTickingChunk(duskward, chunk);
     helper
         .startSequence()
         .thenWaitUntil(() ->
@@ -1476,7 +1469,7 @@ public class DuskwardGameTests implements FabricGameTest {
     BlockPos cell = new BlockPos(88, 300, 88);
     ChunkPos chunk = new ChunkPos(cell);
     long originalTime = overworld.getDayTime();
-    duskward.setChunkForced(chunk.x, chunk.z, true);
+    forceTickingChunk(duskward, chunk);
     overworld.setDayTime(14000);
     fillWraithCell(duskward, cell, Blocks.STONE.defaultBlockState());
     Villager victim = EntityType.VILLAGER.create(duskward);
@@ -1519,7 +1512,7 @@ public class DuskwardGameTests implements FabricGameTest {
     long originalTime = overworld.getDayTime();
     config.idleWraithTicks = 0;
     config.baseSpawnIntervalTicks = 24000;
-    duskward.setChunkForced(chunk.x, chunk.z, true);
+    forceTickingChunk(duskward, chunk);
     overworld.setDayTime(14000);
     fillWraithCell(duskward, cell, Blocks.STONE.defaultBlockState());
     ServerPlayer hider = helper.makeMockServerPlayerInLevel();
@@ -1586,6 +1579,12 @@ public class DuskwardGameTests implements FabricGameTest {
     player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 24000, 4));
   }
 
+  /** Ticks outrun world generation here, so the neighbours a ticking chunk needs load up front. */
+  private static boolean forceTickingChunk(ServerLevel level, ChunkPos chunk) {
+    ChunkPos.rangeClosed(chunk, 2).forEach(pos -> level.getChunk(pos.x, pos.z));
+    return level.setChunkForced(chunk.x, chunk.z, true);
+  }
+
   /** Surrounds a two-block-high space with the given block on every side. */
   private static void fillWraithCell(ServerLevel level, BlockPos cell, BlockState wall) {
     for (BlockPos pos : BlockPos.betweenClosed(cell.offset(-1, -1, -1), cell.offset(1, 2, 1))) {
@@ -1610,7 +1609,7 @@ public class DuskwardGameTests implements FabricGameTest {
     long originalTime = overworld.getDayTime();
     BlockPos surface = DuskwardPortalHelper.ensureArrival(overworld.getServer());
     ChunkPos chunk = new ChunkPos(surface);
-    duskward.setChunkForced(chunk.x, chunk.z, true);
+    forceTickingChunk(duskward, chunk);
     overworld.setDayTime(1000);
     FabricDimensions.teleport(
         player,
