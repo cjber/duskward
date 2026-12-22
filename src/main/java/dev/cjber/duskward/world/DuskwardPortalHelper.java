@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -45,7 +46,9 @@ public final class DuskwardPortalHelper {
           ModBlocks.DUSKWARD_PORTAL.defaultBlockState().setValue(DuskwardPortalBlock.AXIS, axis);
       for (int dx = 0; dx < frame.width(); dx++) {
         for (int dy = 0; dy < frame.height(); dy++) {
-          level.setBlockAndUpdate(frame.pos(dx, dy), portal);
+          // As in vanilla, no shape updates until the pane is full, or a gap would put it out.
+          level.setBlock(
+              frame.pos(dx, dy), portal, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
       }
       level.playSound(

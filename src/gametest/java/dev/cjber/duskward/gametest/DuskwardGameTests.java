@@ -60,6 +60,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WallSide;
@@ -220,6 +221,23 @@ public class DuskwardGameTests implements FabricGameTest {
       }
       assertPortalState(helper, origin, axis, true, "Portal missing after relighting");
     }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
+  public void portalFillsFrameHoldingTallSeagrass(GameTestHelper helper) {
+    BlockPos origin = new BlockPos(2, 2, 5);
+    clearPortalTestArea(helper);
+    buildPortalFrame(helper, origin, Direction.Axis.X);
+    DoublePlantBlock.placeAt(
+        helper.getLevel(),
+        Blocks.TALL_SEAGRASS.defaultBlockState(),
+        portalPos(helper, origin, Direction.Axis.X, 0, 0),
+        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    if (!lightPortal(helper, origin, Direction.Axis.X)) {
+      helper.fail("Frame holding tall seagrass did not light");
+    }
+    assertPortalState(helper, origin, Direction.Axis.X, true, "Seagrass left a gap in the portal");
     helper.succeed();
   }
 

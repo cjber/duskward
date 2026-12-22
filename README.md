@@ -23,7 +23,7 @@ A Waystone on the Gloam at dusk, with Duskblooms underfoot and Spires on the hor
 
 ## Light a portal
 
-Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame.
+Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame. Mining a side, top or bottom block of the frame puts the portal out, including the return portal, so keep a Night Ember with you to light it again.
 
 ## Build with Duskslate
 
