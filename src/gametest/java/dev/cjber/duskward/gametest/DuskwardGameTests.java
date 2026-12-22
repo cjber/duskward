@@ -705,10 +705,10 @@ public class DuskwardGameTests implements FabricGameTest {
     BlockPos left = helper.absolutePos(new BlockPos(1, 2, 2));
     BlockPos middle = helper.absolutePos(new BlockPos(2, 2, 2));
     BlockPos right = helper.absolutePos(new BlockPos(3, 2, 2));
-    level.setBlockAndUpdate(left, Blocks.COBBLESTONE_WALL.defaultBlockState());
     level.setBlockAndUpdate(right, ModBlocks.DUSKSLATE_WALL.defaultBlockState());
     level.setBlockAndUpdate(middle, ModBlocks.DUSKSLATE_WALL.defaultBlockState());
-    if (level.getBlockState(left).getValue(WallBlock.EAST_WALL) == WallSide.NONE
+    level.setBlockAndUpdate(left, Blocks.COBBLESTONE_WALL.defaultBlockState());
+    if (level.getBlockState(middle).getValue(WallBlock.WEST_WALL) == WallSide.NONE
         || level.getBlockState(right).getValue(WallBlock.WEST_WALL) == WallSide.NONE) {
       helper.fail("Duskslate walls did not connect to adjacent walls");
     }
