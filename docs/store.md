@@ -28,7 +28,7 @@ A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset,
 
 ## Every night is worse
 
-Each hostile you kill in survival or adventure takes two seconds off the night for everyone in the Duskward, and the killer sees the time saved in the action bar. The sky keeps its usual schedule. Duskslate lines the caves beneath the turf. Underground, enemies can appear on nearby cave floors.
+Each hostile you kill in survival or adventure takes four seconds off the night for everyone in the Duskward, and the killer sees the time saved in the action bar. The sky keeps its usual schedule. Duskslate lines the caves beneath the turf. Underground, enemies can appear on nearby cave floors.
 
 Nothing hostile spawns during the day, and dawn clears every mob left from the night. Each night you survive from dusk to dawn adds one to your streak, and a higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited. If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn. Leaving the dimension or dying resets the streak, and `/duskward status` shows your streak and best streak. It shows the current night during a Duskward encounter and the next night otherwise.
 

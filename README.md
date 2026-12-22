@@ -35,7 +35,7 @@ A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset,
 
 ## Every night is worse
 
-Each hostile you kill in survival or adventure takes two seconds off the night for everyone in the Duskward, and the killer sees the time saved in the action bar. The sky keeps its usual schedule. Duskslate lines the caves beneath the turf. Underground, enemies can appear on nearby cave floors.
+Each hostile you kill in survival or adventure takes four seconds off the night for everyone in the Duskward, and the killer sees the time saved in the action bar. The sky keeps its usual schedule. Duskslate lines the caves beneath the turf. Underground, enemies can appear on nearby cave floors.
 
 Nothing hostile spawns during the day, and dawn clears every mob left from the night. Each night you survive from dusk to dawn adds one to your streak, and a higher streak makes the next night worse: mobs spawn faster and in larger numbers, with more health and damage and better gear. Players who arrive after nightfall are not credited. If you disconnect while the server keeps running, you keep your streak but earn no credit for that night, even if you reconnect before dawn. Spectators do not trigger waves, and spending even one game tick in Spectator forfeits credit for that night while keeping previously completed nights. Leaving the dimension or dying resets the streak. Use `/duskward` or `/duskward status` to check your streak and personal best. Both commands show the current night during a Duskward encounter and the next night otherwise.
 
@@ -85,7 +85,7 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 |---|---|---|
 | `portalWaitTicks` | 60 | Ticks standing in a portal before travelling. |
 | `portalCooldownTicks` | 100 | Ticks before the same entity can use a portal again. |
-| `killProgressTicks` | 40 | Night ticks saved per hostile kill. Set to 0 to disable. |
+| `killProgressTicks` | 80 | Night ticks saved per hostile kill. Set to 0 to disable. |
 | `extraSpawnsPerCycle` | 1 | Extra spawn attempts per cycle, up to the configured limit. |
 | `baseSpawnCap` | 12 | Nearby mob cap for waves on night 1. |
 | `spawnCapPerNight` | 6 | Increase in the cap for each night survived. |

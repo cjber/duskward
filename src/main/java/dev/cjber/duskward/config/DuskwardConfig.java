@@ -23,7 +23,7 @@ public final class DuskwardConfig {
 
   public int portalWaitTicks = 60;
   public int portalCooldownTicks = 100;
-  public int killProgressTicks = 40;
+  public int killProgressTicks = 80;
   public int baseSpawnCap = 12;
   public int spawnCapPerNight = 6;
   public int maxSpawnCap = 80;

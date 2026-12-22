@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- Each hostile you kill takes four seconds off the Duskward night instead of two. An existing `config/duskward.json` keeps its saved value, so set `killProgressTicks` to 80 there to get the change.
+
 ### Added
 
 - `/duskward` also shows your streak and best streak, matching `/duskward status`.

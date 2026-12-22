@@ -683,7 +683,7 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Streak changed during the night");
     }
-    overworld.setDayTime(22950);
+    overworld.setDayTime(22900);
     player.setGameMode(GameType.SURVIVAL);
     Mob hostile =
         DuskwardSpawner.spawnMobAt(
@@ -695,8 +695,8 @@ public class DuskwardGameTests implements FabricGameTest {
     hostile.hurt(duskward.damageSources().playerAttack(player), 2.0F);
     hostile.hurt(duskward.damageSources().fall(), 1000.0F);
     DuskwardTracker.tickDuskwardLevel(duskward);
-    if (state.encounterTime(overworld.getDayTime()) != 22990) {
-      helper.fail("Expected exactly 40 ticks for the indirect kill");
+    if (state.encounterTime(overworld.getDayTime()) != 22980) {
+      helper.fail("Expected exactly 80 ticks for the indirect kill");
     }
     overworld.setDayTime(22960);
     DuskwardTracker.tickDuskwardLevel(duskward);
