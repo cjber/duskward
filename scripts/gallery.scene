@@ -323,7 +323,7 @@ wait 5
 hud on
 clear
 dawn 23350
-wait 20
+wait 50
 shot duskward-dawn
 hud off
 gamemode spectator @a
