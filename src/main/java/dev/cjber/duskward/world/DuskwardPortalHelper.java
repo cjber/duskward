@@ -42,15 +42,7 @@ public final class DuskwardPortalHelper {
       if (frame == null) {
         continue;
       }
-      BlockState portal =
-          ModBlocks.DUSKWARD_PORTAL.defaultBlockState().setValue(DuskwardPortalBlock.AXIS, axis);
-      for (int dx = 0; dx < frame.width(); dx++) {
-        for (int dy = 0; dy < frame.height(); dy++) {
-          // As in vanilla, no shape updates until the pane is full, or a gap would put it out.
-          level.setBlock(
-              frame.pos(dx, dy), portal, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        }
-      }
+      fillPane(level, frame);
       level.playSound(
           null,
           clicked,
@@ -61,6 +53,19 @@ public final class DuskwardPortalHelper {
       return true;
     }
     return false;
+  }
+
+  private static void fillPane(Level level, PortalFrame frame) {
+    BlockState portal =
+        ModBlocks.DUSKWARD_PORTAL
+            .defaultBlockState()
+            .setValue(DuskwardPortalBlock.AXIS, frame.axis());
+    for (int dx = 0; dx < frame.width(); dx++) {
+      for (int dy = 0; dy < frame.height(); dy++) {
+        // As in vanilla, no shape updates until the pane is full, or a gap would put it out.
+        level.setBlock(frame.pos(dx, dy), portal, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+      }
+    }
   }
 
   private static PortalFrame findFrame(Level level, BlockPos clicked, Direction.Axis axis) {
@@ -172,26 +177,30 @@ public final class DuskwardPortalHelper {
     }
     for (int dx = -2; dx <= 2; dx++) {
       for (int dz = -2; dz <= 2; dz++) {
-        level.setBlockAndUpdate(surface.offset(dx, 0, dz), Blocks.OBSIDIAN.defaultBlockState());
+        Block floor = dz == -2 && dx >= -1 ? ModBlocks.DUSKSLATE : Blocks.OBSIDIAN;
+        replace(level, surface.offset(dx, 0, dz), floor, !clear);
       }
     }
-    for (int dx = -1; dx <= 2; dx++) {
-      level.setBlockAndUpdate(surface.offset(dx, 0, -2), ModBlocks.DUSKSLATE.defaultBlockState());
-      level.setBlockAndUpdate(surface.offset(dx, 4, -2), ModBlocks.DUSKSLATE.defaultBlockState());
-    }
-    for (int dy = 1; dy <= 3; dy++) {
-      level.setBlockAndUpdate(surface.offset(-1, dy, -2), ModBlocks.DUSKSLATE.defaultBlockState());
-      level.setBlockAndUpdate(surface.offset(2, dy, -2), ModBlocks.DUSKSLATE.defaultBlockState());
-    }
-    BlockState portal =
-        ModBlocks.DUSKWARD_PORTAL
-            .defaultBlockState()
-            .setValue(DuskwardPortalBlock.AXIS, Direction.Axis.X);
-    for (int dx = 0; dx <= 1; dx++) {
-      for (int dy = 1; dy <= 3; dy++) {
-        level.setBlockAndUpdate(surface.offset(dx, dy, -2), portal);
+    PortalFrame frame =
+        new PortalFrame(
+            Direction.Axis.X, surface.getZ() - 2, surface.getX(), surface.getY() + 1, 2, 3);
+    for (int dx = -1; dx <= frame.width(); dx++) {
+      for (int dy = 0; dy <= frame.height(); dy++) {
+        boolean pane = dx >= 0 && dx < frame.width() && dy < frame.height();
+        replace(level, frame.pos(dx, dy), pane ? Blocks.AIR : ModBlocks.DUSKSLATE, !clear);
       }
     }
+    fillPane(level, frame);
+  }
+
+  private static void replace(ServerLevel level, BlockPos pos, Block block, boolean drop) {
+    if (level.getBlockState(pos).is(block)) {
+      return;
+    }
+    if (drop) {
+      level.destroyBlock(pos, true);
+    }
+    level.setBlockAndUpdate(pos, block.defaultBlockState());
   }
 
   /** Sends an entity between the Duskward and the dimension it came from. */

@@ -60,9 +60,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ProtoChunk;
@@ -70,6 +72,7 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -315,12 +318,34 @@ public class DuskwardGameTests implements FabricGameTest {
           }
         }
       }
+      // Blocks left in the dark pane and on the floor: a door breaks as its lower half is replaced.
+      BlockState door = Blocks.OAK_DOOR.defaultBlockState();
+      duskward.setBlock(surface.offset(1, 1, -2), door, Block.UPDATE_KNOWN_SHAPE);
+      duskward.setBlock(
+          surface.offset(1, 2, -2),
+          door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER),
+          Block.UPDATE_KNOWN_SHAPE);
+      duskward.setBlockAndUpdate(surface.offset(2, 0, 2), Blocks.GOLD_BLOCK.defaultBlockState());
+      AABB platform = new AABB(surface).inflate(6);
+      duskward.getEntitiesOfClass(ItemEntity.class, platform).forEach(Entity::discard);
       BlockPos restored = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
       if (!surface.equals(restored)) {
         helper.fail("Arrival moved when its portal was restored");
       }
       assertArrivalFrame(helper, duskward, surface);
+      List<Item> drops =
+          duskward.getEntitiesOfClass(ItemEntity.class, platform).stream()
+              .map(drop -> drop.getItem().getItem())
+              .toList();
+      if (drops.size() != 2
+          || !drops.contains(Items.OAK_DOOR)
+          || !drops.contains(Items.GOLD_BLOCK)) {
+        helper.fail("Restoring the arrival portal should drop a door and a gold block: " + drops);
+      }
     } finally {
+      duskward
+          .getEntitiesOfClass(ItemEntity.class, new AABB(surface).inflate(6))
+          .forEach(Entity::discard);
       DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     }
     helper.succeed();
