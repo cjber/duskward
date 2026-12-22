@@ -1,8 +1,11 @@
 package dev.cjber.duskward.logic;
 
 import dev.cjber.duskward.config.DuskwardConfig;
+import dev.cjber.duskward.logic.Escalation.MobGroup;
 import dev.cjber.duskward.logic.Escalation.MobKind;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -130,6 +133,38 @@ class EscalationTest {
     Assertions.assertEquals(0.0F, Escalation.equipmentChance(1));
     Assertions.assertTrue(Escalation.equipmentChance(2) > 0.0F);
     Assertions.assertEquals(0.85F, Escalation.equipmentChance(50), 1.0E-6);
+  }
+
+  @Test
+  void spawnPoolDropsOnlyTheGroupsAtTheirLimit() {
+    DuskwardConfig config = config();
+    int ranged = config.maxNearbyRanged;
+    int wraiths = config.maxNearbyWraiths;
+    Assertions.assertEquals(
+        Escalation.spawnPool(11), Escalation.spawnPool(11, ranged - 1, wraiths - 1, config));
+    Assertions.assertEquals(
+        Set.of(MobGroup.MELEE, MobGroup.WRAITH),
+        groups(Escalation.spawnPool(11, ranged, 0, config)));
+    Assertions.assertEquals(
+        Set.of(MobGroup.MELEE, MobGroup.RANGED),
+        groups(Escalation.spawnPool(11, 0, wraiths, config)));
+    Assertions.assertEquals(
+        Set.of(MobGroup.MELEE), groups(Escalation.spawnPool(11, ranged + 1, wraiths + 1, config)));
+  }
+
+  private static Set<MobGroup> groups(List<MobKind> pool) {
+    return pool.stream().map(MobKind::group).collect(Collectors.toSet());
+  }
+
+  @Test
+  void idleWraithVisitGrowsUpToTheMobCap() {
+    DuskwardConfig config = config();
+    int cap = Escalation.mobCap(1, config);
+    Assertions.assertEquals(1, Escalation.idleWraithsForVisit(1, 1, 0, config));
+    Assertions.assertEquals(3, Escalation.idleWraithsForVisit(3, 1, 0, config));
+    Assertions.assertEquals(3, Escalation.idleWraithsForVisit(1, 7, 0, config));
+    Assertions.assertEquals(2, Escalation.idleWraithsForVisit(3, 1, cap - 2, config));
+    Assertions.assertEquals(1, Escalation.idleWraithsForVisit(3, 1, cap + 4, config));
   }
 
   @Test

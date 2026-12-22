@@ -8,7 +8,9 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 - Each hostile you kill takes ten seconds off the Duskward night instead of two. An existing `config/duskward.json` keeps its saved value, so set `killProgressTicks` to 200 there to get the change.
 - Duskwraiths glide straight through blocks to reach you, so a sealed shelter no longer hides you or keeps them out. They cannot hit you from the other side of a wall.
-- Go 45 seconds of any night without a kill and a Duskwraith comes for you, then another every 45 seconds until you kill again. Set `idleWraithTicks` to change the wait, or to 0 to turn it off.
+- Go 45 seconds of any night without a kill and a Duskwraith comes for you, then two, then three, one more every 45 seconds, and later nights send bigger groups, up to the night's mob cap. Killing them neither shortens the night nor calls them off: only hunting something else does. Set `idleWraithTicks` to change the wait, or to 0 to turn it off.
+- Each night adds 5% to mob health instead of 15%, and 0.25 attack damage instead of 0.5, so late nights bring more kills. An existing `config/duskward.json` keeps its saved values: set `healthPerNight` to 0.05 and `damagePerNight` to 0.25 there to get the change.
+- Waves keep at most three ranged mobs and three Duskwraiths near a player at a time and send other mobs for the rest. Change the limits with `maxNearbyRanged` and `maxNearbyWraiths`.
 
 ### Added
 

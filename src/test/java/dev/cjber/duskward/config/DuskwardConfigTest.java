@@ -49,6 +49,8 @@ class DuskwardConfigTest {
     config.idleWraithTicks = 30000;
     config.baseSpawnCap = 500;
     config.maxSpawnCap = 10;
+    config.maxNearbyRanged = -1;
+    config.maxNearbyWraiths = 500;
     config.healthPerNight = Double.NaN;
     config.damagePerNight = -5.0;
     config.spawnMinRadius = 70;
@@ -62,7 +64,9 @@ class DuskwardConfigTest {
     Assertions.assertEquals(24000, config.idleWraithTicks);
     Assertions.assertEquals(200, config.baseSpawnCap);
     Assertions.assertEquals(config.baseSpawnCap, config.maxSpawnCap);
-    Assertions.assertEquals(0.15, config.healthPerNight, 1.0E-9);
+    Assertions.assertEquals(0, config.maxNearbyRanged);
+    Assertions.assertEquals(200, config.maxNearbyWraiths);
+    Assertions.assertEquals(0.05, config.healthPerNight, 1.0E-9);
     Assertions.assertEquals(0.0, config.damagePerNight, 1.0E-9);
     Assertions.assertEquals(64, config.spawnMinRadius);
     Assertions.assertEquals(64, config.spawnMaxRadius);

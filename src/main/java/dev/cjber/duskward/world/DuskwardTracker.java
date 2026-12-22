@@ -38,7 +38,7 @@ public final class DuskwardTracker {
   private static final Map<UUID, Integer> PENDING_HUNT_TICKS = new HashMap<>();
   private static final Map<ResourceKey<Level>, Boolean> LAST_NIGHT = new HashMap<>();
   private static final Map<UUID, Integer> SPAWN_TIMERS = new HashMap<>();
-  private static final Map<UUID, Integer> IDLE_WRAITH_TIMERS = new HashMap<>();
+  private static final Map<UUID, IdleWraith> IDLE_WRAITHS = new HashMap<>();
   private static final Set<Mob> PENDING_DISCARD = new HashSet<>();
   private static DuskwardConfig config = new DuskwardConfig();
 
@@ -76,7 +76,7 @@ public final class DuskwardTracker {
     PENDING_HUNT_TICKS.clear();
     LAST_NIGHT.clear();
     SPAWN_TIMERS.clear();
-    IDLE_WRAITH_TIMERS.clear();
+    IDLE_WRAITHS.clear();
     PENDING_DISCARD.clear();
     DuskwardHud.clearAll();
   }
@@ -88,11 +88,12 @@ public final class DuskwardTracker {
       return;
     }
     if (mob instanceof Enemy
+        && !mob.getTags().contains(DuskwardSpawner.IDLE_WRAITH_TAG)
         && mob.getKillCredit() instanceof ServerPlayer player
         && player.level() == level
         && player.isAlive()
         && player.gameMode.getGameModeForPlayer().isSurvival()) {
-      IDLE_WRAITH_TIMERS.put(player.getUUID(), 0);
+      IDLE_WRAITHS.remove(player.getUUID());
       int saved =
           DuskwardState.get(level.getServer())
               .recordKill(level.getDayTime(), config.killProgressTicks);
@@ -183,7 +184,7 @@ public final class DuskwardTracker {
   }
 
   private static void announceNightfall(ServerLevel level, DuskwardState state) {
-    IDLE_WRAITH_TIMERS.clear();
+    IDLE_WRAITHS.clear();
     List<ServerPlayer> players = playersIn(level);
     List<UUID> participants = new ArrayList<>();
     for (ServerPlayer player : players) {
@@ -197,7 +198,7 @@ public final class DuskwardTracker {
   public static void handleDawn(ServerLevel level, DuskwardState state) {
     DuskwardSpawner.clearAll(level);
     SPAWN_TIMERS.clear();
-    IDLE_WRAITH_TIMERS.clear();
+    IDLE_WRAITHS.clear();
     for (ServerPlayer player : playersIn(level)) {
       if (!state.isParticipant(player.getUUID())) {
         continue;
@@ -232,12 +233,21 @@ public final class DuskwardTracker {
         DuskwardSpawner.spawnCycleForPlayer(level, player, night, config, level.random);
       }
       if (player.gameMode.getGameModeForPlayer().isSurvival()) {
-        int idle = IDLE_WRAITH_TIMERS.merge(player.getUUID(), 1, Integer::sum);
-        if (config.idleWraithTicks > 0
-            && idle >= config.idleWraithTicks
-            && DuskwardSpawner.spawnIdleWraith(level, player, night, config, level.random)
-                != null) {
-          IDLE_WRAITH_TIMERS.put(player.getUUID(), 0);
+        IdleWraith idle = IDLE_WRAITHS.computeIfAbsent(player.getUUID(), id -> new IdleWraith());
+        idle.ticks++;
+        if (config.idleWraithTicks > 0 && idle.ticks >= config.idleWraithTicks) {
+          int visit = idle.visits + 1;
+          int count =
+              Escalation.idleWraithsForVisit(
+                  visit,
+                  night,
+                  DuskwardSpawner.countNearbyWraiths(level, player, config.spawnCapRadius),
+                  config);
+          if (DuskwardSpawner.spawnIdleWraiths(level, player, night, config, level.random, count)
+              > 0) {
+            idle.ticks = 0;
+            idle.visits = visit;
+          }
         }
       }
     }
@@ -279,7 +289,7 @@ public final class DuskwardTracker {
       }
       state.removeParticipant(player.getUUID());
       SPAWN_TIMERS.remove(player.getUUID());
-      IDLE_WRAITH_TIMERS.remove(player.getUUID());
+      IDLE_WRAITHS.remove(player.getUUID());
       DuskwardHud.remove(player);
     }
   }
@@ -341,6 +351,11 @@ public final class DuskwardTracker {
 
   public static boolean isInDuskward(ServerPlayer player) {
     return DuskwardDimension.isDuskward(player.level());
+  }
+
+  private static final class IdleWraith {
+    int ticks;
+    int visits;
   }
 
   private static final class PendingPortal {
