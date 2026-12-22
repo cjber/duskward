@@ -57,11 +57,13 @@ From night 2 the Gloamhound hunts in the open. It is faster than you on foot and
 
 ![A Duskwraith, a hooded spectre with glowing eyes, on a Duskslate path with another Duskwraith and Gloamhounds behind it](docs/screenshots/duskward-wraith.png)
 
-A Duskwraith on night 6 with Gloamhounds close by. Each hit it lands blinds you with Darkness.
+A Duskwraith on night 6 with Gloamhounds close by.
 
 ## Hold the line with the Dawn Lantern
 
-Craft a Dawn Lantern from a lantern, a block of Duskslate and two Dusk Essence. Right-click it with essence to charge it, up to 15 charges. While it holds a charge it glows, no Duskward mob spawns within 12 blocks, and new Duskwraith hits inside its ward do not blind you. It burns one charge for every 32 seconds of night, so a full lantern lasts about one night. Right-click with an empty hand to read its charge. A lantern you mine keeps its charge for when you place it again. Chain a few around a base and you can last far longer than the streak would otherwise allow.
+Craft a Dawn Lantern from a lantern, a block of Duskslate and two Dusk Essence. Right-click it with essence to charge it, up to 15 charges. A full lantern lasts about one night, burning one charge every 32 seconds of night. Right-click with an empty hand to read its charge. A lantern you mine keeps its charge.
+
+A charged lantern glows and protects a 25 by 25 square centered on it by default. The ward reaches six blocks above and below the lantern. In a tall base, place lanterns on multiple floors. Duskward waves cannot spawn mobs inside the ward, but enemies can walk in and attack. Duskwraith hits cannot inflict Darkness while you stand inside.
 
 ![A charged Dawn Lantern on a Duskslate pillar in the Duskward night, with a Dusk Essence in a frame beside it and a Duskwraith standing nearby](docs/screenshots/duskward-lantern.png)
 
@@ -105,10 +107,10 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `bonusDropBaseChance` | 0.08 | Chance of a bonus amethyst shard on night 1. |
 | `bonusDropChancePerNight` | 0.04 | Added drop chance per night. |
 | `bonusDropMaxChance` | 0.50 | Drop chance cap. |
-| `lanternRadius` | 12 | Blocks around a charged Dawn Lantern where no Duskward mob spawns. |
+| `lanternRadius` | 12 | Blocks the ward extends north, south, east and west from the lantern, including the corners. Its vertical reach stays at six blocks above and below. |
 | `lanternTicksPerCharge` | 640 | Ticks between charge steps. A lantern only burns charge at night. |
 | `essenceCharge` | 8 | Charge one Dusk Essence adds, out of 15. |
-| `lanternWardsDarkness` | true | Charged Dawn Lanterns stop new Duskwraith hits from applying Darkness within their radius. |
+| `lanternWardsDarkness` | true | Prevents new Duskwraith hits from applying Darkness to players inside the ward. |
 
 Before each wave, Duskward counts nearby Duskward mobs for each player. With 78 mobs and a cap of 80, the wave makes at most two spawn attempts for that player. Riders, summoned enemies and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
 
