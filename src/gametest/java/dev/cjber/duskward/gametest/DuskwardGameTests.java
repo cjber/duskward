@@ -488,6 +488,12 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getNights(player.getUUID()) != 1) {
       helper.fail("Survived night did not raise streak: " + state.getNights(player.getUUID()));
     }
+    var commands = overworld.getServer().getCommands();
+    var source = player.createCommandSourceStack();
+    if (commands.performPrefixedCommand(source, "duskward") != 1
+        || commands.performPrefixedCommand(source, "duskward status") != 1) {
+      helper.fail("Both status commands should return one survived night");
+    }
     DuskwardTracker.tickServer(helper.getLevel().getServer());
     if (state.getNights(player.getUUID()) != 1) {
       helper.fail("Streak reset while still in the Duskward");
@@ -528,6 +534,13 @@ public class DuskwardGameTests implements FabricGameTest {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos floor = new BlockPos(8, 179, 8);
     var chunk = new net.minecraft.world.level.ChunkPos(floor);
+    // Accelerated GameTests tick entities before normal chunk loading catches up, so load the two
+    // surrounding chunk rings synchronously first.
+    for (int dx = -2; dx <= 2; dx++) {
+      for (int dz = -2; dz <= 2; dz++) {
+        duskward.getChunk(chunk.x + dx, chunk.z + dz);
+      }
+    }
     boolean forced = duskward.setChunkForced(chunk.x, chunk.z, true);
     helper
         .startSequence()
