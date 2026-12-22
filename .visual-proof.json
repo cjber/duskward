@@ -1,26 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "da14a82a8a8c6bea19418067ce0ded33697a8ccc2cb7ab5b39b929d6dfe80a52",
-  "source_commit": "032534bb506d06a96da398b66ca13710307bc7a3",
+  "input_digest": "e051ec2e6702cdaa953526001ede399bc50391f5d054379aa769892478b2fc63",
+  "digest_scheme": 4,
+  "source_commit": "71d2b454a71f87376d8d5ff318e366f64ac7eeaa",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/51016010951",
-    "finished_at": "2026-12-22T09:02:41Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/51043103532",
+    "finished_at": "2026-12-22T11:20:48Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T09:04:21Z",
+    "reviewed_at": "2026-12-22T11:21:41Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The eight captures follow portal entry, terrain and building materials, escalating enemy waves, lantern defense and the first dawn reward."
+      "note": "The portal, gatehouse, hostile waves, lantern, shoreline Waystone and first dawn show the progression from entry to survival."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "3a4e25ffce2b400d4d8c4c6f2426149aa09f44a5a6b006d4b03f9889e5951164",
+      "sha256": "556bc5186afa207fee26f3fd3f79d99abe3599677ba7c43449ca33fdfaaa4ee8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +37,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "ee02505ef53b96c3a145337a5b39ab96a12e45ccfbca0642f58a43f81f9cc4aa",
+      "sha256": "627ed3108732ac48cb1e831821472c32d45e0ed3ca841b6e52f2ba5c68d9c43f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +53,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "b402bb9abd06ffbed5939fb4199d82cf3cb79ad664ce6a320bc9d85d7bfe4cde",
+      "sha256": "843a8932a390075f7a54336d8d226affb098bd347f1ce3b3ecd4846e2e6e2a6c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +69,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "f02e19ad0adcbac42d32f8b8063a1a911a30203b54c9ebc1c287214340f994ad",
+      "sha256": "d8543ad3482e4f84dc7090f3ad709ac37b3b6217e12ca8b85ba77cbe48a96fde",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -84,7 +85,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "65cb9126caa41661467bf566456df86d42112fd6cf529f44cd94c8e26bf25cb7",
+      "sha256": "c865e810a11d121918bb50ba40758fceb9464bd00e1e6c920c4fcafb78859170",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,7 +101,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "0cc09826cb8def987fe0a3e131f8410e7bfc27876579d2bb2d148dc3ecb868a7",
+      "sha256": "f3aad4ab440b6a9d93be740aa2f31f861628082efc54e27c5fed1f7a3ff2eefa",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The purple portal framed by lanterns and the cherry tree reads clearly at thumbnail size against snowy peaks."
+      "note": "The portal and framed ember are clear against the hills, distant peaks and cherry canopy."
     },
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "f7712b0d51eebd8c6d449f73ba2a54d58cccdcff935fbf5b2902819181cfd2d2",
+      "sha256": "17c784698ec4d80dfb57ba3c540501a4111caac146ad93ff7886d652713012f5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -132,7 +133,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "294d5d968450e9a9f6cf11072f15dd411334a7635065a16b8ff94892375b8567",
+      "sha256": "f3baa8304b7749063771a65ed7dbe0effbb2a52154c479eed412eab03eb6450e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,7 +144,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two hooded wraiths and a hound face the player with clearly defined eyes on the lit path."
+      "note": "Two wraiths and a foreground hound stand out on the dark path. The lantern posts frame their glowing eyes."
     },
     {
       "path": "media/icon-400.png",
