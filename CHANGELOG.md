@@ -28,6 +28,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - The Duskward entry message fits one line and no longer overlaps the action bar during early dawn.
 - Loading a Duskward chunk with enemies during the day no longer crashes the server.
 - Peaceful difficulty stops Duskward waves from spawning enemies.
+- Corrected the guide to show how far a Dawn Lantern protects the floors above and below it.
 
 ## [1.1.0] - 2026-12-21
 
