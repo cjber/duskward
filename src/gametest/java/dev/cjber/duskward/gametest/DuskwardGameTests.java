@@ -46,9 +46,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -865,6 +867,47 @@ public class DuskwardGameTests implements FabricGameTest {
     }
     assertDone(helper, player, DuskwardAdvancements.TWO_WEEKS);
     overworld.getServer().getPlayerList().remove(player);
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_lantern")
+  public void minedDawnLanternKeepsItsCharge(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos from = helper.absolutePos(new BlockPos(1, 2, 1));
+    BlockPos floor = helper.absolutePos(new BlockPos(5, 1, 5));
+    BlockPos to = floor.above();
+    level.setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
+    Player player = helper.makeMockPlayer();
+    for (int charge : new int[] {Lantern.MAX_CHARGE, 7, 0}) {
+      BlockState placed =
+          ModBlocks.DAWN_LANTERN.defaultBlockState().setValue(DawnLanternBlock.CHARGE, charge);
+      level.setBlock(from, placed, 3);
+      List<ItemStack> drops =
+          Block.getDrops(placed, level, from, null, player, new ItemStack(Items.DIAMOND_PICKAXE));
+      level.setBlock(from, Blocks.AIR.defaultBlockState(), 3);
+      if (drops.size() != 1 || drops.get(0).getCount() != 1) {
+        helper.fail("Mining a lantern should drop exactly one, got " + drops);
+      }
+      ItemStack lantern = drops.get(0);
+      if (charge == 0
+          && !ItemStack.isSameItemSameTags(lantern, new ItemStack(ModItems.DAWN_LANTERN))) {
+        helper.fail("A spent lantern should stack with a new one, got " + lantern.getTag());
+      }
+      level.setBlock(to, Blocks.AIR.defaultBlockState(), 3);
+      player.setItemInHand(InteractionHand.MAIN_HAND, lantern);
+      lantern.useOn(
+          new UseOnContext(
+              player,
+              InteractionHand.MAIN_HAND,
+              new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
+      BlockState moved = level.getBlockState(to);
+      if (!moved.is(ModBlocks.DAWN_LANTERN) || moved.getValue(DawnLanternBlock.CHARGE) != charge) {
+        helper.fail("A lantern with charge " + charge + " was placed again as " + moved);
+      }
+      if (charge > 0 && !level.getBlockTicks().hasScheduledTick(to, ModBlocks.DAWN_LANTERN)) {
+        helper.fail("A moved lantern does not burn its charge");
+      }
+    }
     helper.succeed();
   }
 
