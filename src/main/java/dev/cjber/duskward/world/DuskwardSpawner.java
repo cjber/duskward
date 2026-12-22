@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -61,6 +62,9 @@ public final class DuskwardSpawner {
       int night,
       DuskwardConfig config,
       RandomSource random) {
+    if (level.getDifficulty() == Difficulty.PEACEFUL) {
+      return 0;
+    }
     int cap = Escalation.mobCap(night, config);
     int nearby = countNearby(level, player, config.spawnCapRadius);
     int allowed = Math.min(Escalation.spawnsPerCycle(night, config), Math.max(0, cap - nearby));
