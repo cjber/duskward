@@ -24,14 +24,14 @@ clear
 player data get entity @s Pos
 player data get entity @s Dimension
 wait 20
-shot walk-arrival
+shot duskward-portal
 clear
 player gamemode spectator
 player tp @s ~ ~35 ~ 180 70
 wait 40
 settle
 clear
-shot walk-overview
+shot duskward-waystone
 player tp @s ~ ~-35 ~ 180 10
 player gamemode survival
 wait 20
@@ -41,7 +41,7 @@ clear
 player execute if entity @e[type=duskward:gloamhound,distance=..64]
 player execute if entity @e[type=duskward:duskwraith,distance=..64]
 wait 10
-shot walk-night
+shot duskward-night
 player gamemode creative
 kill @e[type=!player]
 player setblock ~1 ~ ~ minecraft:red_bed[part=foot,facing=east]
@@ -51,10 +51,13 @@ wait 40
 clear
 use 1 0 0
 wait 15
-shot walk-bed
+shot duskward-duskslate
 wait 200
 clear
 player time query daytime
 wait 10
-shot walk-after-sleep
+shot duskward-dawn
+shot duskward-escalation
+shot duskward-lantern
+shot duskward-wraith
 stop
