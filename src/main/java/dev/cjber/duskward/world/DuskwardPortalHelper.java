@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -34,7 +35,8 @@ public final class DuskwardPortalHelper {
   private static final int MIN_HEIGHT = 3;
   private static final int MAX_HEIGHT = 5;
   private static final int SEARCH_RANGE = 512;
-  private static final int SEARCH_STEP = 16;
+  private static final int SEARCH_STEP = 32;
+  private static final int MAX_HEIGHT_SAMPLES = 1500;
   private static final int PLATFORM_CORNER = 3;
 
   private DuskwardPortalHelper() {}
@@ -138,9 +140,9 @@ public final class DuskwardPortalHelper {
   }
 
   /**
-   * Builds the arrival platform once and returns its surface block: the top platform block on the
-   * nearest land to the centre of the Duskward. An arrival already saved in the world state is kept
-   * where it is.
+   * Builds the arrival platform once and returns its surface block: the top platform block on land
+   * near the centre of the Duskward. An arrival already saved in the world state is kept where it
+   * is.
    */
   public static BlockPos ensureArrival(MinecraftServer server) {
     ServerLevel level = server.getLevel(DuskwardDimension.LEVEL_KEY);
@@ -167,26 +169,43 @@ public final class DuskwardPortalHelper {
   }
 
   /**
-   * Finds a dry arrival column, searching outward from 0,0 on a 16 block grid. The centre and the
+   * Finds a dry arrival column, searching outward from 0,0 on a 32 block grid. The centre and the
    * four platform corners must be dry, and at least half of the ring samples 12 to 22 blocks out
-   * must be dry so waves have solid ground near the player. Falls back to 0,0 when nothing suitable
-   * is within range.
+   * must be dry so waves have solid ground near the player. Skips columns whose platform would
+   * cross the world border. Gives up after 1500 height samples to bound server thread time, falling
+   * back to 0,0.
    */
   public static BlockPos findArrivalColumn(ServerLevel level, RandomState randomState) {
     ChunkGenerator generator = level.getChunkSource().getGenerator();
-    IntBinaryOperator height =
-        (x, z) -> generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
     int seaLevel = generator.getSeaLevel();
+    WorldBorder border = level.getWorldBorder();
+    int[] budget = {MAX_HEIGHT_SAMPLES};
+    IntBinaryOperator height =
+        (x, z) -> {
+          if (budget[0] <= 0) {
+            return Integer.MIN_VALUE;
+          }
+          budget[0]--;
+          return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
+        };
     int radius = SEARCH_RANGE / SEARCH_STEP;
     for (BlockPos step :
         BlockPos.spiralAround(BlockPos.ZERO, radius, Direction.WEST, Direction.NORTH)) {
+      if (budget[0] <= 0) {
+        break;
+      }
       int x = step.getX() * SEARCH_STEP;
       int z = step.getZ() * SEARCH_STEP;
-      if (isSuitable(height, seaLevel, x, z)) {
+      if (platformInsideBorder(border, x, z) && isSuitable(height, seaLevel, x, z)) {
         return new BlockPos(x, 0, z);
       }
     }
     return BlockPos.ZERO;
+  }
+
+  private static boolean platformInsideBorder(WorldBorder border, int x, int z) {
+    return border.isWithinBounds(x - PLATFORM_CORNER, z - PLATFORM_CORNER)
+        && border.isWithinBounds(x + PLATFORM_CORNER, z + PLATFORM_CORNER);
   }
 
   private static boolean isSuitable(IntBinaryOperator height, int seaLevel, int x, int z) {
@@ -202,6 +221,7 @@ public final class DuskwardPortalHelper {
       }
     }
     int dry = 0;
+    int wet = 0;
     for (int r : new int[] {12, 22}) {
       for (int dx = -1; dx <= 1; dx++) {
         for (int dz = -1; dz <= 1; dz++) {
@@ -210,11 +230,19 @@ public final class DuskwardPortalHelper {
           }
           if (height.applyAsInt(x + dx * r, z + dz * r) >= seaLevel) {
             dry++;
+            if (dry == 8) {
+              return true;
+            }
+          } else {
+            wet++;
+            if (wet > 8) {
+              return false;
+            }
           }
         }
       }
     }
-    return dry * 2 >= 16;
+    return false;
   }
 
   private static boolean arrivalIntact(ServerLevel level, BlockPos surface) {
