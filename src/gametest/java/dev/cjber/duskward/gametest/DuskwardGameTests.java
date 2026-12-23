@@ -71,6 +71,9 @@ import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -422,6 +425,61 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("Arrival platform moved on second check");
     }
     helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
+  public void arrivalColumnFindsDryLand(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    NoiseBasedChunkGenerator generator =
+        (NoiseBasedChunkGenerator) duskward.getChunkSource().getGenerator();
+    RandomState randomState =
+        RandomState.create(
+            generator.generatorSettings().value(),
+            duskward.registryAccess().lookupOrThrow(Registries.NOISE),
+            2173160255171980908L);
+    if (isDryAt(generator, duskward, randomState, 0, 0)) {
+      helper.fail("0,0 is not open sea for the reported seed");
+    }
+    BlockPos column = DuskwardPortalHelper.findArrivalColumn(duskward, randomState);
+    if (column.equals(BlockPos.ZERO)) {
+      helper.fail("Arrival column fell back to the sea at 0,0");
+    }
+    int x = column.getX();
+    int z = column.getZ();
+    if (!isDryAt(generator, duskward, randomState, x, z)) {
+      helper.fail("Arrival column is wet at " + column);
+    }
+    for (int dx = -3; dx <= 3; dx += 6) {
+      for (int dz = -3; dz <= 3; dz += 6) {
+        if (!isDryAt(generator, duskward, randomState, x + dx, z + dz)) {
+          helper.fail("Arrival platform corner is wet at " + (x + dx) + "," + (z + dz));
+        }
+      }
+    }
+    int[][] ring = {
+      {16, 0}, {11, 11}, {0, 16}, {-11, 11}, {-16, 0}, {-11, -11}, {0, -16}, {11, -11},
+      {28, 0}, {20, 20}, {0, 28}, {-20, 20}, {-28, 0}, {-20, -20}, {0, -28}, {20, -20}
+    };
+    int dry = 0;
+    for (int[] sample : ring) {
+      if (isDryAt(generator, duskward, randomState, x + sample[0], z + sample[1])) {
+        dry++;
+      }
+    }
+    if (dry < 8) {
+      helper.fail("Arrival column has only " + dry + " of 16 dry wave-distance samples");
+    }
+    helper.succeed();
+  }
+
+  private static boolean isDryAt(
+      NoiseBasedChunkGenerator generator,
+      ServerLevel level,
+      RandomState randomState,
+      int x,
+      int z) {
+    return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState)
+        >= generator.getSeaLevel();
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_simultaneous_arrival")

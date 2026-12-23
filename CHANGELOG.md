@@ -22,6 +22,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- New worlds build the arrival platform on the nearest land to the centre of the Duskward instead of open sea. Platforms in existing worlds stay where they are.
 - Mining a side, top or bottom block of a portal frame now puts out the portal instead of leaving portal blocks you cannot remove. This includes the return portal in the Duskward. Repair the frame and use a Night Ember to light it again.
 - Entering the Duskward rebuilds a broken return portal in full and drops any blocks you left in its way instead of deleting them.
 - New Waystones have a solid floor on slopes. Their Dawn Lanterns now use charge at night.

@@ -3,6 +3,7 @@ package dev.cjber.duskward.world;
 import dev.cjber.duskward.block.DuskwardPortalBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.registry.ModBlocks;
+import java.util.function.IntBinaryOperator;
 import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +20,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -30,6 +33,9 @@ public final class DuskwardPortalHelper {
   private static final int MAX_WIDTH = 4;
   private static final int MIN_HEIGHT = 3;
   private static final int MAX_HEIGHT = 5;
+  private static final int SEARCH_RANGE = 512;
+  private static final int SEARCH_STEP = 16;
+  private static final int PLATFORM_CORNER = 3;
 
   private DuskwardPortalHelper() {}
 
@@ -132,7 +138,9 @@ public final class DuskwardPortalHelper {
   }
 
   /**
-   * Builds the arrival platform once and returns its surface block: the top platform block at 0,0.
+   * Builds the arrival platform once and returns its surface block: the top platform block on the
+   * nearest land to the centre of the Duskward. An arrival already saved in the world state is kept
+   * where it is.
    */
   public static BlockPos ensureArrival(MinecraftServer server) {
     ServerLevel level = server.getLevel(DuskwardDimension.LEVEL_KEY);
@@ -148,12 +156,65 @@ public final class DuskwardPortalHelper {
       }
       return surface;
     }
-    level.getChunkAt(BlockPos.ZERO);
-    int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0);
-    surface = new BlockPos(0, y, 0);
+    BlockPos column = findArrivalColumn(level, level.getChunkSource().randomState());
+    level.getChunkAt(column);
+    int y =
+        level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+    surface = new BlockPos(column.getX(), y, column.getZ());
     state.setArrivalSurface(surface);
     buildArrivalPlatform(level, surface, true);
     return surface;
+  }
+
+  /**
+   * Finds a dry arrival column, searching outward from 0,0 on a 16 block grid. The centre and the
+   * four platform corners must be dry, and at least half of the ring samples 12 to 22 blocks out
+   * must be dry so waves have solid ground near the player. Falls back to 0,0 when nothing suitable
+   * is within range.
+   */
+  public static BlockPos findArrivalColumn(ServerLevel level, RandomState randomState) {
+    ChunkGenerator generator = level.getChunkSource().getGenerator();
+    IntBinaryOperator height =
+        (x, z) -> generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
+    int seaLevel = generator.getSeaLevel();
+    int radius = SEARCH_RANGE / SEARCH_STEP;
+    for (BlockPos step :
+        BlockPos.spiralAround(BlockPos.ZERO, radius, Direction.WEST, Direction.NORTH)) {
+      int x = step.getX() * SEARCH_STEP;
+      int z = step.getZ() * SEARCH_STEP;
+      if (isSuitable(height, seaLevel, x, z)) {
+        return new BlockPos(x, 0, z);
+      }
+    }
+    return BlockPos.ZERO;
+  }
+
+  private static boolean isSuitable(IntBinaryOperator height, int seaLevel, int x, int z) {
+    if (height.applyAsInt(x, z) < seaLevel) {
+      return false;
+    }
+    for (int signX = -1; signX <= 1; signX += 2) {
+      for (int signZ = -1; signZ <= 1; signZ += 2) {
+        if (height.applyAsInt(x + signX * PLATFORM_CORNER, z + signZ * PLATFORM_CORNER)
+            < seaLevel) {
+          return false;
+        }
+      }
+    }
+    int dry = 0;
+    for (int r : new int[] {12, 22}) {
+      for (int dx = -1; dx <= 1; dx++) {
+        for (int dz = -1; dz <= 1; dz++) {
+          if (dx == 0 && dz == 0) {
+            continue;
+          }
+          if (height.applyAsInt(x + dx * r, z + dz * r) >= seaLevel) {
+            dry++;
+          }
+        }
+      }
+    }
+    return dry * 2 >= 16;
   }
 
   private static boolean arrivalIntact(ServerLevel level, BlockPos surface) {
