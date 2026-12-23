@@ -50,7 +50,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CaptureClient implements ClientModInitializer {
   private static final String WORLD_NAME = "duskward-capture";
-  private static final long SEED = 20261217L;
+  private static final long SEED = 2173160255171980908L;
   private static final int SCRIPT_TIMEOUT = 6000;
   private static final int SETTLED_TICKS = 40;
 
@@ -109,7 +109,7 @@ public final class CaptureClient implements ClientModInitializer {
   private static void createWorld(Minecraft client) {
     client.getWindow().setWindowed(1920, 1080);
     client.options.tutorialStep = TutorialSteps.NONE;
-    client.options.renderDistance().set(12);
+    client.options.renderDistance().set(8);
     client.options.gamma().set(1.0);
     client
         .createWorldOpenFlows()
@@ -218,6 +218,17 @@ public final class CaptureClient implements ClientModInitializer {
       case "mob" -> server.executeBlocking(() -> spawnMob(words));
       // player <command>: a command the player types, with its reply in chat
       case "player" -> client.player.connection.sendCommand(line.substring("player ".length()));
+      // use <x> <y> <z>: the player right-clicks the block that far from their own
+      case "use" -> {
+        BlockPos pos =
+            client.player.blockPosition().offset(
+                Integer.parseInt(words[1]), Integer.parseInt(words[2]), Integer.parseInt(words[3]));
+        client.gameMode.useItemOn(
+            client.player,
+            net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(
+                Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+      }
       case "cull" -> server.executeBlocking(CaptureClient::cull);
       case "stop" -> stop(client, null);
       default ->
