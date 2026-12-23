@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "fa4219871da296b68381f9d22181b3fa18d3974d38ce891e7088e13e30e96af4",
-  "source_commit": "056b78eaeed02559576873968c0a4e06ad02abb7",
+  "input_digest": "73bbae2b14e34fa7e696cf45206afb20a32e313fc4a94bba97f6a70cc9224a92",
+  "source_commit": "468e22cd42f645a3963721d0f697b5f304380cff",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/51351483061",
-    "finished_at": "2026-12-23T14:13:48Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/51360668557",
+    "finished_at": "2026-12-23T14:56:40Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T14:15:04Z",
+    "reviewed_at": "2026-12-23T14:58:34Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery shows entry, building, waves, the Dawn Lantern, the Waystone and surviving until dawn."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "590f5afbae4da647a9ff62c3a9fc6fb63019905e7239f6dd44412de937e2f48e",
+      "sha256": "9b19122da2aab1cf879e979d1fc9d6d138ea10fdcf758bec06ed2a2f77573f6f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +36,7 @@
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "780eb033b8f5ee54462cc23fdecbf9234d0c2658964a1a628db8dc85331f5486",
+      "sha256": "743d11f9a8d8b113b298fefd5edc7c9e0fe83da96c06e98999d6e11acb9fef73",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "730da4c86e6cc7e7086fa07fc1d01886f4cbde1d3a2a3eb7d325bc8e668f3496",
+      "sha256": "0ff2014ea9dc44ec597060e38837e973e4ea8cce543bc4731eee72f7226b1830",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "2805f4c267623a8153ba6963301c87da54df2c6cd1dd857c696564ea622809c5",
+      "sha256": "4cac40ad0df33f53bc66a8dff34634529135817addd355e215e498ad2c694a01",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -84,7 +84,7 @@
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "786b75d291e41e80720d258be5036052dd644a9ae4d70b0173075ce33585f6c8",
+      "sha256": "e6efd24e15b0654cf76f0de31c08e30f01b79996b17efa8d5d14275c13921d89",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,7 +100,7 @@
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "0bd93de4209e4d6a748d64933680aa1edf7e93fc3e409c2dc7e98fd688f630a4",
+      "sha256": "1ca85497a99af0b765c109d8bb6217b9dc3c751f7e6bcccb6c1dfcad3c5baffb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -116,7 +116,7 @@
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "c71f05ff10ca4ce7738260fbf0f6f38818e7af383a8b45d3d53cb4e8f49ed471",
+      "sha256": "3ae18c306cf41679c82558a68e25657cea14d0931a780f48d62d14d25062f832",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -132,7 +132,7 @@
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "44740ed7f2cfebb75d688860830f318a623b05e31f0c333bc96e31645bd77010",
+      "sha256": "b0cb1b93535654322ce46d5fc821b1967b9dfd574a368c636520de3d16d8f69a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
