@@ -528,6 +528,13 @@ public class DuskwardGameTests implements FabricGameTest {
           || !border.isWithinBounds(bounded.getX() + 3, bounded.getZ() + 3)) {
         helper.fail("Arrival column " + bounded + " does not fit inside the world border");
       }
+      border.setCenter(600.0, 0.0);
+      border.setSize(1000.0);
+      BlockPos offCentre = DuskwardPortalHelper.findArrivalColumn(duskward, randomState);
+      if (!border.isWithinBounds(offCentre.getX() - 3, offCentre.getZ() - 3)
+          || !border.isWithinBounds(offCentre.getX() + 3, offCentre.getZ() + 3)) {
+        helper.fail("Arrival column " + offCentre + " does not fit inside an off-centre border");
+      }
     } finally {
       border.setCenter(centerX, centerZ);
       border.setSize(size);

@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.DismountHelper;
@@ -169,11 +170,12 @@ public final class DuskwardPortalHelper {
   }
 
   /**
-   * Finds a dry arrival column, searching outward from 0,0 on a 32 block grid. The centre and the
-   * four platform corners must be dry, and at least half of the ring samples 12 to 22 blocks out
-   * must be dry so waves have solid ground near the player. Skips columns whose platform would
-   * cross the world border. Gives up after 1500 height samples to bound server thread time, falling
-   * back to 0,0.
+   * Finds a dry arrival column, searching on a 32 block grid outward from 0,0, or from the nearest
+   * point to it where the platform fits inside the world border. The centre and the four platform
+   * corners must be dry, and at least half of the ring samples 12 to 22 blocks out must be dry so
+   * waves have solid ground near the player. Skips columns whose platform would cross the world
+   * border. Gives up after 1500 height samples to bound server thread time, falling back to where
+   * the search started.
    */
   public static BlockPos findArrivalColumn(ServerLevel level, RandomState randomState) {
     ChunkGenerator generator = level.getChunkSource().getGenerator();
@@ -189,18 +191,25 @@ public final class DuskwardPortalHelper {
           return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
         };
     int radius = SEARCH_RANGE / SEARCH_STEP;
+    int originX = nearestInside(border.getMinX(), border.getMaxX());
+    int originZ = nearestInside(border.getMinZ(), border.getMaxZ());
     for (BlockPos step :
         BlockPos.spiralAround(BlockPos.ZERO, radius, Direction.WEST, Direction.NORTH)) {
       if (budget[0] <= 0) {
         break;
       }
-      int x = step.getX() * SEARCH_STEP;
-      int z = step.getZ() * SEARCH_STEP;
+      int x = originX + step.getX() * SEARCH_STEP;
+      int z = originZ + step.getZ() * SEARCH_STEP;
       if (platformInsideBorder(border, x, z) && isSuitable(height, seaLevel, x, z)) {
         return new BlockPos(x, 0, z);
       }
     }
-    return BlockPos.ZERO;
+    return new BlockPos(originX, 0, originZ);
+  }
+
+  /** The coordinate nearest 0 whose platform fits between two world border edges. */
+  private static int nearestInside(double min, double max) {
+    return Mth.clamp(0, Mth.ceil(min) + PLATFORM_CORNER, Mth.floor(max) - PLATFORM_CORNER - 1);
   }
 
   private static boolean platformInsideBorder(WorldBorder border, int x, int z) {
