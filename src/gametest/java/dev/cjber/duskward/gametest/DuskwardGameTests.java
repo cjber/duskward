@@ -1,5 +1,6 @@
 package dev.cjber.duskward.gametest;
 
+import com.mojang.authlib.GameProfile;
 import dev.cjber.duskward.block.DawnLanternBlock;
 import dev.cjber.duskward.block.DuskwardPortalBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.advancements.Advancement;
@@ -31,11 +33,18 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Difficulty;
@@ -60,17 +69,22 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -403,25 +417,275 @@ public class DuskwardGameTests implements FabricGameTest {
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
   public void arrivalPlatformIsBuilt(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
-    BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
-    if (surface == null) {
-      helper.fail("Arrival platform was not built");
-    }
-    if (!duskward.getBlockState(surface).is(Blocks.OBSIDIAN)) {
-      helper.fail("Arrival platform does not have an obsidian surface");
-    }
-    if (!duskward.getBlockState(surface.offset(0, 1, -2)).is(ModBlocks.DUSKWARD_PORTAL)) {
-      helper.fail("Arrival portal is missing");
-    }
-    if (!duskward.getBlockState(surface.offset(0, 1, 0)).isAir()
-        || !duskward.getBlockState(surface.offset(0, 2, 0)).isAir()) {
-      helper.fail("Arrival standing space is blocked");
-    }
-    BlockPos again = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
-    if (!surface.equals(again)) {
-      helper.fail("Arrival platform moved on second check");
+    DuskwardState state = DuskwardState.get(helper.getLevel().getServer());
+    BlockPos originalArrival = state.getArrivalSurface();
+    try {
+      state.setArrivalSurface(null);
+      BlockPos expected =
+          DuskwardPortalHelper.findArrivalColumn(duskward, duskward.getChunkSource().randomState());
+      BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+      if (surface == null) {
+        helper.fail("Arrival platform was not built");
+      }
+      if (surface.getX() != expected.getX() || surface.getZ() != expected.getZ()) {
+        helper.fail("Fresh arrival landed at " + surface + " instead of " + expected);
+      }
+      if (!duskward.getBlockState(surface).is(Blocks.OBSIDIAN)) {
+        helper.fail("Arrival platform does not have an obsidian surface");
+      }
+      if (!duskward.getBlockState(surface.offset(0, 1, -2)).is(ModBlocks.DUSKWARD_PORTAL)) {
+        helper.fail("Arrival portal is missing");
+      }
+      if (!duskward.getBlockState(surface.offset(0, 1, 0)).isAir()
+          || !duskward.getBlockState(surface.offset(0, 2, 0)).isAir()) {
+        helper.fail("Arrival standing space is blocked");
+      }
+      BlockPos again = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+      if (!surface.equals(again)) {
+        helper.fail("Arrival platform moved on second check");
+      }
+      BlockPos saved = surface.offset(64, 64, 64);
+      state.setArrivalSurface(saved);
+      BlockPos kept = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+      if (!saved.equals(kept)) {
+        helper.fail("Saved arrival moved from " + saved + " to " + kept);
+      }
+    } finally {
+      state.setArrivalSurface(originalArrival);
+      if (originalArrival != null) {
+        for (BlockPos pos :
+            BlockPos.betweenClosed(
+                originalArrival.offset(-3, 1, -3), originalArrival.offset(3, 7, 3))) {
+          duskward.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
+        DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+      }
     }
     helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
+  public void arrivalColumnFindsDryLand(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    NoiseBasedChunkGenerator generator =
+        (NoiseBasedChunkGenerator) duskward.getChunkSource().getGenerator();
+    RandomState randomState = reportedSeedState(duskward);
+    if (isDryAt(generator, duskward, randomState, 0, 0)) {
+      helper.fail("0,0 is not open sea for the reported seed");
+    }
+    BlockPos column = DuskwardPortalHelper.findArrivalColumn(duskward, randomState);
+    if (column.equals(BlockPos.ZERO)) {
+      helper.fail("Arrival column fell back to the sea at 0,0");
+    }
+    int x = column.getX();
+    int z = column.getZ();
+    if (!isDryAt(generator, duskward, randomState, x, z)) {
+      helper.fail("Arrival column is wet at " + column);
+    }
+    for (int dx = -3; dx <= 3; dx += 6) {
+      for (int dz = -3; dz <= 3; dz += 6) {
+        if (!isDryAt(generator, duskward, randomState, x + dx, z + dz)) {
+          helper.fail("Arrival platform corner is wet at " + (x + dx) + "," + (z + dz));
+        }
+      }
+    }
+    int[][] ring = {
+      {16, 0}, {11, 11}, {0, 16}, {-11, 11}, {-16, 0}, {-11, -11}, {0, -16}, {11, -11},
+      {28, 0}, {20, 20}, {0, 28}, {-20, 20}, {-28, 0}, {-20, -20}, {0, -28}, {20, -20}
+    };
+    int dry = 0;
+    for (int[] sample : ring) {
+      if (isDryAt(generator, duskward, randomState, x + sample[0], z + sample[1])) {
+        dry++;
+      }
+    }
+    if (dry < 8) {
+      helper.fail("Arrival column has only " + dry + " of 16 dry wave-distance samples");
+    }
+    helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
+  public void arrivalColumnStaysInsideWorldBorder(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    RandomState randomState = reportedSeedState(duskward);
+    BlockPos normal = DuskwardPortalHelper.findArrivalColumn(duskward, randomState);
+    var border = duskward.getWorldBorder();
+    double centerX = border.getCenterX();
+    double centerZ = border.getCenterZ();
+    double size = border.getSize();
+    try {
+      border.setCenter(0.0, 0.0);
+      double far = Math.max(Math.abs(normal.getX()), Math.abs(normal.getZ()));
+      double half = Math.max(4.0, far - 1.0);
+      border.setSize(half * 2.0);
+      if (border.isWithinBounds(normal.getX() - 3, normal.getZ() - 3)
+          && border.isWithinBounds(normal.getX() + 3, normal.getZ() + 3)) {
+        helper.fail("Test border did not exclude the normal arrival column " + normal);
+      }
+      BlockPos bounded = DuskwardPortalHelper.findArrivalColumn(duskward, randomState);
+      if (!border.isWithinBounds(bounded.getX() - 3, bounded.getZ() - 3)
+          || !border.isWithinBounds(bounded.getX() + 3, bounded.getZ() + 3)) {
+        helper.fail("Arrival column " + bounded + " does not fit inside the world border");
+      }
+      border.setCenter(600.0, 0.0);
+      border.setSize(1000.0);
+      BlockPos offCentre = DuskwardPortalHelper.findArrivalColumn(duskward, randomState);
+      if (!border.isWithinBounds(offCentre.getX() - 3, offCentre.getZ() - 3)
+          || !border.isWithinBounds(offCentre.getX() + 3, offCentre.getZ() + 3)) {
+        helper.fail("Arrival column " + offCentre + " does not fit inside an off-centre border");
+      }
+    } finally {
+      border.setCenter(centerX, centerZ);
+      border.setSize(size);
+    }
+    helper.succeed();
+  }
+
+  private static RandomState reportedSeedState(ServerLevel duskward) {
+    NoiseBasedChunkGenerator generator =
+        (NoiseBasedChunkGenerator) duskward.getChunkSource().getGenerator();
+    return RandomState.create(
+        generator.generatorSettings().value(),
+        duskward.registryAccess().lookupOrThrow(Registries.NOISE),
+        2173160255171980908L);
+  }
+
+  private static boolean isDryAt(
+      NoiseBasedChunkGenerator generator,
+      ServerLevel level,
+      RandomState randomState,
+      int x,
+      int z) {
+    return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState)
+        >= generator.getSeaLevel();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_sleep")
+  public void sleepInDuskwardKeepsSpawnButNotNight(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    long originalTime = overworld.getDayTime();
+    BlockPos bedFoot = new BlockPos(104, 300, 104);
+    BlockPos bedHead = bedFoot.east();
+    BlockPos stand = bedFoot.south();
+    ChunkPos chunk = new ChunkPos(bedFoot);
+    boolean forced = forceTickingChunk(duskward, chunk);
+    List<Component> actionBar = new ArrayList<>();
+    Zombie zombie = null;
+    try {
+      for (BlockPos pos :
+          BlockPos.betweenClosed(bedFoot.offset(-1, -1, -1), bedFoot.offset(2, 2, 2))) {
+        duskward.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+      }
+      for (int dx = -1; dx <= 2; dx++) {
+        for (int dz = -1; dz <= 2; dz++) {
+          duskward.setBlockAndUpdate(bedFoot.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
+        }
+      }
+      BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+      duskward.setBlockAndUpdate(bedFoot, bed.setValue(BedBlock.PART, BedPart.FOOT));
+      duskward.setBlockAndUpdate(bedHead, bed.setValue(BedBlock.PART, BedPart.HEAD));
+      var worldData = overworld.getServer().getWorldData();
+      GameType originalWorldMode = worldData.getGameType();
+      // The player constructor searches spawn chunks unless the world type is adventure.
+      worldData.setGameType(GameType.ADVENTURE);
+      ServerPlayer player;
+      try {
+        player =
+            new ServerPlayer(
+                overworld.getServer(), duskward, new GameProfile(UUID.randomUUID(), "sleeper"));
+      } finally {
+        worldData.setGameType(originalWorldMode);
+      }
+      player.connection =
+          new ServerGamePacketListenerImpl(
+              overworld.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
+            @Override
+            public void send(Packet<?> packet) {
+              recordActionBar(packet, actionBar);
+            }
+
+            @Override
+            public void send(Packet<?> packet, PacketSendListener listener) {
+              recordActionBar(packet, actionBar);
+            }
+          };
+      player.setGameMode(GameType.SURVIVAL);
+      player.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0.0F, 0.0F);
+      if (player.isCreative()) {
+        helper.fail("Sleeper is still in creative mode");
+      }
+      overworld.setDayTime(14000);
+      duskward.updateSkyBrightness();
+      zombie = EntityType.ZOMBIE.create(duskward);
+      if (zombie == null) {
+        helper.fail("Could not create a Zombie");
+      }
+      zombie.setNoAi(true);
+      zombie.moveTo(bedFoot.getX() + 0.5, bedFoot.getY(), bedFoot.getZ() - 0.5, 0.0F, 0.0F);
+      duskward.addFreshEntity(zombie);
+      if (!zombie.isPreventingPlayerRest(player)) {
+        helper.fail("Zombie beside the bed does not prevent rest");
+      }
+      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 14000, false);
+      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 1000, true);
+    } finally {
+      if (zombie != null) {
+        zombie.discard();
+      }
+      for (BlockPos pos :
+          BlockPos.betweenClosed(bedFoot.offset(-1, -1, -1), bedFoot.offset(2, 2, 2))) {
+        duskward.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+      }
+      overworld.setDayTime(originalTime);
+      duskward.updateSkyBrightness();
+      if (forced) {
+        duskward.setChunkForced(chunk.x, chunk.z, false);
+      }
+    }
+    helper.succeed();
+  }
+
+  private static void assertSleepBlocked(
+      GameTestHelper helper,
+      ServerLevel duskward,
+      ServerLevel overworld,
+      ServerPlayer player,
+      BlockPos bedFoot,
+      List<Component> actionBar,
+      long time,
+      boolean expectDay) {
+    overworld.setDayTime(time);
+    duskward.updateSkyBrightness();
+    if (duskward.isDay() != expectDay) {
+      helper.fail("Duskward isDay was " + duskward.isDay() + " at time " + time);
+    }
+    player.setRespawnPosition(duskward.dimension(), null, 0.0F, false, false);
+    actionBar.clear();
+    var result = player.startSleepInBed(bedFoot);
+    if (result.left().orElse(null) != Player.BedSleepingProblem.OTHER_PROBLEM) {
+      helper.fail("Sleeping in the Duskward at time " + time + " returned " + result);
+    }
+    if (player.isSleeping()) {
+      helper.fail("Player slept in the Duskward at time " + time);
+    }
+    if (!duskward.dimension().equals(player.getRespawnDimension())
+        || !bedFoot.equals(player.getRespawnPosition())) {
+      helper.fail("Sleeping in the Duskward at time " + time + " did not set the respawn point");
+    }
+    if (actionBar.size() != 1
+        || !(actionBar.get(0).getContents() instanceof TranslatableContents contents)
+        || !contents.getKey().equals("message.duskward.no_sleep")) {
+      helper.fail(
+          "Sleeping in the Duskward at time " + time + " did not send the no-sleep message");
+    }
+  }
+
+  private static void recordActionBar(Packet<?> packet, List<Component> messages) {
+    if (packet instanceof ClientboundSystemChatPacket chat && chat.overlay()) {
+      messages.add(chat.content());
+    }
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_simultaneous_arrival")
