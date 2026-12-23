@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -24,11 +25,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 
@@ -52,6 +55,13 @@ public final class DuskwardTracker {
     ServerTickEvents.END_SERVER_TICK.register(DuskwardTracker::tickServer);
     ServerEntityEvents.ENTITY_LOAD.register(DuskwardTracker::onEntityLoad);
     ServerLivingEntityEvents.AFTER_DEATH.register(DuskwardTracker::onDeath);
+    // Let sleep reach our check so vanilla night and monster messages do not imply sleep works
+    // here.
+    EntitySleepEvents.ALLOW_SLEEP_TIME.register((player, pos, vanillaResult) ->
+        isDuskwardPlayer(player) ? InteractionResult.SUCCESS : InteractionResult.PASS);
+    EntitySleepEvents.ALLOW_NEARBY_MONSTERS.register((player, pos, vanillaResult) ->
+        isDuskwardPlayer(player) ? InteractionResult.SUCCESS : InteractionResult.PASS);
+    EntitySleepEvents.ALLOW_SLEEPING.register(DuskwardTracker::onAllowSleep);
     // A real logout disconnects first. LAN host shutdown removes guests without disconnecting.
     ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
       if (!(entity instanceof ServerPlayer player)
@@ -69,6 +79,18 @@ public final class DuskwardTracker {
       }
     });
     ServerLifecycleEvents.SERVER_STOPPED.register(server -> resetCaches());
+  }
+
+  private static boolean isDuskwardPlayer(Player player) {
+    return player instanceof ServerPlayer && DuskwardDimension.isDuskward(player.level());
+  }
+
+  private static Player.BedSleepingProblem onAllowSleep(Player player, BlockPos sleepingPos) {
+    if (!isDuskwardPlayer(player)) {
+      return null;
+    }
+    player.displayClientMessage(DuskwardMessages.noSleep(), true);
+    return Player.BedSleepingProblem.OTHER_PROBLEM;
   }
 
   private static void resetCaches() {

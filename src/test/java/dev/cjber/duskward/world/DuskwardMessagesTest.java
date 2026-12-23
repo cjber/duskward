@@ -65,6 +65,11 @@ class DuskwardMessagesTest {
   }
 
   @Test
+  void noSleepMessageUsesKey() {
+    assertMessage(DuskwardMessages.noSleep(), "message.duskward.no_sleep");
+  }
+
+  @Test
   void statusUsesDayNightAndOutsideKeys() {
     assertMessage(
         DuskwardMessages.status(true, false, 3, 7), "command.duskward.status.in", 3, 7, 4);

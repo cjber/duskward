@@ -125,7 +125,7 @@ Needs Minecraft 1.20.1 with [Fabric Loader](https://fabricmc.net/use/) and [Fabr
 - Minecraft 1.20.1 only, with Java 17 or newer and Fabric API.
 - Works in singleplayer and on multiplayer servers. Install the mod on the server and on every client that joins it, because the block, item and dimension registry entries must match on both sides.
 - Streaks and return points are saved per player and survive a save and reload. Removing the mod leaves existing worlds loadable; Duskward blocks and the portal disappear from those worlds.
-- The Duskward shares the Overworld day and night clock. Sleeping or running `/time` in the Overworld also changes the time in the Duskward.
+- The Duskward shares the Overworld day and night clock. Sleeping or running `/time` in the Overworld also changes the time in the Duskward. A bed in the Duskward sets your respawn point but cannot skip the night.
 - Vanilla hostile spawning is disabled in the Duskward and replaced by the mod's spawner. Other mods that change monster spawning may conflict.
 
 ## Development
