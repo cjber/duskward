@@ -203,6 +203,19 @@ public final class CaptureClient implements ClientModInitializer {
       case "brightness" -> client.options.gamma().set(Double.parseDouble(words[1]));
       case "hud" -> client.options.hideGui = words[1].equals("off");
       case "arrival" -> server.executeBlocking(() -> DuskwardPortalHelper.ensureArrival(server));
+      case "shotnow" -> Screenshot.grab(
+          client.gameDirectory, words[1] + ".png", client.getMainRenderTarget(), text -> {});
+      case "searchcost" -> server.executeBlocking(() -> {
+        var source = level.getChunkSource();
+        for (int calls : new int[] {4225, 4225 * 21}) {
+          long start = System.nanoTime();
+          for (int i = 0; i < calls; i++) {
+            source.getGenerator().getBaseHeight((i % 300) * 16, (i / 300) * 16,
+                net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, source.randomState());
+          }
+          Duskward.LOGGER.info("WALK {} heights took {} ms", calls, (System.nanoTime() - start) / 1000000);
+        }
+      });
       case "atarrival" -> server.executeBlocking(() -> {
         level = server.getLevel(dev.cjber.duskward.world.DuskwardDimension.LEVEL_KEY);
         origin = Vec3.atLowerCornerOf(DuskwardPortalHelper.ensureArrival(server));

@@ -6,6 +6,7 @@ gamerule sendCommandFeedback false
 time set 3000
 hud off
 atarrival
+searchcost
 wait 100
 arrival
 settle
@@ -21,16 +22,23 @@ hud on
 gamerule doDaylightCycle true
 wait 600
 report
+gamemode spectator @a
+camera -12 9 16 0 1 0 70
 shot walk-waves
 setblock ~-1 ~1 ~1 minecraft:red_bed[facing=north,part=foot]
 setblock ~-1 ~1 ~ minecraft:red_bed[facing=north,part=head]
-tp @a ~1.5 ~1 ~1.5 90 30
+setblock ~-2 ~1 ~1 minecraft:lantern
+gamemode survival @a
+tp @a ~1.5 ~1 ~1.5 90 35
 wait 20
 clear
-use -1 1 1
-wait 20
+cull
 report
-shot walk-bed
-wait 120
+use -1 1 1
+wait 8
+shotnow walk-bed
+report
+wait 130
+shotnow walk-bed-later
 report
 stop
