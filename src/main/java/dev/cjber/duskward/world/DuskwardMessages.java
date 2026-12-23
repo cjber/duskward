@@ -37,6 +37,10 @@ public final class DuskwardMessages {
     return Component.translatable("message.duskward.idle_wraith");
   }
 
+  static Component noSleep() {
+    return Component.translatable("message.duskward.no_sleep");
+  }
+
   public static Component status(boolean inside, boolean activeNight, int nights, int best) {
     String key;
     if (inside) {

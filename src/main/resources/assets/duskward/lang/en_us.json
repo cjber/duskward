@@ -14,6 +14,7 @@
   "message.duskward.hunt": "Dawn comes %ss sooner",
   "message.duskward.blocked": "No safe landing. Check floor and headroom at exit.",
   "message.duskward.idle_wraith": "A Duskwraith has found you. Keep killing to hold them off.",
+  "message.duskward.no_sleep": "You cannot sleep through a night in the Duskward.",
   "message.duskward.left": "You left the Duskward. Your streak of %s nights is over.",
   "message.duskward.left.single": "You left the Duskward. Your streak of one night is over.",
   "message.duskward.died": "Your Duskward streak ended after %s nights.",

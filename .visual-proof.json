@@ -1,17 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "8435eb41e0fc88ada009b58918a6305a9743931f8c00ca635963cb7181f596ef",
-  "digest_scheme": 4,
-  "source_commit": "5c2325ffa608e10975ada6559543d03b30d96c2d",
+  "input_digest": "73bbae2b14e34fa7e696cf45206afb20a32e313fc4a94bba97f6a70cc9224a92",
+  "source_commit": "468e22cd42f645a3963721d0f697b5f304380cff",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/51183017098",
-    "finished_at": "2026-12-22T22:16:40Z"
+    "where": "https://github.com/cjber/duskward/actions/runs/51360668557",
+    "finished_at": "2026-12-23T14:56:40Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-22T22:17:31Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-23T14:58:34Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery shows entry, building, waves, the Dawn Lantern, the Waystone and surviving until dawn."
@@ -21,7 +20,7 @@
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "859915f9e394cac146e39d43ef7fb0edf60c0d436d8ac8cf8b07473afd642d1d",
+      "sha256": "9b19122da2aab1cf879e979d1fc9d6d138ea10fdcf758bec06ed2a2f77573f6f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The First Dawn toast and the night 1 survival message are readable, with the lit return portal and the rising sun in view."
+      "note": "First Dawn toast and night 1 survival message are readable, with the lit return portal and rising sun in view."
     },
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "32cd372f1cebbc668021fec9c5ba0418404ba0060c32fc264cf13f7eef785c75",
+      "sha256": "743d11f9a8d8b113b298fefd5edc7c9e0fe83da96c06e98999d6e11acb9fef73",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +47,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lantern posts line the winding Duskslate path to the gatehouse, whose windows stand out against the sunset."
+      "note": "Duskslate gatehouse with lantern path at sunset fills the frame."
     },
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "6b2221d380471acb1b6ed246ce903e20a566a9d51a6a2cd5abc99019f18f06fc",
+      "sha256": "0ff2014ea9dc44ec597060e38837e973e4ea8cce543bc4731eee72f7226b1830",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +63,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Three wraiths and the hounds surround the lit return portal, all with bright eyes that read against the dark."
+      "note": "Night 11 wraiths and hounds crowd the lantern-lit return portal; all read clearly."
     },
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "2dba6f7240f83b71eface2bfcea055b4f02997cd018dc056ee4987a250ece215",
+      "sha256": "4cac40ad0df33f53bc66a8dff34634529135817addd355e215e498ad2c694a01",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The lilac Dawn Lantern stands out between the amber lamps, with a framed Dusk Essence and a wraith beside the steps."
+      "note": "Charged Dawn Lantern on its pillar with Dusk Essence, mobs held at the edge."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "920de2281c0624cf111182cf089885109ad2a03ab353d1e2cfd04efccf54b052",
+      "sha256": "e6efd24e15b0654cf76f0de31c08e30f01b79996b17efa8d5d14275c13921d89",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +95,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "White eyes pick out the hounds and two wraiths on the path between the lit gatehouse windows."
+      "note": "Night 5 hounds and wraiths advance on the gatehouse; lanterns keep it readable."
     },
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "20c83d6f623479b839fd70532b66717b146092a5075af13908345915b9f8f18f",
+      "sha256": "1ca85497a99af0b765c109d8bb6217b9dc3c751f7e6bcccb6c1dfcad3c5baffb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +111,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The lit pane fills its frame, clear against the sunset hills and cherry canopy, with the ember framed beside the path."
+      "note": "Lead: lit Duskslate portal at dusk in the Overworld with path, lanterns and cherry tree."
     },
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "ad505f4deeb440ff5000761513218e37d1924ba285078b8c475474f9e76f8c9b",
+      "sha256": "3ae18c306cf41679c82558a68e25657cea14d0931a780f48d62d14d25062f832",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +127,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The ruined Duskslate floor and its broken pillars stand at the water's edge around the charged lantern."
+      "note": "Waystone with its lantern on the Gloam, Duskblooms in front and Spires behind."
     },
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "5aa5de25ab1de93bd54e09a9c28c102870363a61e620c37d26f1bf48ebc3c853",
+      "sha256": "b0cb1b93535654322ce46d5fc821b1967b9dfd574a368c636520de3d16d8f69a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,7 +143,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "One wraith faces the camera with a second behind it, and the hound on the right shows its teeth and bright eyes."
+      "note": "Duskwraith close up with hounds behind in the lantern-lit yard."
     },
     {
       "path": "media/icon-400.png",
@@ -153,7 +152,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "The isometric lantern has a clean silhouette and a bright centre on a plain dark background."
+      "note": "Unchanged pixel-art icon."
     }
   ]
 }

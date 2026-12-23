@@ -23,7 +23,7 @@ A Waystone on the Gloam at dusk, with Duskblooms underfoot and Spires on the hor
 
 ## Light a portal
 
-Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame. Mining a side, top or bottom block of the frame puts the portal out, including the return portal, so keep a Night Ember with you to light it again.
+Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform is built on land near the centre of the dimension and has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame. Mining a side, top or bottom block of the frame puts the portal out, including the return portal, so keep a Night Ember with you to light it again.
 
 ## Build with Duskslate
 
@@ -124,8 +124,9 @@ Needs Minecraft 1.20.1 with [Fabric Loader](https://fabricmc.net/use/) and [Fabr
 
 - Minecraft 1.20.1 only, with Java 17 or newer and Fabric API.
 - Works in singleplayer and on multiplayer servers. Install the mod on the server and on every client that joins it, because the block, item and dimension registry entries must match on both sides.
-- Streaks and return points are saved per player and survive a save and reload. Removing the mod leaves existing worlds loadable; Duskward blocks and the portal disappear from those worlds.
-- The Duskward shares the Overworld day and night clock. Sleeping or running `/time` in the Overworld also changes the time in the Duskward.
+- Streaks and return points are saved per player and survive a save and reload.
+- If you remove Duskward, keep Fabric API installed. The world then loads without the mod's blocks and portals. With both removed, Minecraft cannot open the world until you install Fabric API again.
+- The Duskward shares the Overworld day and night clock. Sleeping or running `/time` in the Overworld also changes the time in the Duskward. A bed in the Duskward sets your respawn point but cannot skip the night.
 - Vanilla hostile spawning is disabled in the Duskward and replaced by the mod's spawner. Other mods that change monster spawning may conflict.
 
 ## Development

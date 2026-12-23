@@ -16,7 +16,7 @@ A Waystone on the Gloam at dusk, with Duskblooms underfoot and Spires on the hor
 
 ## Light a portal
 
-Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame.
+Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform is built on land near the centre of the dimension and has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame.
 
 ## Build with Duskslate
 
@@ -72,7 +72,7 @@ Dawn after the first night survived, with the First Dawn advancement.
 
 ## Compatibility
 
-Needs Minecraft Java 1.20.1, Fabric Loader 0.20.1 or later, Fabric API and Java 17 or newer. Install the mod on the server and on every client that joins it. Works in singleplayer and multiplayer, and per-player streaks survive a save and reload. The Duskward shares the Overworld day and night clock. Vanilla hostile spawning is disabled in the Duskward and replaced by the mod's spawner, so other mods that change monster spawning may conflict. Spawn timings, idle wraith timing, caps, scaling, the night bar, bonus drops and lantern settings are in `config/duskward.json`, which the mod writes with defaults on first start.
+Needs Minecraft Java 1.20.1, Fabric Loader 0.20.1 or later, Fabric API and Java 17 or newer. Install the mod on the server and on every client that joins it. Works in singleplayer and multiplayer, and per-player streaks survive a save and reload. The Duskward shares the Overworld day and night clock. A bed in the Duskward sets your respawn point but cannot skip the night. Vanilla hostile spawning is disabled in the Duskward and replaced by the mod's spawner, so other mods that change monster spawning may conflict. If you remove Duskward, keep Fabric API installed. The world then loads without the mod's blocks and portals. With both removed, Minecraft cannot open the world until you install Fabric API again. Spawn timings, idle wraith timing, caps, scaling, the night bar, bonus drops and lantern settings are in `config/duskward.json`, which the mod writes with defaults on first start.
 
 The mod was requested on [peon.gg](https://peon.gg/requests/25).
 
