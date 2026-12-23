@@ -35,6 +35,9 @@ shot duskward-waystone
 player tp @s ~ ~-35 ~ 180 10
 player gamemode survival
 wait 20
+player gamemode creative
+effect give @s minecraft:resistance 600 4 true
+player gamemode survival
 time set 13500
 wait 900
 clear
