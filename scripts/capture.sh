@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 scene="$PWD/scripts/gallery.scene"
-mapfile -t shots < <(sed -n 's/^shot //p' "$scene")
+mapfile -t shots < <(sed -nE 's/^shot(now)? //p' "$scene")
 
 rm -rf run/saves/duskward-capture
 mkdir -p run/screenshots docs/screenshots
