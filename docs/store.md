@@ -72,7 +72,7 @@ Dawn after the first night survived, with the First Dawn advancement.
 
 ## Compatibility
 
-Needs Minecraft Java 1.20.1, Fabric Loader 0.20.1 or later, Fabric API and Java 17 or newer. Install the mod on the server and on every client that joins it. Works in singleplayer and multiplayer, and per-player streaks survive a save and reload. The Duskward shares the Overworld day and night clock. A bed in the Duskward sets your respawn point but cannot skip the night. Vanilla hostile spawning is disabled in the Duskward and replaced by the mod's spawner, so other mods that change monster spawning may conflict. Spawn timings, idle wraith timing, caps, scaling, the night bar, bonus drops and lantern settings are in `config/duskward.json`, which the mod writes with defaults on first start.
+Needs Minecraft Java 1.20.1, Fabric Loader 0.20.1 or later, Fabric API and Java 17 or newer. Install the mod on the server and on every client that joins it. Works in singleplayer and multiplayer, and per-player streaks survive a save and reload. The Duskward shares the Overworld day and night clock. A bed in the Duskward sets your respawn point but cannot skip the night. Vanilla hostile spawning is disabled in the Duskward and replaced by the mod's spawner, so other mods that change monster spawning may conflict. If you remove Duskward, keep Fabric API installed. The world then loads without the mod's blocks and portals. With both removed, Minecraft cannot open the world until you put them back. Spawn timings, idle wraith timing, caps, scaling, the night bar, bonus drops and lantern settings are in `config/duskward.json`, which the mod writes with defaults on first start.
 
 The mod was requested on [peon.gg](https://peon.gg/requests/25).
 
