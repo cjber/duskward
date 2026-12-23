@@ -50,7 +50,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CaptureClient implements ClientModInitializer {
   private static final String WORLD_NAME = "duskward-capture";
-  private static final long SEED = 20261217L;
+  private static final long SEED = 2173160255171980908L;
   private static final int SCRIPT_TIMEOUT = 6000;
   private static final int SETTLED_TICKS = 40;
 
@@ -203,6 +203,24 @@ public final class CaptureClient implements ClientModInitializer {
       case "brightness" -> client.options.gamma().set(Double.parseDouble(words[1]));
       case "hud" -> client.options.hideGui = words[1].equals("off");
       case "arrival" -> server.executeBlocking(() -> DuskwardPortalHelper.ensureArrival(server));
+      case "atarrival" -> server.executeBlocking(() -> {
+        level = server.getLevel(dev.cjber.duskward.world.DuskwardDimension.LEVEL_KEY);
+        origin = Vec3.atLowerCornerOf(DuskwardPortalHelper.ensureArrival(server));
+        Duskward.LOGGER.info("WALK arrival {}", origin);
+      });
+      case "use" -> {
+        BlockPos pos = BlockPos.containing(origin.add(vec(words, 1)));
+        var result = client.gameMode.useItemOn(client.player, net.minecraft.world.InteractionHand.MAIN_HAND,
+            new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+        Duskward.LOGGER.info("WALK used {} {}", level.getBlockState(pos), result);
+      }
+      case "report" -> server.executeBlocking(() -> {
+        ServerPlayer player = player(server);
+        var mobs = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(64));
+        Duskward.LOGGER.info("WALK time {} sleeping {} respawn {} {} mobs {}", level.getDayTime(),
+            player.isSleeping(), player.getRespawnDimension().location(), player.getRespawnPosition(),
+            mobs.stream().map(m -> m.getType().toShortString() + m.getTags()).toList());
+      });
       case "clear" -> {
         client.gui.getChat().clearMessages(true);
         client.getToasts().clear();

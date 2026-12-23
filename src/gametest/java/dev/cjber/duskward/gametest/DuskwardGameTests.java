@@ -31,11 +31,18 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Difficulty;
@@ -60,17 +67,22 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -422,6 +434,169 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail("Arrival platform moved on second check");
     }
     helper.succeed();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
+  public void arrivalColumnFindsDryLand(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    NoiseBasedChunkGenerator generator =
+        (NoiseBasedChunkGenerator) duskward.getChunkSource().getGenerator();
+    RandomState randomState =
+        RandomState.create(
+            generator.generatorSettings().value(),
+            duskward.registryAccess().lookupOrThrow(Registries.NOISE),
+            2173160255171980908L);
+    if (isDryAt(generator, duskward, randomState, 0, 0)) {
+      helper.fail("0,0 is not open sea for the reported seed");
+    }
+    BlockPos column = DuskwardPortalHelper.findArrivalColumn(duskward, randomState);
+    if (column.equals(BlockPos.ZERO)) {
+      helper.fail("Arrival column fell back to the sea at 0,0");
+    }
+    int x = column.getX();
+    int z = column.getZ();
+    if (!isDryAt(generator, duskward, randomState, x, z)) {
+      helper.fail("Arrival column is wet at " + column);
+    }
+    for (int dx = -3; dx <= 3; dx += 6) {
+      for (int dz = -3; dz <= 3; dz += 6) {
+        if (!isDryAt(generator, duskward, randomState, x + dx, z + dz)) {
+          helper.fail("Arrival platform corner is wet at " + (x + dx) + "," + (z + dz));
+        }
+      }
+    }
+    int[][] ring = {
+      {16, 0}, {11, 11}, {0, 16}, {-11, 11}, {-16, 0}, {-11, -11}, {0, -16}, {11, -11},
+      {28, 0}, {20, 20}, {0, 28}, {-20, 20}, {-28, 0}, {-20, -20}, {0, -28}, {20, -20}
+    };
+    int dry = 0;
+    for (int[] sample : ring) {
+      if (isDryAt(generator, duskward, randomState, x + sample[0], z + sample[1])) {
+        dry++;
+      }
+    }
+    if (dry < 8) {
+      helper.fail("Arrival column has only " + dry + " of 16 dry wave-distance samples");
+    }
+    helper.succeed();
+  }
+
+  private static boolean isDryAt(
+      NoiseBasedChunkGenerator generator,
+      ServerLevel level,
+      RandomState randomState,
+      int x,
+      int z) {
+    return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState)
+        >= generator.getSeaLevel();
+  }
+
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_sleep")
+  public void sleepInDuskwardKeepsSpawnButNotNight(GameTestHelper helper) {
+    ServerLevel duskward = requireDuskward(helper);
+    ServerLevel overworld = helper.getLevel();
+    long originalTime = overworld.getDayTime();
+    BlockPos bedFoot = new BlockPos(104, 300, 104);
+    BlockPos bedHead = bedFoot.east();
+    BlockPos stand = bedFoot.south();
+    ChunkPos chunk = new ChunkPos(bedFoot);
+    boolean forced = forceTickingChunk(duskward, chunk);
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    var originalRespawnDimension = player.getRespawnDimension();
+    BlockPos originalRespawnPosition = player.getRespawnPosition();
+    float originalRespawnAngle = player.getRespawnAngle();
+    GameType originalMode = player.gameMode.getGameModeForPlayer();
+    ServerGamePacketListenerImpl originalConnection = player.connection;
+    List<Component> actionBar = new ArrayList<>();
+    try {
+      for (BlockPos pos :
+          BlockPos.betweenClosed(bedFoot.offset(-1, -1, -1), bedFoot.offset(2, 2, 2))) {
+        duskward.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+      }
+      for (int dx = -1; dx <= 2; dx++) {
+        for (int dz = -1; dz <= 2; dz++) {
+          duskward.setBlockAndUpdate(bedFoot.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
+        }
+      }
+      BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+      duskward.setBlockAndUpdate(bedFoot, bed.setValue(BedBlock.PART, BedPart.FOOT));
+      duskward.setBlockAndUpdate(bedHead, bed.setValue(BedBlock.PART, BedPart.HEAD));
+      Entity moved =
+          FabricDimensions.teleport(
+              player,
+              duskward,
+              new PortalInfo(Vec3.atBottomCenterOf(stand), Vec3.ZERO, 0.0F, 0.0F));
+      if (moved == null || moved.level() != duskward) {
+        helper.fail("Mock player could not enter the Duskward");
+      }
+      player.setGameMode(GameType.SURVIVAL);
+      player.connection =
+          new ServerGamePacketListenerImpl(
+              overworld.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
+            @Override
+            public void send(Packet<?> packet) {
+              recordActionBar(packet, actionBar);
+            }
+
+            @Override
+            public void send(Packet<?> packet, PacketSendListener listener) {
+              recordActionBar(packet, actionBar);
+            }
+          };
+      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 14000);
+      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 1000);
+    } finally {
+      for (BlockPos pos :
+          BlockPos.betweenClosed(bedFoot.offset(-1, -1, -1), bedFoot.offset(2, 2, 2))) {
+        duskward.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+      }
+      player.setRespawnPosition(
+          originalRespawnDimension, originalRespawnPosition, originalRespawnAngle, false, false);
+      player.setGameMode(originalMode);
+      player.connection = originalConnection;
+      overworld.setDayTime(originalTime);
+      if (forced) {
+        duskward.setChunkForced(chunk.x, chunk.z, false);
+      }
+      overworld.getServer().getPlayerList().remove(player);
+    }
+    helper.succeed();
+  }
+
+  private static void assertSleepBlocked(
+      GameTestHelper helper,
+      ServerLevel duskward,
+      ServerLevel overworld,
+      ServerPlayer player,
+      BlockPos bedFoot,
+      List<Component> actionBar,
+      long time) {
+    overworld.setDayTime(time);
+    player.setRespawnPosition(duskward.dimension(), null, 0.0F, false, false);
+    actionBar.clear();
+    var result = player.startSleepInBed(bedFoot);
+    if (result.left().orElse(null) != Player.BedSleepingProblem.OTHER_PROBLEM) {
+      helper.fail("Sleeping in the Duskward at time " + time + " returned " + result);
+    }
+    if (player.isSleeping()) {
+      helper.fail("Player slept in the Duskward at time " + time);
+    }
+    if (!duskward.dimension().equals(player.getRespawnDimension())
+        || !bedFoot.equals(player.getRespawnPosition())) {
+      helper.fail("Sleeping in the Duskward at time " + time + " did not set the respawn point");
+    }
+    if (actionBar.size() != 1
+        || !(actionBar.get(0).getContents() instanceof TranslatableContents contents)
+        || !contents.getKey().equals("message.duskward.no_sleep")) {
+      helper.fail(
+          "Sleeping in the Duskward at time " + time + " did not send the no-sleep message");
+    }
+  }
+
+  private static void recordActionBar(Packet<?> packet, List<Component> messages) {
+    if (packet instanceof ClientboundSystemChatPacket chat && chat.overlay()) {
+      messages.add(chat.content());
+    }
   }
 
   @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_simultaneous_arrival")

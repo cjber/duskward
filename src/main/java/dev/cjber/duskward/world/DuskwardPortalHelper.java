@@ -156,6 +156,12 @@ public final class DuskwardPortalHelper {
     return surface;
   }
 
+  /** Main always builds at 0,0. */
+  public static BlockPos findArrivalColumn(
+      ServerLevel level, net.minecraft.world.level.levelgen.RandomState randomState) {
+    return BlockPos.ZERO;
+  }
+
   private static boolean arrivalIntact(ServerLevel level, BlockPos surface) {
     return level.getBlockState(surface).is(Blocks.OBSIDIAN)
         && level.getBlockState(surface.offset(0, 1, -2)).is(ModBlocks.DUSKWARD_PORTAL);
