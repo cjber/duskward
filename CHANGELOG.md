@@ -4,13 +4,18 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-25
+
 ### Changed
 
-- Each hostile you kill takes ten seconds off the Duskward night instead of two. An existing `config/duskward.json` keeps its saved value, so set `killProgressTicks` to 200 there to get the change.
+- Portals form one thin pane. Rising chimes and gathering sparks signal the transfer.
+- New Gloam terrain has amethyst spires and Duskslate beneath the turf and along cave surfaces.
+- Each hostile you kill takes ten seconds off the Duskward night. Waves start at two enemies instead of one, and the default first-night cap rises from eight to twelve. An existing `config/duskward.json` keeps its saved cap, so set `baseSpawnCap` to 12 there to get the higher one.
 - Duskwraiths glide straight through blocks to reach you, so a sealed shelter no longer hides you or keeps them out. They cannot hit you from the other side of a wall.
 - Go 45 seconds of any night without a kill and a Duskwraith comes for you, then two, then three, one more every 45 seconds, and later nights send bigger groups, up to the night's mob cap. Killing them neither shortens the night nor calls them off: only hunting something else does. Set `idleWraithTicks` to change the wait, or to 0 to turn it off.
 - Each night adds 5% to mob health instead of 15%, and 0.25 attack damage instead of 0.5, so late nights bring more kills. An existing `config/duskward.json` keeps its saved values: set `healthPerNight` to 0.05 and `damagePerNight` to 0.25 there to get the change.
 - Waves keep at most three ranged mobs and three Duskwraiths near a player at a time and send other mobs for the rest. Change the limits with `maxNearbyRanged` and `maxNearbyWraiths`.
+- Enemies hunt at your elevation in caves. Duskblooms now need Gloam Turf to grow.
 
 ### Added
 
@@ -43,15 +48,6 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Loading a Duskward chunk with enemies during the day no longer crashes the server.
 - Peaceful difficulty stops Duskward waves from spawning enemies.
 - Corrected the guide to show how far a Dawn Lantern protects the floors above and below it.
-
-## [1.1.0] - 2026-12-21
-
-### Changed
-
-- Portals form one thin pane. Rising chimes and gathering sparks signal the transfer.
-- New Gloam terrain has amethyst spires and Duskslate beneath the turf and along cave surfaces.
-- Each hostile you kill takes two seconds off the Duskward night. Waves start at two enemies instead of one, and the default first-night cap rises from eight to twelve.
-- Enemies hunt at your elevation in caves. Duskblooms now need Gloam Turf to grow.
 
 ## [1.0.0] - 2026-12-19
 
