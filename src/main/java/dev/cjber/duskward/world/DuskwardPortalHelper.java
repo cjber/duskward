@@ -64,6 +64,32 @@ public final class DuskwardPortalHelper {
     return false;
   }
 
+  /** Returns whether the block is Duskslate that is not part of a lit portal's frame. */
+  public static boolean isUnlitFrame(Level level, BlockPos pos) {
+    if (!isFrame(level, pos)) {
+      return false;
+    }
+    for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+      BlockState state = level.getBlockState(near);
+      if (!state.is(ModBlocks.DUSKWARD_PORTAL)) {
+        continue;
+      }
+      boolean samePlane =
+          state.getValue(DuskwardPortalBlock.AXIS) == Direction.Axis.X
+              ? near.getZ() == pos.getZ()
+              : near.getX() == pos.getX();
+      if (samePlane) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Returns the hint for a Duskslate frame that cannot light. */
+  public static Component frameMessage() {
+    return DuskwardMessages.frame(MIN_WIDTH, MAX_WIDTH, MIN_HEIGHT, MAX_HEIGHT);
+  }
+
   private static void fillPane(Level level, PortalFrame frame) {
     BlockState portal =
         ModBlocks.DUSKWARD_PORTAL
