@@ -29,6 +29,9 @@ public class NightEmberItem extends Item {
     }
     BlockPos clicked = context.getClickedPos();
     if (!DuskwardPortalHelper.tryLight(level, clicked)) {
+      if (DuskwardPortalHelper.isUnlitFrame(level, clicked)) {
+        player.displayClientMessage(DuskwardPortalHelper.frameMessage(), true);
+      }
       return InteractionResult.PASS;
     }
     if (player instanceof ServerPlayer serverPlayer) {

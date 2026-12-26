@@ -49,6 +49,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -260,6 +261,136 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
+  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
+  public void frameRefusalTellsPlayerWhatItNeeds(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    List<Component> actionBar = new ArrayList<>();
+    ServerPlayer player = actionBarPlayer(level, actionBar);
+    BlockPos origin = new BlockPos(2, 2, 5);
+    Direction.Axis axis = Direction.Axis.X;
+    try {
+      for (int[] opening : new int[][] {{1, 3}, {2, 2}, {5, 5}}) {
+        clearPortalTestArea(helper);
+        buildFrame(helper, origin, axis, opening[0], opening[1], false);
+        String label = opening[0] + "x" + opening[1] + " opening";
+        assertFrameRefused(
+            helper, player, actionBar, portalPos(helper, origin, axis, -1, 0), label);
+        assertNoPortalLit(helper, origin, axis, label);
+      }
+      clearPortalTestArea(helper);
+      buildFrame(helper, origin, axis, 2, 3, true);
+      assertFrameRefused(
+          helper,
+          player,
+          actionBar,
+          portalPos(helper, origin, axis, -1, 0),
+          "frame missing a corner");
+      assertNoPortalLit(helper, origin, axis, "frame missing a corner");
+
+      clearPortalTestArea(helper);
+      buildFrame(helper, origin, axis, 2, 3, false);
+      BlockPos litClick = portalPos(helper, origin, axis, -1, 0);
+      ItemStack ember = new ItemStack(ModItems.NIGHT_EMBER);
+      actionBar.clear();
+      InteractionResult lit = useEmber(player, ember, litClick);
+      if (lit != InteractionResult.CONSUME) {
+        helper.fail("Valid frame use returned " + lit);
+      }
+      if (!actionBar.isEmpty()) {
+        helper.fail("Lighting a valid frame sent " + actionBar);
+      }
+      if (ember.getDamageValue() != 1) {
+        helper.fail("Lighting a valid frame left damage at " + ember.getDamageValue());
+      }
+      assertPortalState(helper, origin, axis, true, "Valid frame did not light");
+      actionBar.clear();
+      InteractionResult again = useEmber(player, ember, litClick);
+      if (again != InteractionResult.PASS) {
+        helper.fail("Using the Ember on a lit frame returned " + again);
+      }
+      if (!actionBar.isEmpty()) {
+        helper.fail("Using the Ember on a lit frame sent " + actionBar);
+      }
+      if (ember.getDamageValue() != 1) {
+        helper.fail("Using the Ember on a lit frame changed damage to " + ember.getDamageValue());
+      }
+
+      // A second frame sharing the lit frame's side still lights.
+      BlockPos neighbour = origin.offset(3, 0, 0);
+      buildFrame(helper, neighbour, axis, 2, 3, false);
+      InteractionResult shared = useEmber(player, ember, portalPos(helper, neighbour, axis, -1, 0));
+      if (shared != InteractionResult.CONSUME || !actionBar.isEmpty()) {
+        helper.fail("Frame beside a lit portal returned " + shared + " and sent " + actionBar);
+      }
+      assertPortalState(helper, neighbour, axis, true, "Frame beside a lit portal did not light");
+      assertPortalState(helper, origin, axis, true, "Lighting a neighbour put out the portal");
+
+      clearPortalTestArea(helper);
+      BlockPos stone = portalPos(helper, origin, axis, 0, 0);
+      level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+      ItemStack stoneEmber = new ItemStack(ModItems.NIGHT_EMBER);
+      actionBar.clear();
+      InteractionResult stoneUse = useEmber(player, stoneEmber, stone);
+      if (stoneUse != InteractionResult.PASS) {
+        helper.fail("Using the Ember on stone returned " + stoneUse);
+      }
+      if (!actionBar.isEmpty()) {
+        helper.fail("Using the Ember on stone sent " + actionBar);
+      }
+      if (stoneEmber.getDamageValue() != 0) {
+        helper.fail("Using the Ember on stone damaged it by " + stoneEmber.getDamageValue());
+      }
+    } finally {
+      clearPortalTestArea(helper);
+    }
+    helper.succeed();
+  }
+
+  private static InteractionResult useEmber(
+      ServerPlayer player, ItemStack ember, BlockPos clicked) {
+    player.setItemInHand(InteractionHand.MAIN_HAND, ember);
+    return ember.useOn(
+        new UseOnContext(
+            player,
+            InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(clicked), Direction.UP, clicked, false)));
+  }
+
+  private static void assertFrameRefused(
+      GameTestHelper helper,
+      ServerPlayer player,
+      List<Component> actionBar,
+      BlockPos clicked,
+      String label) {
+    ItemStack ember = new ItemStack(ModItems.NIGHT_EMBER);
+    actionBar.clear();
+    InteractionResult result = useEmber(player, ember, clicked);
+    if (result != InteractionResult.PASS) {
+      helper.fail(label + " returned " + result);
+    }
+    if (actionBar.size() != 1
+        || !(actionBar.get(0).getContents() instanceof TranslatableContents contents)
+        || !contents.getKey().equals("message.duskward.frame")) {
+      helper.fail(label + " sent " + actionBar + " instead of the frame message");
+    }
+    if (ember.getDamageValue() != 0) {
+      helper.fail(label + " damaged the Night Ember by " + ember.getDamageValue());
+    }
+  }
+
+  private static void assertNoPortalLit(
+      GameTestHelper helper, BlockPos origin, Direction.Axis axis, String label) {
+    ServerLevel level = helper.getLevel();
+    for (int dx = -1; dx <= 5; dx++) {
+      for (int dy = -1; dy <= 5; dy++) {
+        BlockPos pos = portalPos(helper, origin, axis, dx, dy);
+        if (level.getBlockState(pos).is(ModBlocks.DUSKWARD_PORTAL)) {
+          helper.fail(label + " lit a portal at " + pos);
+        }
+      }
+    }
+  }
+
   private static void clearPortalTestArea(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     for (int x = 0; x <= 7; x++) {
@@ -281,12 +412,25 @@ public class DuskwardGameTests implements FabricGameTest {
 
   private static void buildPortalFrame(
       GameTestHelper helper, BlockPos origin, Direction.Axis axis) {
+    buildFrame(helper, origin, axis, 2, 3, false);
+  }
+
+  private static void buildFrame(
+      GameTestHelper helper,
+      BlockPos origin,
+      Direction.Axis axis,
+      int width,
+      int height,
+      boolean missingCorner) {
     ServerLevel level = helper.getLevel();
-    for (int dx = -1; dx <= 2; dx++) {
-      for (int dy = -1; dy <= 3; dy++) {
-        boolean border = dx < 0 || dx > 1 || dy < 0 || dy > 2;
-        BlockState state =
-            border ? ModBlocks.DUSKSLATE.defaultBlockState() : Blocks.AIR.defaultBlockState();
+    for (int dx = -1; dx <= width; dx++) {
+      for (int dy = -1; dy <= height; dy++) {
+        boolean border = dx < 0 || dx >= width || dy < 0 || dy >= height;
+        boolean missing = missingCorner && dx == width && dy == height;
+        BlockState state = Blocks.AIR.defaultBlockState();
+        if (border && !missing) {
+          state = ModBlocks.DUSKSLATE.defaultBlockState();
+        }
         level.setBlockAndUpdate(portalPos(helper, origin, axis, dx, dy), state);
       }
     }
@@ -586,32 +730,7 @@ public class DuskwardGameTests implements FabricGameTest {
       BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
       duskward.setBlockAndUpdate(bedFoot, bed.setValue(BedBlock.PART, BedPart.FOOT));
       duskward.setBlockAndUpdate(bedHead, bed.setValue(BedBlock.PART, BedPart.HEAD));
-      var worldData = overworld.getServer().getWorldData();
-      GameType originalWorldMode = worldData.getGameType();
-      // The player constructor searches spawn chunks unless the world type is adventure.
-      worldData.setGameType(GameType.ADVENTURE);
-      ServerPlayer player;
-      try {
-        player =
-            new ServerPlayer(
-                overworld.getServer(), duskward, new GameProfile(UUID.randomUUID(), "sleeper"));
-      } finally {
-        worldData.setGameType(originalWorldMode);
-      }
-      player.connection =
-          new ServerGamePacketListenerImpl(
-              overworld.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
-            @Override
-            public void send(Packet<?> packet) {
-              recordActionBar(packet, actionBar);
-            }
-
-            @Override
-            public void send(Packet<?> packet, PacketSendListener listener) {
-              recordActionBar(packet, actionBar);
-            }
-          };
-      player.setGameMode(GameType.SURVIVAL);
+      ServerPlayer player = actionBarPlayer(duskward, actionBar);
       player.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0.0F, 0.0F);
       if (player.isCreative()) {
         helper.fail("Sleeper is still in creative mode");
@@ -680,6 +799,36 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail(
           "Sleeping in the Duskward at time " + time + " did not send the no-sleep message");
     }
+  }
+
+  private static ServerPlayer actionBarPlayer(ServerLevel level, List<Component> actionBar) {
+    var worldData = level.getServer().getWorldData();
+    GameType originalWorldMode = worldData.getGameType();
+    // The player constructor searches spawn chunks unless the world type is adventure.
+    worldData.setGameType(GameType.ADVENTURE);
+    ServerPlayer player;
+    try {
+      player =
+          new ServerPlayer(
+              level.getServer(), level, new GameProfile(UUID.randomUUID(), "action_bar"));
+    } finally {
+      worldData.setGameType(originalWorldMode);
+    }
+    player.connection =
+        new ServerGamePacketListenerImpl(
+            level.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
+          @Override
+          public void send(Packet<?> packet) {
+            recordActionBar(packet, actionBar);
+          }
+
+          @Override
+          public void send(Packet<?> packet, PacketSendListener listener) {
+            recordActionBar(packet, actionBar);
+          }
+        };
+    player.setGameMode(GameType.SURVIVAL);
+    return player;
   }
 
   private static void recordActionBar(Packet<?> packet, List<Component> messages) {

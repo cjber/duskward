@@ -33,6 +33,11 @@ public final class DuskwardMessages {
     return Component.translatable("message.duskward.blocked");
   }
 
+  static Component frame(int minWidth, int maxWidth, int minHeight, int maxHeight) {
+    return Component.translatable(
+        "message.duskward.frame", minWidth, maxWidth, minHeight, maxHeight);
+  }
+
   static Component idleWraith() {
     return Component.translatable("message.duskward.idle_wraith");
   }
