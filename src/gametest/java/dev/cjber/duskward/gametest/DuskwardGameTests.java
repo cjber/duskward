@@ -325,6 +325,16 @@ public class DuskwardGameTests implements FabricGameTest {
       assertPortalState(helper, neighbour, axis, true, "Frame beside a lit portal did not light");
       assertPortalState(helper, origin, axis, true, "Lighting a neighbour put out the portal");
 
+      // A broken frame right in front of a lit portal still gets the hint.
+      BlockPos front = origin.offset(0, 0, 1);
+      buildFrame(helper, front, axis, 2, 3, true);
+      assertFrameRefused(
+          helper,
+          player,
+          actionBar,
+          portalPos(helper, front, axis, -1, 0),
+          "broken frame in front of a lit portal");
+
       clearPortalTestArea(helper);
       BlockPos stone = portalPos(helper, origin, axis, 0, 0);
       level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
@@ -370,7 +380,8 @@ public class DuskwardGameTests implements FabricGameTest {
     }
     if (actionBar.size() != 1
         || !(actionBar.get(0).getContents() instanceof TranslatableContents contents)
-        || !contents.getKey().equals("message.duskward.frame")) {
+        || !contents.getKey().equals("message.duskward.frame")
+        || !List.of(contents.getArgs()).equals(List.of(2, 4, 3, 5))) {
       helper.fail(label + " sent " + actionBar + " instead of the frame message");
     }
     if (ember.getDamageValue() != 0) {

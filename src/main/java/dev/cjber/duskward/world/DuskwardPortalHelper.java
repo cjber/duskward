@@ -64,13 +64,21 @@ public final class DuskwardPortalHelper {
     return false;
   }
 
-  /** Returns whether the block is Duskslate that does not touch a lit portal, even diagonally. */
+  /** Returns whether the block is Duskslate that is not part of a lit portal's frame. */
   public static boolean isUnlitFrame(Level level, BlockPos pos) {
     if (!isFrame(level, pos)) {
       return false;
     }
     for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
-      if (level.getBlockState(near).is(ModBlocks.DUSKWARD_PORTAL)) {
+      BlockState state = level.getBlockState(near);
+      if (!state.is(ModBlocks.DUSKWARD_PORTAL)) {
+        continue;
+      }
+      boolean samePlane =
+          state.getValue(DuskwardPortalBlock.AXIS) == Direction.Axis.X
+              ? near.getZ() == pos.getZ()
+              : near.getX() == pos.getX();
+      if (samePlane) {
         return false;
       }
     }
