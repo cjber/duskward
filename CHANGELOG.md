@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
 ### Added
 
 - Using a Night Ember on a Duskslate frame that will not light shows what the frame needs in the action bar, without spending durability.
