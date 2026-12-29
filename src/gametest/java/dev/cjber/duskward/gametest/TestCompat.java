@@ -173,6 +173,10 @@ final class TestCompat {
   /*static BedRule bedRule(ServerLevel level, BlockPos pos) {
     return level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, pos);
   }
+
+  static boolean canStartRaid(ServerLevel level, BlockPos pos) {
+    return level.environmentAttributes().getValue(EnvironmentAttributes.CAN_START_RAID, pos);
+  }
   *///?}
 
   static int minHeight(ServerLevel level) {

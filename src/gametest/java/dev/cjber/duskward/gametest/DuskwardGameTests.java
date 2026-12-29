@@ -175,12 +175,18 @@ public final class DuskwardGameTests {
     if (!bedRule(duskward, BlockPos.ZERO).canSetSpawn(duskward)) {
       helper.fail("Duskward beds should set spawn");
     }
+    if (canStartRaid(duskward, BlockPos.ZERO)) {
+      helper.fail("Duskward should not allow raids");
+    }
     *///?} else {
     if (!duskward.dimensionType().natural()) {
       helper.fail("Duskward is not natural");
     }
     if (!duskward.dimensionType().bedWorks()) {
       helper.fail("Duskward beds should work");
+    }
+    if (duskward.dimensionType().hasRaids()) {
+      helper.fail("Duskward should not allow raids");
     }
     //?}
     helper.succeed();
@@ -818,8 +824,20 @@ public final class DuskwardGameTests {
       if (!preventsRest) {
         helper.fail("Zombie beside the bed does not prevent rest");
       }
-      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 14000, false);
-      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 1000, true);
+      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 14000, false, true);
+      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 1000, true, true);
+      //? if >=26.4 {
+      /*zombie.discard();
+      zombie = null;
+      // Half a bed breaks when its other half changes type, so clear the old bed first.
+      duskward.setBlockAndUpdate(bedHead, Blocks.AIR.defaultBlockState());
+      BlockState strawBed =
+          Blocks.STRAW_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+      duskward.setBlockAndUpdate(bedFoot, strawBed.setValue(BedBlock.PART, BedPart.FOOT));
+      duskward.setBlockAndUpdate(bedHead, strawBed.setValue(BedBlock.PART, BedPart.HEAD));
+      assertSleepBlocked(helper, duskward, overworld, player, bedHead, actionBar, 14000, false, false);
+      assertSleepBlocked(helper, duskward, overworld, player, bedHead, actionBar, 1000, true, false);
+      *///?}
     } finally {
       if (zombie != null) {
         zombie.discard();
@@ -842,10 +860,11 @@ public final class DuskwardGameTests {
       ServerLevel duskward,
       ServerLevel overworld,
       ServerPlayer player,
-      BlockPos bedFoot,
+      BlockPos bedPos,
       List<Component> actionBar,
       long time,
-      boolean expectDay) {
+      boolean expectDay,
+      boolean expectSpawn) {
     setDayTime(overworld, time);
     duskward.updateSkyBrightness();
     //? if >=1.21.11 {
@@ -859,28 +878,48 @@ public final class DuskwardGameTests {
       helper.fail("Duskward isDay was " + day + " at time " + time);
     }
     actionBar.clear();
-    //? if >=26.3 {
-    /*var bed = duskward.getBlockState(bedFoot);
+    //? if >=26.4 {
+    /*var bed = duskward.getBlockState(bedPos);
+    var bedBlock = (net.minecraft.world.level.block.AbstractBedBlock) bed.getBlock();
+    var result = player.startSleepInBed(bedBlock, bed, bedBlock.getBedRule(duskward, bedPos), bedPos);
+    *///?} elif >=26.3 {
+    /*var bed = duskward.getBlockState(bedPos);
     var result = player.startSleepInBed(
-        (BedBlock) bed.getBlock(), bed, bedRule(duskward, bedFoot), bedFoot);
+        (BedBlock) bed.getBlock(), bed, bedRule(duskward, bedPos), bedPos);
     *///?} else {
-    var result = player.startSleepInBed(bedFoot);
+    var result = player.startSleepInBed(bedPos);
     //?}
-    if (result.left().orElse(null) != Player.BedSleepingProblem.OTHER_PROBLEM) {
-      helper.fail("Sleeping in the Duskward at time " + time + " returned " + result);
-    }
     if (player.isSleeping()) {
+      player.stopSleepInBed(true, false);
       helper.fail("Player slept in the Duskward at time " + time);
     }
     //? if >=1.21.11 {
-    /*var respawn = player.getRespawnConfig();
-    boolean correctSpawn = respawn != null
-        && duskward.dimension().equals(respawn.respawnData().dimension())
-        && bedFoot.equals(respawn.respawnData().pos());
+    /*var problem = result.left().orElse(null);
+    if (problem == null
+        || problem.message() == null
+        || !(problem.message().getContents() instanceof TranslatableContents contents)
+        || !contents.getKey().equals("message.duskward.no_sleep")) {
+      helper.fail(
+          "Sleeping in the Duskward at time " + time + " returned " + result
+              + " instead of message.duskward.no_sleep");
+    }
+    var respawn = player.getRespawnConfig();
+    if (expectSpawn) {
+      boolean correctSpawn = respawn != null
+          && duskward.dimension().equals(respawn.respawnData().dimension())
+          && bedPos.equals(respawn.respawnData().pos());
+      if (!correctSpawn) {
+        helper.fail("Sleeping in the Duskward at time " + time + " did not set the respawn point");
+      }
+    } else if (respawn != null) {
+      helper.fail("Sleeping in a straw bed at time " + time + " should not set the respawn point");
+    }
     *///?} else {
+    if (result.left().orElse(null) != Player.BedSleepingProblem.OTHER_PROBLEM) {
+      helper.fail("Sleeping in the Duskward at time " + time + " returned " + result);
+    }
     boolean correctSpawn = duskward.dimension().equals(player.getRespawnDimension())
-        && bedFoot.equals(player.getRespawnPosition());
-    //?}
+        && bedPos.equals(player.getRespawnPosition());
     if (!correctSpawn) {
       helper.fail("Sleeping in the Duskward at time " + time + " did not set the respawn point");
     }
@@ -890,6 +929,7 @@ public final class DuskwardGameTests {
       helper.fail(
           "Sleeping in the Duskward at time " + time + " did not send the no-sleep message");
     }
+    //?}
   }
 
   private static ServerPlayer actionBarPlayer(ServerLevel level, List<Component> actionBar) {

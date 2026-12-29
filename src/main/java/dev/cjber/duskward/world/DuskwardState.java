@@ -77,21 +77,74 @@ public final class DuskwardState extends SavedData {
   /*private static final com.mojang.serialization.Codec<DuskwardState> CODEC =
       CompoundTag.CODEC.xmap(DuskwardState::load, state -> state.save(new CompoundTag()));
   *///?}
+  // Vanilla cannot read a type without a data fixer; only the loaders patch that. Command storage holds
+  // free-form NBT, so its fixer leaves this state as it is.
   //? if >=26.1 {
   /*private static final net.minecraft.world.level.saveddata.SavedDataType<DuskwardState> TYPE =
       new net.minecraft.world.level.saveddata.SavedDataType<>(
-          dev.cjber.duskward.Duskward.id(DATA_NAME), DuskwardState::new, CODEC, null);
+          dev.cjber.duskward.Duskward.id(DATA_NAME),
+          DuskwardState::new,
+          CODEC,
+          net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
   *///?} else if >=1.21.11 {
   /*private static final net.minecraft.world.level.saveddata.SavedDataType<DuskwardState> TYPE =
       new net.minecraft.world.level.saveddata.SavedDataType<>(
-          DATA_NAME, DuskwardState::new, CODEC, null);
+          DATA_NAME,
+          DuskwardState::new,
+          CODEC,
+          net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
   *///?} else if >=1.21 {
   private static final SavedData.Factory<DuskwardState> TYPE =
-      new SavedData.Factory<>(DuskwardState::new, (tag, registries) -> load(tag), null);
+      new SavedData.Factory<>(
+          DuskwardState::new,
+          (tag, registries) -> load(tag),
+          net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
   //?}
 
   public static DuskwardState get(MinecraftServer server) {
-    var storage = server.overworld().getDataStorage();
+    //? if >=26.1 {
+    /*return get(
+        server.overworld().getDataStorage(),
+        server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATA));
+    *///?} else {
+    return get(server.overworld().getDataStorage());
+    //?}
+  }
+
+  //? if >=26.1 {
+  /*static DuskwardState get(
+      net.minecraft.world.level.storage.SavedDataStorage storage, java.nio.file.Path legacyDataDir) {
+    DuskwardState existing = storage.get(TYPE);
+    if (existing != null) {
+      return existing;
+    }
+    java.nio.file.Path legacy = legacyDataDir.resolve(DATA_NAME + ".dat");
+    DuskwardState state = java.nio.file.Files.isRegularFile(legacy) ? readLegacy(legacy) : null;
+    if (state == null) {
+      state = new DuskwardState();
+    }
+    storage.set(TYPE, state);
+    return state;
+  }
+
+  private static DuskwardState readLegacy(java.nio.file.Path file) {
+    try {
+      CompoundTag root =
+          net.minecraft.nbt.NbtIo.readCompressed(
+              file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+      if (root.get("data") instanceof CompoundTag data) {
+        return load(data);
+      }
+      dev.cjber.duskward.Duskward.LOGGER.error(
+          "Legacy Duskward state {} is missing a compound 'data' tag", file);
+    } catch (Exception e) {
+      dev.cjber.duskward.Duskward.LOGGER.error(
+          "Failed to read legacy Duskward state from {}", file, e);
+    }
+    return null;
+  }
+  *///?} else {
+  static DuskwardState get(net.minecraft.world.level.storage.DimensionDataStorage storage) {
     //? if >=1.21.11 {
     /*return storage.computeIfAbsent(TYPE);
     *///?} else if >=1.21 {
@@ -100,6 +153,7 @@ public final class DuskwardState extends SavedData {
     /*return storage.computeIfAbsent(DuskwardState::load, DuskwardState::new, DATA_NAME);
     *///?}
   }
+  //?}
 
   private static Iterable<Tag> list(CompoundTag tag, String key) {
     return tag.get(key) instanceof ListTag entries ? entries : java.util.List.of();

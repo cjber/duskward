@@ -10,12 +10,16 @@ import dev.cjber.duskward.registry.ModEntities;
 import dev.cjber.duskward.registry.ModFeatures;
 import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.registry.ModParticles;
+//? if <1.21.11 {
 import dev.cjber.duskward.world.DuskwardDimension;
 import dev.cjber.duskward.world.DuskwardMessages;
+//?}
 import dev.cjber.duskward.world.DuskwardTracker;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+//? if <1.21.11 {
 import net.minecraft.world.entity.player.Player.BedSleepingProblem;
+//?}
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -25,7 +29,9 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+//? if <1.21.11 {
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
+//?}
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.bus.api.IEventBus;
@@ -70,6 +76,7 @@ public final class DuskwardNeoForge {
       }
     });
     events.addListener((LivingDropsEvent event) -> DuskwardTracker.onDeath(event.getEntity(), event.getSource()));
+    //? if <1.21.11 {
     // NeoForge posts this after validating the bed and setting the respawn point.
     events.addListener((CanPlayerSleepEvent event) -> {
       if (!DuskwardDimension.isDuskward(event.getLevel())) return;
@@ -80,6 +87,7 @@ public final class DuskwardNeoForge {
       DuskwardMessages.overlay(event.getEntity(), DuskwardMessages.noSleep());
       event.setProblem(BedSleepingProblem.OTHER_PROBLEM);
     });
+    //?}
     events.addListener((ServerStoppedEvent event) -> DuskwardTracker.resetCaches());
   }
 

@@ -73,8 +73,18 @@ def convertModern = { String path, data, vanilla, patch ->
     } else if (path.endsWith('/advancement/root.json')) {
         data.display.background = 'minecraft:gui/advancements/backgrounds/stone'
     } else if (path.contains('/dimension_type/')) {
-        // Duskward follows the Overworld clock and bed rules. Raids now require a dimension tag.
+        // Duskward follows the Overworld clock and sky, blocks sleeping in every bed type, and
+        // disables raids.
         data = vanilla('dimension_type/overworld')
+        data.attributes.each { key, value ->
+            if (key.endsWith('bed_rule') && value instanceof Map) {
+                value.can_sleep = 'never'
+                value.error_message = [translate: 'message.duskward.no_sleep']
+            }
+        }
+        data.attributes['minecraft:gameplay/can_start_raid'] = false
+    } else if (path.endsWith('/duskward.mixins.json')) {
+        data.mixins.remove('ServerPlayerMixin')
     } else if (path.contains('/worldgen/biome/')) {
         convertBiome(data)
     } else if (path.contains('/worldgen/noise_settings/')) {
@@ -111,12 +121,12 @@ def convertModern = { String path, data, vanilla, patch ->
     data
 }
 
-sourceSets.main.resources.exclude 'data/**'
+sourceSets.main.resources.exclude 'data/**', 'duskward.mixins.json'
 def resources = rootProject.file('src/main/resources')
 def models = new File(resources, 'assets/duskward/models/item')
 def gameJars = loom.namedMinecraftJars
 def converted = tasks.register('modernDataMain', Sync) {
-    from(resources) { include 'data/**' }
+    from(resources) { include 'data/**', 'duskward.mixins.json' }
     into layout.buildDirectory.dir('modern-resources/main')
     inputs.file(rootProject.file('gradle/modern_data.gradle'))
     inputs.dir(models)
