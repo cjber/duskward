@@ -25,8 +25,9 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -79,7 +80,13 @@ public final class DuskwardForge {
       }
     });
     events.addListener(
-        (LivingDropsEvent event) -> DuskwardTracker.onDeath(event.getEntity(), event.getSource()));
+        EventPriority.LOWEST,
+        false,
+        (LivingDeathEvent event) -> {
+          if (!event.getEntity().isRemoved()) {
+            DuskwardTracker.onDeath(event.getEntity(), event.getSource());
+          }
+        });
     events.addListener((ServerStoppedEvent event) -> DuskwardTracker.resetCaches());
   }
 

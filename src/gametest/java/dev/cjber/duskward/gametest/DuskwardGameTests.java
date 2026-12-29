@@ -1270,8 +1270,26 @@ public final class DuskwardGameTests {
       helper.fail("Could not spawn a hostile for the hunt");
       return;
     }
-    hurt(duskward, hostile, duskward.damageSources().playerAttack(player), 2.0F);
-    hurt(duskward, hostile, duskward.damageSources().fall(), 1000.0F);
+    // Forge and NeoForge cancel ordinary drops during this kill.
+    DuskwardConfig config = DuskwardConfig.active();
+    double base = config.bonusDropBaseChance;
+    double max = config.bonusDropMaxChance;
+    try {
+      config.bonusDropBaseChance = 1;
+      config.bonusDropMaxChance = 1;
+      hurt(duskward, hostile, duskward.damageSources().playerAttack(player), 2.0F);
+      hurt(duskward, hostile, duskward.damageSources().fall(), 1000.0F);
+    } finally {
+      config.bonusDropBaseChance = base;
+      config.bonusDropMaxChance = max;
+    }
+    List<ItemEntity> shards = duskward.getEntitiesOfClass(
+        ItemEntity.class, hostile.getBoundingBox().inflate(1.5),
+        item -> item.getItem().is(Items.AMETHYST_SHARD));
+    if (shards.size() != 1) {
+      helper.fail("Expected one bonus shard for the indirect kill, got " + shards.size());
+    }
+    shards.forEach(ItemEntity::discard);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (state.encounterTime(DuskwardTracker.dayTime(overworld)) != 22900) {
       helper.fail("Expected exactly 200 ticks for the indirect kill");

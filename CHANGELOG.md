@@ -5,6 +5,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ## [Unreleased]
 
 - Use Fabric or Forge for Minecraft 1.20.1, and Fabric or NeoForge for 1.21.1, 1.21.11, 26.3 and 26.4.1. Minecraft 26.4 requires Fabric.
+- Keep your night streak, personal best, return points and arrival platform when you move a world to a newer Minecraft version.
 
 ## [1.2.0] - 2026-12-29
 

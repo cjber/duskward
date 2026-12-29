@@ -24,10 +24,11 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -69,7 +70,14 @@ public final class DuskwardNeoForge {
         DuskwardTracker.onEntityUnload(event.getEntity(), level);
       }
     });
-    events.addListener((LivingDropsEvent event) -> DuskwardTracker.onDeath(event.getEntity(), event.getSource()));
+    events.addListener(
+        EventPriority.LOWEST,
+        false,
+        (LivingDeathEvent event) -> {
+          if (!event.getEntity().isRemoved()) {
+            DuskwardTracker.onDeath(event.getEntity(), event.getSource());
+          }
+        });
     // NeoForge posts this after validating the bed and setting the respawn point.
     events.addListener((CanPlayerSleepEvent event) -> {
       if (!DuskwardDimension.isDuskward(event.getLevel())) return;

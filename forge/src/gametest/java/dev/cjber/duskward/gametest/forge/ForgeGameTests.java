@@ -1,8 +1,13 @@
 package dev.cjber.duskward.gametest.forge;
 
 import dev.cjber.duskward.gametest.DuskwardGameTests;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 @PrefixGameTestTemplate(false)
@@ -91,7 +96,22 @@ public final class ForgeGameTests {
 
   @GameTest(template = "empty", batch = "duskward_streak", timeoutTicks = 100)
   public void streakTracksNightsAndLeavingResets(GameTestHelper helper) {
-    test.streakTracksNightsAndLeavingResets(helper);
+    AtomicBoolean cancelled = new AtomicBoolean();
+    Consumer<LivingDropsEvent> cancelDrops =
+        event -> {
+          event.setCanceled(true);
+          cancelled.set(event.isCanceled());
+        };
+    var events = MinecraftForge.EVENT_BUS;
+    events.addListener(EventPriority.HIGHEST, cancelDrops);
+    try {
+      test.streakTracksNightsAndLeavingResets(helper);
+    } finally {
+      events.unregister(cancelDrops);
+    }
+    if (!cancelled.get()) {
+      helper.fail("Expected the hostile's ordinary drops to be cancelled");
+    }
   }
 
   @GameTest(template = "empty", batch = "duskward_spectator", timeoutTicks = 2000)

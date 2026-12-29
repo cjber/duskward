@@ -1,7 +1,12 @@
 package dev.cjber.duskward.gametest.neoforge;
 
 import dev.cjber.duskward.gametest.DuskwardGameTests;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 //? if <1.21.11 {
 import net.minecraft.gametest.framework.GameTest;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -127,7 +132,22 @@ public final class NeoForgeGameTests {
   @GameTest(template = "empty", batch = "duskward_streak", timeoutTicks = 100)
   //?}
   public void streakTracksNightsAndLeavingResets(GameTestHelper helper) {
-    test.streakTracksNightsAndLeavingResets(helper);
+    AtomicBoolean cancelled = new AtomicBoolean();
+    Consumer<LivingDropsEvent> cancelDrops =
+        event -> {
+          event.setCanceled(true);
+          cancelled.set(event.isCanceled());
+        };
+    var events = NeoForge.EVENT_BUS;
+    events.addListener(EventPriority.HIGHEST, cancelDrops);
+    try {
+      test.streakTracksNightsAndLeavingResets(helper);
+    } finally {
+      events.unregister(cancelDrops);
+    }
+    if (!cancelled.get()) {
+      helper.fail("Expected the hostile's ordinary drops to be cancelled");
+    }
   }
 
   //? if <1.21.11 {

@@ -1,5 +1,15 @@
 package dev.cjber.duskward.world;
 
+//? if >=26.1 {
+/*import dev.cjber.duskward.Duskward;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.world.level.dimension.DimensionType;
+*///?}
 import dev.cjber.duskward.logic.Escalation;
 import java.util.Collection;
 import java.util.HashMap;
@@ -17,8 +27,17 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+//? if >=1.21 {
+import net.minecraft.util.datafix.DataFixTypes;
+//?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+//? if >=26.1 {
+/*import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.SavedDataStorage;
+*///?} else {
+import net.minecraft.world.level.storage.DimensionDataStorage;
+//?}
 
 /** Persistent per-player night streaks, return points and the arrival platform location. */
 public final class DuskwardState extends SavedData {
@@ -32,6 +51,15 @@ public final class DuskwardState extends SavedData {
   private long huntDay;
   private int huntTicks;
 
+  //? if >=26.1 {
+  /*private boolean inMemoryOnly;
+
+  @Override
+  public void setDirty(boolean dirty) {
+    super.setDirty(dirty && !inMemoryOnly);
+  }
+
+  *///?}
   /** Only the encounter advances. The sky and other dimensions keep vanilla time. */
   public long encounterTime(long time) {
     if (huntDay != Math.floorDiv(time, 24000L) || !Escalation.isNightTime(time)) {
@@ -73,6 +101,10 @@ public final class DuskwardState extends SavedData {
 
   public record ReturnPoint(ResourceKey<Level> dimension, double x, double y, double z) {}
 
+  //? if >=1.21 {
+  // Vanilla requires a non-null type. Command storage leaves custom NBT untouched.
+  private static final DataFixTypes FIX_TYPE = DataFixTypes.SAVED_DATA_COMMAND_STORAGE;
+  //?}
   //? if >=1.21.11 {
   /*private static final com.mojang.serialization.Codec<DuskwardState> CODEC =
       CompoundTag.CODEC.xmap(DuskwardState::load, state -> state.save(new CompoundTag()));
@@ -80,18 +112,67 @@ public final class DuskwardState extends SavedData {
   //? if >=26.1 {
   /*private static final net.minecraft.world.level.saveddata.SavedDataType<DuskwardState> TYPE =
       new net.minecraft.world.level.saveddata.SavedDataType<>(
-          dev.cjber.duskward.Duskward.id(DATA_NAME), DuskwardState::new, CODEC, null);
+          Duskward.id(DATA_NAME), DuskwardState::new, CODEC, FIX_TYPE);
   *///?} else if >=1.21.11 {
   /*private static final net.minecraft.world.level.saveddata.SavedDataType<DuskwardState> TYPE =
       new net.minecraft.world.level.saveddata.SavedDataType<>(
-          DATA_NAME, DuskwardState::new, CODEC, null);
+          DATA_NAME, DuskwardState::new, CODEC, FIX_TYPE);
   *///?} else if >=1.21 {
   private static final SavedData.Factory<DuskwardState> TYPE =
-      new SavedData.Factory<>(DuskwardState::new, (tag, registries) -> load(tag), null);
+      new SavedData.Factory<>(DuskwardState::new, (tag, registries) -> load(tag), FIX_TYPE);
   //?}
 
   public static DuskwardState get(MinecraftServer server) {
     var storage = server.overworld().getDataStorage();
+    //? if >=26.1 {
+    /*return get(storage, server.getWorldPath(LevelResource.ROOT));
+    *///?} else {
+    return get(storage);
+    //?}
+  }
+
+  //? if >=26.1 {
+  /*static DuskwardState get(SavedDataStorage storage, Path world) {
+    DuskwardState state = storage.get(TYPE);
+    if (state != null) {
+      return state;
+    }
+
+    // SavedDataStorage also returns null after a read error. Never replace that file.
+    Path data = DimensionType.getStorageFolder(Level.OVERWORLD, world).resolve("data");
+    Path current = TYPE.id().withSuffix(".dat").resolveAgainst(data);
+    if (!Files.notExists(current, LinkOption.NOFOLLOW_LINKS)) {
+      return unreadable(storage, current, null);
+    }
+
+    Path legacy = world.resolve("data").resolve(DATA_NAME + ".dat");
+    if (Files.notExists(legacy, LinkOption.NOFOLLOW_LINKS)) {
+      return storage.computeIfAbsent(TYPE);
+    }
+    try {
+      CompoundTag root = NbtIo.readCompressed(legacy, NbtAccounter.unlimitedHeap());
+      if (!(root.get("data") instanceof CompoundTag saved)) {
+        throw new IOException("Missing Duskward data compound");
+      }
+      state = load(saved);
+    } catch (IOException | RuntimeException e) {
+      return unreadable(storage, legacy, e);
+    }
+    storage.set(TYPE, state);
+    return state;
+  }
+
+  private static DuskwardState unreadable(SavedDataStorage storage, Path file, Exception cause) {
+    Duskward.LOGGER.warn(
+        "Could not read Duskward progress from {}. Progress will not be saved until you repair the file and restart.",
+        file, cause);
+    DuskwardState state = new DuskwardState();
+    state.inMemoryOnly = true;
+    storage.set(TYPE, state);
+    return state;
+  }
+  *///?} else {
+  static DuskwardState get(DimensionDataStorage storage) {
     //? if >=1.21.11 {
     /*return storage.computeIfAbsent(TYPE);
     *///?} else if >=1.21 {
@@ -100,6 +181,7 @@ public final class DuskwardState extends SavedData {
     /*return storage.computeIfAbsent(DuskwardState::load, DuskwardState::new, DATA_NAME);
     *///?}
   }
+  //?}
 
   private static Iterable<Tag> list(CompoundTag tag, String key) {
     return tag.get(key) instanceof ListTag entries ? entries : java.util.List.of();
