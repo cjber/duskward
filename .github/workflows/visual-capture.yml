@@ -36,7 +36,7 @@ jobs:
             gradle.properties
             versions/*/gradle.properties
             gradle/wrapper/gradle-wrapper.properties
-      - uses: cjber/forever-core/.github/actions/mod-visual-proof@49372d825573c0e20b4b13ab62a684703caa563c # main
+      - uses: cjber/forever-core/.github/actions/mod-visual-proof@e73e1df8fe221920d96906e3a442262cb8dacb78 # main
         with:
           mode: capture
         env:
