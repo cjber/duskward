@@ -7,7 +7,7 @@ Duskward is a Fabric mod for Minecraft 1.20.1 that adds a dimension which is pea
 [![CI](https://github.com/cjber/duskward/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/duskward/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/duskward)](https://github.com/cjber/duskward/releases)
 
-**Download on [Modrinth](https://modrinth.com/mod/duskward) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/duskward)**
+**Download on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/duskward)**
 
 ![A lit Duskward portal in a Duskslate frame at dusk, with lanterns beside a Duskslate path, a cherry tree behind and snowy mountains beyond](docs/screenshots/duskward-portal.png)
 
