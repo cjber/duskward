@@ -55,7 +55,7 @@ jobs:
       - name: Join a server with the client
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -yqq --no-install-recommends xvfb xauth imagemagick libgl1-mesa-dri
+          sudo apt-get install -yqq --no-install-recommends xvfb xauth xdotool imagemagick libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
           scripts/client-check.sh "$LOADER" "$MC"
       - name: Store client screenshots and logs
         if: always()

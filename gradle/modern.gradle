@@ -50,8 +50,10 @@ tasks.withType(JavaExec).configureEach {
     }
 }
 
-// scripts/client-check.sh runs each side in its own directory under run/client-check.
+// scripts/client-check.sh runs each side in its own directory under run/client-check, with only the
+// mod players install.
 if (rootProject.hasProperty('clientCheck') && project.path.count(':') > 1) {
+    loom.mods.remove(loom.mods.getByName('duskward_gametest'))
     loom.runs.named('server') { runDir "${rootProject.clientCheck}/server" }
     loom.runs.named('client') { runDir "${rootProject.clientCheck}/client" }
 }

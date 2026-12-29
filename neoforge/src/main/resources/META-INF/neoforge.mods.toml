@@ -11,7 +11,7 @@ authors = "cjber"
 description = '''
 A dimension that is peaceful by day and grows more dangerous with each night you stay.
 '''
-logoFile = "assets/duskward/icon.png"
+${icon_key} = "assets/duskward/icon.png"
 logoBlur = false
 
 [[mixins]]

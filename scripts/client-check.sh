@@ -2,7 +2,7 @@
 # Join a dedicated server with a real client and look at everything Duskward draws, for one build:
 #   scripts/client-check.sh fabric 26.4.1
 # Fails on a crash, a client error or a missing model, texture or renderer. Screenshots and logs go to
-# run/client-check/<loader>-<minecraft>. Muted, on its own Xvfb. Needs xvfb, ImageMagick and Java 25.
+# run/client-check/<loader>-<minecraft>. Muted, on its own Xvfb. Needs xvfb, xdotool, ImageMagick and Java 25.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 loader=$1 mc=$2
@@ -31,6 +31,9 @@ fail() {
   tail -n 40 "$out/$2.log" >&2
   exit 1
 }
+joined() {
+  ! grep -q 'Traveller.*lost connection' "$out/server.log" || fail 'the client left the server' client
+}
 # await <log> <pattern> <seconds>: waits for a line, and fails as soon as that game has exited
 await() {
   local pid=${pids[0]}
@@ -38,7 +41,8 @@ await() {
   for ((i = 0; i < $3 * 2; i++)); do
     grep -qE "$2" "$out/$1.log" && return
     kill -0 "$pid" 2>/dev/null || fail "the game exited before: $2" "$1"
-    ! grep -q 'Traveller.*lost connection' "$out/server.log" || fail 'the server dropped the client' server
+    ! grep -qsE 'Mods loaded with [0-9]+ (warning|error)' "$out/client.log" || fail 'the loader shows a warning screen' client
+    joined
     sleep 0.5
   done
   fail "timed out waiting for: $2" "$1"
@@ -52,15 +56,25 @@ await server 'Done \(' 600
 
 display=:$((400 + RANDOM % 400))
 while [ -e "/tmp/.X${display#:}-lock" ]; do display=:$((400 + RANDOM % 400)); done
-setsid env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
+setsid env -u WAYLAND_DISPLAY -u XDG_SESSION_TYPE LIBGL_ALWAYS_SOFTWARE=1 VK_LOADER_DRIVERS_SELECT='*lvp*' ALSOFT_DRIVERS=null SDL_AUDIODRIVER=dummy \
   xvfb-run -n "${display#:}" -f "$out/xauth" -s "-screen 0 1280x720x24" nice "${gradle[@]}" ":$loader:$mc:runClient" \
   "--args=--username Traveller --width 1280 --height 720 --quickPlayMultiplayer 127.0.0.1:$port" > "$out/client.log" 2>&1 &
 pids+=("$!")
 await server 'Traveller joined the game' 600
 
 say() { printf '%s\n' "$@" >&4; }
+# The game's own screenshot key saves the frame it drew, where a grab of the X screen can come out black.
 shoot() {
-  DISPLAY=$display XAUTHORITY=$out/xauth import -window root "$out/$1.png"
+  local shots=$out/client/screenshots
+  rm -rf "$shots"
+  for ((i = 0; i < 20; i++)); do
+    DISPLAY=$display XAUTHORITY=$out/xauth xdotool key F2
+    sleep 1
+    compgen -G "$shots/*.png" > /dev/null && break
+  done
+  joined
+  sleep 1
+  mv "$(compgen -G "$shots/*.png" | head -n 1)" "$out/$1.png" || fail "no $1 screenshot" client
   [ "$(identify -format %k "$out/$1.png")" -gt 500 ] || fail "$1 is blank" client
 }
 here='execute in duskward:duskward run'

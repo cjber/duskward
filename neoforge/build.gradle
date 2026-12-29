@@ -112,8 +112,10 @@ processResources {
     inputs.property 'minecraft_version', versionProps.minecraft_version
     inputs.property 'loader_version', versionProps.neoforge_loader_version
     filesMatching('META-INF/neoforge.mods.toml') {
+        // NeoForge 26 stops at a warning screen on the old key.
         expand version: project.version, minecraft_version: versionProps.minecraft_version,
-            loader_version: versionProps.neoforge_loader_version
+            loader_version: versionProps.neoforge_loader_version,
+            icon_key: minecraftVersion.startsWith('26.') ? 'iconFile' : 'logoFile'
     }
 }
 
@@ -122,16 +124,12 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
 }
 
-test {
-    useJUnitPlatform()
-}
-
 tasks.named('jar') {
     archiveClassifier = 'dev'
-    from(rootProject.file('LICENSE')) { rename { 'LICENSE_duskward' } }
 }
 
 tasks.named('shadowJar') {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_duskward' } }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = tasks.names.contains('remapJar') ? 'dev-shadow' : ''
