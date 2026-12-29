@@ -22,13 +22,14 @@ Run one Gradle build at a time. Select a loader and version from the table, for 
 ./gradlew --no-daemon :spotlessCheck
 ./gradlew --no-daemon :1.20.1:test :fabric:1.20.1:build :fabric:1.20.1:runGameTest
 ./gradlew --no-daemon :1.21.11:test :neoforge:1.21.11:build :neoforge:1.21.11:runGameTest
+scripts/client-check.sh neoforge 26.4.1   # join a server with a real client, check it and take screenshots
 scripts/capture.sh                 # rebuild docs/screenshots with Fabric 1.20.1 on Xvfb
 uv run tools/make_art.py           # redraw the icon and animated portal texture
 uv run tools/make_gloam_art.py     # redraw the Gloam blocks, Gloamhound and Dusk Mote
 ```
 
 CI and release use `.github/cells.json` for the loader and Minecraft pairs. Each pair runs the shared
-unit tests, loader build and headless server game tests. Fabric 1.20.1 also checks formatting and
+unit tests, loader build, headless server game tests and the client check. Fabric 1.20.1 also checks formatting and
 compiles the capture mod. Find each jar in `<loader>/versions/<minecraft>/build/libs`.
 
 ## Release

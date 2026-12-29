@@ -52,6 +52,19 @@ jobs:
         run: ./gradlew --no-daemon --configure-on-demand :spotlessCheck :fabric:1.20.1:captureClasses
       - name: Build and test the mod
         run: ./gradlew --no-daemon --configure-on-demand ":$MC:test" ":$LOADER:$MC:build" ":$LOADER:$MC:runGameTest"
+      - name: Join a server with the client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq --no-install-recommends xvfb xauth imagemagick libgl1-mesa-dri
+          scripts/client-check.sh "$LOADER" "$MC"
+      - name: Store client screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client-${{ matrix.loader }}-${{ matrix.minecraft }}
+          path: |
+            run/client-check/**/*.png
+            run/client-check/**/*.log
       - name: Store reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
