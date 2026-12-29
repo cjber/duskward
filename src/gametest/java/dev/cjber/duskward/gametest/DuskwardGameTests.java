@@ -1080,8 +1080,29 @@ public final class DuskwardGameTests {
 
   public void spawnerScalesAndDawnClears(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
-    DuskwardConfig config = new DuskwardConfig();
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
+    BlockPos spawnPos = surface.offset(-1, 1, 0);
+    ChunkPos chunk = chunkAt(spawnPos);
+    forceTickingChunk(duskward, chunk);
+    // Fabric reports a mob as loaded only once its chunk is.
+    helper
+        .startSequence()
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                duskward.isPositionEntityTicking(spawnPos), "Spawn chunk is not ticking"))
+        .thenExecute(() -> {
+          try {
+            assertSpawnsScaleAndClear(helper, duskward, surface);
+          } finally {
+            forceChunk(duskward, chunk, false);
+          }
+        })
+        .thenSucceed();
+  }
+
+  private static void assertSpawnsScaleAndClear(
+      GameTestHelper helper, ServerLevel duskward, BlockPos surface) {
+    DuskwardConfig config = new DuskwardConfig();
     BlockPos spawnPos = surface.offset(-1, 1, 0);
     setDayTime(helper.getLevel(), 14000);
     Mob night1 =
@@ -1145,7 +1166,6 @@ public final class DuskwardGameTests {
     night6.discard();
     nightLoad.discard();
     dayMob.discard();
-    helper.succeed();
   }
 
   public void waveSpawnsUnderTheRoof(GameTestHelper helper) {

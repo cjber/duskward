@@ -111,11 +111,13 @@ processResources {
     inputs.property 'version', project.version
     inputs.property 'minecraft_version', versionProps.minecraft_version
     inputs.property 'loader_version', versionProps.neoforge_loader_version
+    // NeoForge 26 stops at a warning screen on the old key.
+    def iconKey = minecraftVersion.startsWith('26.') ? 'iconFile' : 'logoFile'
+    inputs.property 'icon_key', iconKey
     filesMatching('META-INF/neoforge.mods.toml') {
-        // NeoForge 26 stops at a warning screen on the old key.
         expand version: project.version, minecraft_version: versionProps.minecraft_version,
             loader_version: versionProps.neoforge_loader_version,
-            icon_key: minecraftVersion.startsWith('26.') ? 'iconFile' : 'logoFile'
+            icon_key: iconKey
     }
 }
 
