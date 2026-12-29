@@ -142,16 +142,12 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
 }
 
-test {
-    useJUnitPlatform()
-}
-
 tasks.named('jar') {
     archiveClassifier = 'dev'
-    from(rootProject.file('LICENSE')) { rename { 'LICENSE_duskward' } }
 }
 
 tasks.named('shadowJar') {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_duskward' } }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = 'dev-shadow'

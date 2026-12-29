@@ -116,6 +116,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class DuskwardGameTests {
+  public static final String CANCEL_DROPS_TAG = "duskward_test.cancel_drops";
+
   private static ServerLevel requireDuskward(GameTestHelper helper) {
     ServerLevel duskward = helper.getLevel().getServer().getLevel(DuskwardDimension.LEVEL_KEY);
     if (duskward == null) {
@@ -1123,7 +1125,6 @@ public final class DuskwardGameTests {
     if (nightLoad == null) {
       helper.fail("Could not spawn night load zombie");
     }
-    DuskwardTracker.onEntityLoad(nightLoad, duskward);
     if (!tags(nightLoad).contains(DuskwardSpawner.MOB_TAG)) {
       helper.fail("Hostile loaded at night was not tagged for dawn cleanup");
     }
@@ -1133,7 +1134,6 @@ public final class DuskwardGameTests {
     if (dayMob == null) {
       helper.fail("Could not spawn day zombie");
     }
-    DuskwardTracker.onEntityLoad(dayMob, duskward);
     if (dayMob.isRemoved()) {
       helper.fail("Hostile mob was removed by the entity load callback instead of the day tick");
     }
@@ -1310,6 +1310,8 @@ public final class DuskwardGameTests {
       helper.fail("Could not spawn a hostile for the hunt");
       return;
     }
+    // The Forge and NeoForge test mods cancel this mob's drops. The kill still counts.
+    hostile.addTag(CANCEL_DROPS_TAG);
     hurt(duskward, hostile, duskward.damageSources().playerAttack(player), 2.0F);
     hurt(duskward, hostile, duskward.damageSources().fall(), 1000.0F);
     DuskwardTracker.tickDuskwardLevel(duskward);
@@ -1334,7 +1336,19 @@ public final class DuskwardGameTests {
     if (state.getNights(player.getUUID()) != 1) {
       helper.fail("Streak reset while still in the Duskward");
     }
+    //? if >=1.21.11 {
+    /*// This player never used a portal in, so the way out is the world spawn, which can be in any dimension.
+    var worldSpawn = overworld.getRespawnData();
+    overworld.setRespawnData(net.minecraft.world.level.storage.LevelData.RespawnData.of(
+        net.minecraft.world.level.Level.NETHER, new BlockPos(5000, 64, 5000), 0.0F, 0.0F));
+    *///?}
     DuskwardPortalHelper.sendThroughPortal(player, duskward, new DuskwardConfig());
+    //? if >=1.21.11 {
+    /*overworld.setRespawnData(worldSpawn);
+    if (player.getX() > 1000) {
+      helper.fail("Return used the Nether's spawn position in the Overworld");
+    }
+    *///?}
     if (player.level().dimension().equals(DuskwardDimension.LEVEL_KEY)) {
       helper.fail("Player did not leave the Duskward");
     }

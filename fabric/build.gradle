@@ -45,10 +45,7 @@ dependencies {
         common(project(path: ":${minecraftVersion}")) { transitive = false }
         shadowCommon(project(path: ":${minecraftVersion}")) { transitive = false }
     }
-    testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
 }
-
 
 if (versionProps.getProperty('capture') == 'true') {
     sourceSets {
@@ -153,16 +150,12 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
 }
 
-test {
-    useJUnitPlatform()
-}
-
 tasks.named('jar') {
     archiveClassifier = 'dev'
-    from(rootProject.file('LICENSE')) { rename { 'LICENSE_duskward' } }
 }
 
 tasks.named('shadowJar') {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_duskward' } }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shadowCommon]
     archiveClassifier = tasks.names.contains('remapJar') ? 'dev-shadow' : ''

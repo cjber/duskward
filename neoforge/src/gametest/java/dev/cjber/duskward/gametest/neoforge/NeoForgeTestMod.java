@@ -14,14 +14,26 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 *///?}
+import dev.cjber.duskward.gametest.DuskwardGameTests;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 
 @Mod("duskward_test")
 public final class NeoForgeTestMod {
     public NeoForgeTestMod(IEventBus modBus) {
         modBus.addListener(this::onRegisterGameTests);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, (LivingDropsEvent event) -> {
+//? if >=26.3 {
+/*            var tags = event.getEntity().entityTags();
+*///?} else {
+            var tags = event.getEntity().getTags();
+//?}
+            if (tags.contains(DuskwardGameTests.CANCEL_DROPS_TAG)) event.setCanceled(true);
+        });
     }
 
 //? if <1.21.11 {

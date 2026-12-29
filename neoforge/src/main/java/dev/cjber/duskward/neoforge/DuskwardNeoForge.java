@@ -34,6 +34,7 @@ import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 //?}
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -75,7 +76,9 @@ public final class DuskwardNeoForge {
         DuskwardTracker.onEntityUnload(event.getEntity(), level);
       }
     });
-    events.addListener((LivingDropsEvent event) -> DuskwardTracker.onDeath(event.getEntity(), event.getSource()));
+    // The kill counts even when another mod cancels its drops.
+    events.addListener(EventPriority.NORMAL, true, LivingDropsEvent.class,
+        event -> DuskwardTracker.onDeath(event.getEntity(), event.getSource()));
     //? if <1.21.11 {
     // NeoForge posts this after validating the bed and setting the respawn point.
     events.addListener((CanPlayerSleepEvent event) -> {

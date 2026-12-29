@@ -368,7 +368,9 @@ public final class DuskwardPortalHelper {
       if (destination == null) {
         destination = server.overworld();
         //? if >=1.21.11 {
-        /*BlockPos spawn = destination.getRespawnData().pos();
+        /*// The world spawn can be in any dimension. A position from another one means nothing here.
+        var worldSpawn = destination.getRespawnData();
+        BlockPos spawn = worldSpawn.dimension().equals(Level.OVERWORLD) ? worldSpawn.pos() : BlockPos.ZERO;
         *///?} else {
         BlockPos spawn = destination.getSharedSpawnPos();
         //?}

@@ -27,6 +27,7 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -78,8 +79,12 @@ public final class DuskwardForge {
         DuskwardTracker.onEntityUnload(event.getEntity(), level);
       }
     });
+    // The kill counts even when another mod cancels its drops.
     events.addListener(
-        (LivingDropsEvent event) -> DuskwardTracker.onDeath(event.getEntity(), event.getSource()));
+        EventPriority.NORMAL,
+        true,
+        LivingDropsEvent.class,
+        event -> DuskwardTracker.onDeath(event.getEntity(), event.getSource()));
     events.addListener((ServerStoppedEvent event) -> DuskwardTracker.resetCaches());
   }
 

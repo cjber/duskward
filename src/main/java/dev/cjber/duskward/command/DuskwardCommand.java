@@ -25,7 +25,10 @@ public final class DuskwardCommand {
     int nights = state.getNights(player.getUUID());
     int best = state.getBest(player.getUUID());
     boolean inside = DuskwardTracker.isInDuskward(player);
-    boolean activeNight = inside && DuskwardTracker.isEncounterNight(source.getLevel());
+    boolean activeNight =
+        inside
+            && DuskwardTracker.isEncounterNight(
+                source.getServer().getLevel(player.level().dimension()));
     source.sendSuccess(() -> DuskwardMessages.status(inside, activeNight, nights, best), false);
     return nights;
   }
