@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[3,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/cjber/duskward/issues"
+
+[[mods]]
+modId = "duskward"
+version = "${version}"
+displayName = "Duskward"
+authors = "cjber"
+description = '''
+A dimension that is peaceful by day and grows more dangerous with each night you stay.
+'''
+logoFile = "assets/duskward/icon.png"
+logoBlur = false
+
+[[mixins]]
+config = "duskward.neoforge.mixins.json"
+
+[[dependencies.duskward]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${loader_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.duskward]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"

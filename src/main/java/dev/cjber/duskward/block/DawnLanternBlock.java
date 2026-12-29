@@ -5,7 +5,7 @@ import dev.cjber.duskward.logic.Lantern;
 import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.registry.ModParticles;
 import dev.cjber.duskward.world.DuskwardTracker;
-import java.util.List;
+import dev.cjber.duskward.world.DuskwardMessages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -19,7 +19,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -50,15 +49,17 @@ public final class DawnLanternBlock extends Block {
     builder.add(CHARGE);
   }
 
-  @Override
-  public void appendHoverText(
-      ItemStack stack, BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-    super.appendHoverText(stack, level, tooltip, flag);
-    CompoundTag blockState = stack.getTagElement(BlockItem.BLOCK_STATE_TAG);
+  public static Component chargeText(ItemStack stack) {
+    //? if <=1.20.1 {
+    /*CompoundTag blockState = stack.getTagElement(BlockItem.BLOCK_STATE_TAG);
     Tag stored = blockState == null ? null : blockState.get(CHARGE.getName());
     int charge = stored == null ? 0 : CHARGE.getValue(stored.getAsString()).orElse(0);
-    tooltip.add(
-        Component.translatable("tooltip.duskward.lantern_charge", charge, Lantern.MAX_CHARGE));
+    *///?} else {
+    var properties = stack.get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+    Integer stored = properties == null ? null : properties.get(CHARGE);
+    int charge = stored == null ? 0 : stored;
+    //?}
+    return Component.translatable("tooltip.duskward.lantern_charge", charge, Lantern.MAX_CHARGE);
   }
 
   @Override
@@ -68,17 +69,27 @@ public final class DawnLanternBlock extends Block {
   }
 
   @Override
-  public InteractionResult use(
+  //? if <=1.20.1 {
+  /*public InteractionResult use(
+  *///?} else if >=1.21.11 {
+  /*public InteractionResult useItemOn(
+      ItemStack held,
+  *///?} else {
+  public net.minecraft.world.ItemInteractionResult useItemOn(
+      ItemStack held,
+  //?}
       BlockState state,
       Level level,
       BlockPos pos,
       Player player,
       InteractionHand hand,
       BlockHitResult hit) {
-    ItemStack held = player.getItemInHand(hand);
+    //? if <=1.20.1 {
+    /*ItemStack held = player.getItemInHand(hand);
+    *///?}
     int charge = state.getValue(CHARGE);
     if (held.is(ModItems.DUSK_ESSENCE)) {
-      if (charge < Lantern.MAX_CHARGE && !level.isClientSide) {
+      if (charge < Lantern.MAX_CHARGE && !level.isClientSide()) {
         int added = DuskwardConfig.active().essenceCharge;
         setCharge(level, pos, state, Lantern.refuel(charge, added));
         if (!player.getAbilities().instabuild) {
@@ -86,15 +97,21 @@ public final class DawnLanternBlock extends Block {
         }
         level.playSound(
             null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.8F);
-        return InteractionResult.CONSUME;
+        //? if >=1.21 && <1.21.11 {
+        return net.minecraft.world.ItemInteractionResult.CONSUME;
+        //?} else {
+        /*return InteractionResult.CONSUME;
+        *///?}
       }
     }
-    if (!level.isClientSide) {
-      player.displayClientMessage(
-          Component.translatable("message.duskward.lantern_charge", charge, Lantern.MAX_CHARGE),
-          true);
+    if (!level.isClientSide()) {
+      DuskwardMessages.overlay(player, Component.translatable("message.duskward.lantern_charge", charge, Lantern.MAX_CHARGE));
     }
-    return InteractionResult.sidedSuccess(level.isClientSide);
+    //? if >=1.21 && <1.21.11 {
+    return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide());
+    //?} else {
+    /*return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+    *///?}
   }
 
   private static void setCharge(Level level, BlockPos pos, BlockState state, int charge) {
@@ -105,7 +122,7 @@ public final class DawnLanternBlock extends Block {
   @Override
   public void onPlace(
       BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
-    if (!level.isClientSide && state.getValue(CHARGE) > 0) {
+    if (!level.isClientSide() && state.getValue(CHARGE) > 0) {
       scheduleBurn(level, pos);
     }
   }

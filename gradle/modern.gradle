@@ -1,0 +1,47 @@
+// Token renames introduced for Minecraft 1.21.11 and kept in 26.x.
+def modern = stonecutter.current.version == '1.21.11' || stonecutter.current.version == '26.4.1'
+stonecutter.replacements.regex(stonecutter.current.version == '26.4.1') {
+    replace('\\bwithinManhattan\\b', 'withinBoxByManhattanDistance', '\\bwithinBoxByManhattanDistance\\b', 'withinManhattan')
+}
+stonecutter.replacements.regex(modern) {
+    replace('\\.noCollission\\(\\)', '.noCollision()', '\\.noCollision\\(\\)', '.noCollission()')
+    replace('\\bResourceLocation\\b', 'Identifier', '\\bIdentifier\\b', 'ResourceLocation')
+    replace('\\.location\\(\\)', '.identifier()', '\\.identifier\\(\\)', '.location()')
+}
+
+// Each Minecraft version reads its own pack format from the mod's root metadata. Rewrite it after
+// resources are processed so every loader and the shared gametest data pack match their cell.
+def packMetadata = [
+    '1.20.1': '{"pack":{"description":"Duskward resources","pack_format":15}}\n',
+    '1.21.1': '{"pack":{"description":"Duskward resources","pack_format":48,"supported_formats":[34,48]}}\n',
+    // The server requires supported_formats for a range including 75. The client accepts that
+    // field only when the range starts at 64 or earlier. Cover both resources (75) and data (94.1).
+    '1.21.11': '{"pack":{"description":"Duskward resources","pack_format":75,"supported_formats":[64,94],"min_format":[64,0],"max_format":[94,1]}}\n',
+    '26.4.1': '{"pack":{"description":"Duskward resources","min_format":[104,0],"max_format":[129,0]}}\n'
+]
+def packText = packMetadata[stonecutter.current.version]
+if (packText != null) {
+    ['processResources', 'processGametestResources'].each { taskName ->
+        def resourceTask = tasks.findByName(taskName)
+        if (resourceTask != null) {
+            resourceTask.doLast {
+                def metadata = new File(destinationDir, 'pack.mcmeta')
+                metadata.parentFile.mkdirs()
+                metadata.text = packText
+            }
+        }
+    }
+}
+
+// Gradle runs on Java 25 for Stonecutter; tests and game tests run on the Java this Minecraft targets.
+def cellProps = new Properties()
+rootProject.file("versions/${stonecutter.current.version}/gradle.properties").withInputStream { cellProps.load(it) }
+def targetJava = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(Integer.parseInt(cellProps.java_version))
+}
+tasks.withType(Test).configureEach { javaLauncher = targetJava }
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest') {
+        javaLauncher = targetJava
+    }
+}

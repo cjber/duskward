@@ -1,0 +1,57 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// The shared resources use 1.21.1 registry names and item stacks.
+def legacyPath = { String path ->
+    def parts = path.split('/')
+    if (parts[2] in ['recipe', 'advancement', 'loot_table']) parts[2] += 's'
+    if (parts[2] == 'tags' && parts[3] in ['block', 'item']) parts[3] += 's'
+    parts.join('/')
+}
+
+def convertLegacy = { String path, data ->
+    if (path.contains('/recipes/') && data.result) {
+        if (data.type == 'minecraft:stonecutting') {
+            data.count = data.result.count
+            data.result = data.result.id
+        } else {
+            data.result.item = data.result.remove('id')
+        }
+    } else if (path.contains('/advancements/') && data.display) {
+        data.display.icon.item = data.display.icon.remove('id')
+    } else if (path.contains('/dimension_type/')) {
+        def light = data.monster_spawn_light_level
+        light.value = [min_inclusive: light.remove('min_inclusive'), max_inclusive: light.remove('max_inclusive')]
+    } else if (path.contains('/loot_tables/entities/')) {
+        data.pools[0].entries[0].functions.each { fn ->
+            if (fn.function == 'minecraft:enchanted_count_increase') {
+                fn.function = 'minecraft:looting_enchant'
+                fn.remove('enchantment')
+                fn.count.remove('type')
+            }
+        }
+    } else if (path.endsWith('/loot_tables/blocks/gloam_turf.json')) {
+        def silk = data.pools[0].entries[0].children[0].conditions[0]
+        def enchantments = silk.predicate.predicates['minecraft:enchantments']
+        enchantments.each { it.enchantment = it.remove('enchantments') }
+        silk.predicate = [enchantments: enchantments]
+    }
+}
+
+sourceSets.main.resources.exclude 'data/**'
+def converted = tasks.register('legacyDataMain', Sync) {
+    from(rootProject.file('src/main/resources')) { include 'data/**' }
+    into layout.buildDirectory.dir('legacy-resources/main')
+    inputs.file(rootProject.file('gradle/legacy_data.gradle'))
+    eachFile { details -> details.path = legacyPath(details.path) }
+    doLast {
+        def slurper = new JsonSlurper()
+        destinationDir.eachFileRecurse { f ->
+            if (!f.name.endsWith('.json')) return
+            def data = slurper.parse(f)
+            convertLegacy(f.path.replace('\\', '/'), data)
+            f.text = JsonOutput.toJson(data) + '\n'
+        }
+    }
+}
+tasks.named('processResources') { from(converted) }

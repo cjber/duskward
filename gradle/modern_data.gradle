@@ -1,0 +1,154 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+
+def latest = stonecutter.current.version == '26.4.1'
+def modernPath = { String path ->
+    latest ? path.replace('/configured_feature/', '/feature/') : path
+}
+
+// 26.4.1 uses a single condition and an item modifier in place of the old arrays.
+def condition
+condition = { node ->
+    switch (node.condition) {
+        case 'minecraft:match_tool':
+            return 'minecraft:tool/can_silk_touch'
+        case 'minecraft:block_state_property':
+            return [type: 'minecraft:match_block', blocks: node.block, state: node.properties]
+        case 'minecraft:inverted':
+            return [type: node.condition, term: condition(node.term)]
+        default:
+            return [type: node.condition]
+    }
+}
+
+def convertLoot
+convertLoot = { node ->
+    if (node instanceof List) {
+        node.each { convertLoot(it) }
+    } else if (node instanceof Map) {
+        if (node.conditions) node.condition = condition(node.remove('conditions').first())
+        if (node.functions) {
+            def modifiers = node.remove('functions')
+            modifiers.each { it.type = it.remove('function') }
+            node.modifier = modifiers.size() == 1 ? modifiers[0] : modifiers
+        }
+        node.values().each { convertLoot(it) }
+    }
+}
+
+def convertBiome = { biome ->
+    def effects = biome.effects
+    def particle = effects.remove('particle')
+    def particles = [[particle: particle.options, probability: particle.probability]]
+    biome.carvers = []
+    biome.attributes = [
+        'minecraft:audio/ambient_sounds': [mood: effects.remove('mood_sound')],
+        'minecraft:visual/ambient_particles': latest ? [modifier: 'append', argument: particles] : particles
+    ]
+    ['fog_color', 'sky_color', 'water_fog_color'].each { key ->
+        biome.attributes['minecraft:visual/' + key] = String.format('#%06x', effects.remove(key))
+    }
+    effects.water_color = String.format('#%06x', effects.water_color)
+    if (latest) {
+        biome.attributes['minecraft:gameplay/natural_mob_spawns'] = [
+            modifier: 'overlay',
+            argument: [spawn_costs: biome.remove('spawn_costs'), spawns_by_category: biome.remove('spawners')]
+        ]
+    }
+}
+
+def convertState
+convertState = { rule ->
+    if (rule.result_state) rule.result_state = rule.result_state.Name
+    if (rule.then_run) convertState(rule.then_run)
+    rule.sequence?.each { convertState(it) }
+}
+
+def convertModern = { String path, data, vanilla, patch ->
+    if (path.contains('/recipe/')) {
+        data.key?.replaceAll { k, v -> v.item }
+        data.ingredients?.replaceAll { it.item }
+        if (data.ingredient) data.ingredient = data.ingredient.item
+    } else if (path.endsWith('/advancement/root.json')) {
+        data.display.background = 'minecraft:gui/advancements/backgrounds/stone'
+    } else if (path.contains('/dimension_type/')) {
+        // Duskward follows the Overworld clock and bed rules. Raids now require a dimension tag.
+        data = vanilla('dimension_type/overworld')
+    } else if (path.contains('/worldgen/biome/')) {
+        convertBiome(data)
+    } else if (path.contains('/worldgen/noise_settings/')) {
+        // Use this game's density functions and aquifers, retaining the Gloam surface and caves.
+        def surface = data.surface_rule
+        data = vanilla('worldgen/noise_settings/overworld')
+        if (latest) {
+            convertState(surface)
+            def material = vanilla('worldgen/material_rule/overworld')
+            // Keep the bedrock floor, ore veins and final stone fallback around our surface rules.
+            material.sequence = material.sequence.takeWhile { it instanceof String } +
+                surface.sequence.tail() + [material.sequence.last()]
+            data.material_rule = material
+        } else {
+            data.surface_rule = surface
+        }
+    } else if (latest && path.contains('/loot_table/')) {
+        convertLoot(data)
+    } else if (latest && path.contains('/worldgen/feature/')) {
+        if (data.type == 'minecraft:random_patch') {
+            data = [type: 'minecraft:simple_block', to_place: [id: patch.feature.feature.config.to_place.state.Name]]
+        } else {
+            data.remove('config')
+        }
+    } else if (latest && path.endsWith('/placed_feature/duskbloom_patch.json')) {
+        // Patch placement now follows the biome filter, as in vanilla patch_grass_plain.
+        def spread = { n -> [type: 'minecraft:trapezoid', min: -n, max: n, plateau: 0] }
+        data.placement.addAll([
+            [type: 'minecraft:count', count: patch.tries],
+            [type: 'minecraft:offset', x: spread(patch.xz_spread), y: spread(patch.y_spread), z: spread(patch.xz_spread)],
+            [type: 'minecraft:block_predicate_filter', predicate: [type: 'minecraft:matching_block_tag', tag: 'minecraft:air']]
+        ])
+    }
+    data
+}
+
+sourceSets.main.resources.exclude 'data/**'
+def resources = rootProject.file('src/main/resources')
+def models = new File(resources, 'assets/duskward/models/item')
+def gameJars = loom.namedMinecraftJars
+def converted = tasks.register('modernDataMain', Sync) {
+    from(resources) { include 'data/**' }
+    into layout.buildDirectory.dir('modern-resources/main')
+    inputs.file(rootProject.file('gradle/modern_data.gradle'))
+    inputs.dir(models)
+    inputs.files(gameJars)
+    eachFile { details -> details.path = modernPath(details.path) }
+    doLast {
+        def slurper = new JsonSlurper()
+        def patch = slurper.parse(new File(resources, 'data/duskward/worldgen/configured_feature/duskbloom_patch.json')).config
+        new ZipFile(gameJars.singleFile).withCloseable { jar ->
+            def vanilla = { id ->
+                jar.getInputStream(jar.getEntry("data/minecraft/${id}.json")).withCloseable { slurper.parse(it) }
+            }
+            destinationDir.eachFileRecurse { f ->
+                if (!f.name.endsWith('.json')) return
+                def data = convertModern(f.path.replace('\\', '/'), slurper.parse(f), vanilla, patch)
+                f.text = JsonOutput.toJson(data) + '\n'
+            }
+        }
+        if (latest) {
+            // Both terrain heightmaps read this tag. Slabs, walls and stairs already enter
+            // through the corresponding vanilla tags.
+            def motion = new File(destinationDir, 'data/minecraft/tags/block/blocks_motion_no_leaves.json')
+            motion.text = JsonOutput.toJson([values: [
+                'duskward:duskslate', 'duskward:gloam_turf', 'duskward:dawn_lantern'
+            ]]) + '\n'
+        }
+        models.eachFileMatch(~/.*\.json/) { model ->
+            def id = model.name - '.json'
+            def target = new File(destinationDir, "assets/duskward/items/${model.name}")
+            target.parentFile.mkdirs()
+            target.text = JsonOutput.toJson([model: [type: 'minecraft:model', model: "duskward:item/${id}"]]) + '\n'
+        }
+    }
+}
+tasks.named('processResources') { from(converted) }

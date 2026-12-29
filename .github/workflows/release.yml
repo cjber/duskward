@@ -1,8 +1,7 @@
 name: Release
-
 on:
   push:
-    tags: ["v*"]
+    tags: ['v*.*.*']
   workflow_dispatch:
 
 permissions: {}
@@ -12,122 +11,334 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
+  release:
     permissions:
-      contents: write # creates the GitHub release
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CURSEFORGE_PROJECT_ID: '1879285'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Check the release version and collect notes
-        id: version
-        run: |
-          version=$(sed -n 's/^version=//p' gradle.properties)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match version=$version in gradle.properties."
-            exit 1
-          fi
-          if ! grep -Fq "\"version\": \"\${version}\"" src/main/resources/fabric.mod.json; then
-            echo "::error::fabric.mod.json must take its version from gradle.properties."
-            exit 1
-          fi
-          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          git merge-base --is-ancestor HEAD origin/main
-          awk -v heading="## [$version]" '$0 == heading || index($0, heading " - ") == 1 {found=1; next} found && /^## / {exit} found {print}' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
-            echo "::error::CHANGELOG.md has no section for $version."
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          fetch-depth: 0
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: '21'
-          distribution: 'temurin'
-      - run: ./gradlew --no-daemon spotlessCheck build runGametest
-      - name: Check the built jar
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - name: Verify release inputs
+        id: release
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test -f "build/libs/duskward-$VERSION.jar"
-          mod_metadata=$(unzip -p "build/libs/duskward-$VERSION.jar" fabric.mod.json)
-          grep -Fq "\"version\": \"$VERSION\"" <<< "$mod_metadata"
-      - name: Refuse a version CurseForge already lists
+          set -euo pipefail
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          test "$GITHUB_REF_TYPE" = tag
+          [[ $version =~ ^[1-9][0-9]*[.][0-9]+[.][0-9]+$ ]]
+          jq -e '.version == "${version}"' fabric/src/main/resources/fabric.mod.json
+          test "$GITHUB_REF_NAME" = "v$version"
+          git merge-base --is-ancestor HEAD origin/main
+          tag_object=$(git rev-parse "refs/tags/$GITHUB_REF_NAME")
+          test "$(git cat-file -t "$tag_object")" = tag
+          verified=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" --jq '.verification.verified')
+          test "$verified" = true
+          awk -v version="$version" '
+            /^## / { if (found) exit; found = ($2 == "[" version "]"); next }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          grep -q '[^[:space:]]' release-notes.md
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build and test every cell
+        run: |
+          set -e
+          ./gradlew --no-daemon :spotlessCheck :fabric:1.20.1:captureClasses
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :fabric:1.20.1:build :fabric:1.20.1:runGameTest
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.20.1:test :forge:1.20.1:build :forge:1.20.1:runGameTest
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :fabric:1.21.1:build :fabric:1.21.1:runGameTest
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.1:test :neoforge:1.21.1:build :neoforge:1.21.1:runGameTest
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :fabric:1.21.11:build :fabric:1.21.11:runGameTest
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :1.21.11:test :neoforge:1.21.11:build :neoforge:1.21.11:runGameTest
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :fabric:26.4.1:build :fabric:26.4.1:runGameTest
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g :26.4.1:test :neoforge:26.4.1:build :neoforge:26.4.1:runGameTest
+      - name: Collect the release jars
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for jar in */versions/*/build/libs/duskward-*.jar; do
+            case "$jar" in
+              *-dev.jar|*-dev-shadow.jar|*-sources.jar) continue ;;
+            esac
+            cp "$jar" dist/
+          done
+          test "$(find dist -name '*.jar' | wc -l)" -eq 8
+      - name: Verify the packaged versions
         env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          for cell in fabric:1.20.1 forge:1.20.1 fabric:1.21.1 neoforge:1.21.1 \
+              fabric:1.21.11 neoforge:1.21.11 fabric:26.4.1 neoforge:26.4.1; do
+            loader=${cell%%:*}
+            mc=${cell#*:}
+            jar="dist/duskward-$loader-$VERSION+$mc.jar"
+            test -f "$jar"
+            expected="$VERSION+$mc"
+            case "$loader" in
+              fabric)
+                test "$(unzip -p "$jar" fabric.mod.json | jq -r .version)" = "$expected"
+                test "$(unzip -p "$jar" fabric.mod.json | jq -r .depends.minecraft)" = "$mc"
+                ;;
+              forge)
+                metadata=$(unzip -p "$jar" META-INF/mods.toml)
+                grep -Fq "version = \"$expected\"" <<< "$metadata"
+                grep -Fq "versionRange = \"[$mc]\"" <<< "$metadata"
+                ;;
+              neoforge)
+                metadata=$(unzip -p "$jar" META-INF/neoforge.mods.toml)
+                grep -Fq "version = \"$expected\"" <<< "$metadata"
+                grep -Fq "versionRange = \"[$mc]\"" <<< "$metadata"
+                ;;
+            esac
+          done
+      - name: Check store versions, upload history and release spacing
+        id: stores
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
           CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
-          PROJECT_ID: '1879285'
-          VERSION: ${{ steps.version.outputs.version }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, os, sys, urllib.error, urllib.request
+          import json
+          import os
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          from urllib.request import Request, urlopen
 
           def fail(message):
-              print(f"::error::{message}")
-              sys.exit(1)
+              raise SystemExit(f"::error::{message}")
 
-          def get(path):
-              request = urllib.request.Request(
-                  f"https://api.curseforge.com/v1/{path}",
-                  headers={"x-api-key": key, "Accept": "application/json"},
-              )
-              try:
-                  with urllib.request.urlopen(request, timeout=30) as response:
-                      return json.load(response)
-              except (urllib.error.URLError, ValueError) as error:
-                  fail(f"Could not read {path} from the CurseForge Core API: {error}")
+          def read(url, headers):
+              request = Request(url, headers={"User-Agent": "cjber/duskward-release", **headers})
+              with urlopen(request, timeout=30) as response:
+                  return json.load(response)
 
-          key = os.environ.get("CURSEFORGE_CORE_API_KEY", "")
-          if not key:
-              fail("CURSEFORGE_CORE_API_KEY is not set, so this run cannot tell whether CurseForge already lists this version. Add the repository secret.")
-          project = os.environ["PROJECT_ID"]
+          def check_gap(store, timestamps):
+              if timestamps:
+                  latest = max(datetime.fromisoformat(t) for t in timestamps)
+                  if datetime.now(timezone.utc) - latest < timedelta(hours=2):
+                      fail(f"The last {store} upload was at {latest}. Wait two hours between releases.")
+
+          def require(values, name, store):
+              if name not in values:
+                  fail(f"{store} has no game-version ID for {name}.")
+
+          # Each entry uses the exact filename checked in the previous step.
           version = os.environ["VERSION"]
-          # CurseForge stores the "+" of an uploaded file name as "-".
-          uploads = {name.replace("+", "-") for name in [f"duskward-{version}.jar"]}
-          listed, index = [], 0
+          jars = {}
+          for jar in Path("dist").glob("*.jar"):
+              loader, mc = jar.stem.removeprefix("duskward-").split(f"-{version}+")
+              props = Path(f"versions/{mc}/gradle.properties").read_text().splitlines()
+              java = next(line.split("=")[1] for line in props if line.startswith("java_version="))
+              jars[jar.name] = (loader, mc, java)
+
+          required = ("CURSEFORGE_TOKEN", "CURSEFORGE_CORE_API_KEY", "MODRINTH_PROJECT_ID", "MODRINTH_TOKEN")
+          missing = [name for name in required if not os.environ[name]]
+          if missing:
+              fail(f"Missing store configuration: {', '.join(missing)}")
+
+          cf_token = os.environ["CURSEFORGE_TOKEN"]
+          key = os.environ["CURSEFORGE_CORE_API_KEY"]
+          url = "https://api.curseforge.com/v1/mods/" + os.environ["CURSEFORGE_PROJECT_ID"]
+          headers = {"x-api-key": key}
+          files = []
           while True:
-              page = get(f"mods/{project}/files?index={index}&pageSize=50")
-              files = page["data"]
-              listed += [item["fileName"] for item in files]
-              index += len(files)
-              if not files or index >= page["pagination"]["totalCount"]:
+              page = read(f"{url}/files?index={len(files)}&pageSize=50", headers)
+              files.extend(page["data"])
+              if len(files) >= page["pagination"]["totalCount"]:
                   break
-          if not listed:
-              status = get(f"mods/{project}").get("data", {}).get("status")
-              if status not in (1, 4):
-                  fail(f"The Core API lists no files for CurseForge project {project}, but the project has status {status}, neither new (1) nor approved (4), and the API hides the files of an unapproved project.")
-          held = sorted({name for name in listed if name.replace("+", "-") in uploads})
-          if held:
-              fail(f"CurseForge project {project} already lists {', '.join(held)}, so version {version} is not uploaded again.")
-          print(f"CurseForge project {project} does not list version {version}.")
+              if not page["data"]:
+                  fail("Incomplete CurseForge upload history.")
+          if not files and read(url, headers)["data"]["status"] not in (1, 4):
+              fail("CurseForge may be hiding unpublished files.")
+          listed = {item["fileName"].replace("+", "-") for item in files}
+          cf = {name for name in jars if name.replace("+", "-") not in listed}
+          if cf:
+              check_gap("CurseForge", [item["fileDate"] for item in files])
+              api = "https://minecraft.curseforge.com/api/game"
+              headers = {"X-Api-Token": cf_token}
+              types = read(f"{api}/version-types?cache=true", headers)
+              versions = read(f"{api}/versions?cache=true", headers)
+              slugs = {t["id"]: t["slug"].lower() for t in types}
+
+              def names(kind):
+                  return {v["name"].lower() for v in versions
+                          if slugs.get(v["gameVersionTypeID"], "").startswith(kind)}
+
+              minecraft, loaders, java = map(names, ("minecraft", "modloader", "java"))
+              for loader, mc, jdk in jars.values():
+                  require(minecraft, mc, "CurseForge")
+                  require(loaders, loader, "CurseForge")
+                  require(java, f"java {jdk}", "CurseForge")
+
+          mr = set()
+          project = os.environ["MODRINTH_PROJECT_ID"]
+          token = os.environ["MODRINTH_TOKEN"]
+          api = "https://api.modrinth.com/v2"
+          headers = {"Authorization": token}
+          info = read(f"{api}/project/{project}", headers)
+          if info["id"] != project or info["project_type"] != "mod" or info["title"] != "Duskward":
+              fail("MODRINTH_PROJECT_ID must identify the Duskward mod.")
+          versions = read(f"{api}/project/{project}/version", headers)
+          listed = {f["filename"] for v in versions for f in v["files"]}
+          numbers = {v["version_number"] for v in versions}
+          for name, (loader, mc, _) in jars.items():
+              if name not in listed and f"{version}+{mc}-{loader}" not in numbers:
+                  mr.add(name)
+          if mr:
+              check_gap("Modrinth", [v["date_published"] for v in versions])
+              minecraft = {v["version"] for v in read(f"{api}/tag/game_version", headers)}
+              loaders = {v["name"] for v in read(f"{api}/tag/loader", headers)}
+              for loader, mc, _ in jars.values():
+                  require(minecraft, mc, "Modrinth")
+                  require(loaders, loader, "Modrinth")
+
+          # Pass only pending destinations to mc-publish. A retry skips completed files.
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              for name, (loader, mc, _) in jars.items():
+                  stores = ("cf" if name in cf else "") + ("mr" if name in mr else "")
+                  print(f"{name} uploads to {stores or 'neither store'}")
+                  print(f"{loader}_{mc.replace('.', '_')}={stores}", file=output)
           PY
-      - name: Publish GitHub release
+      - name: Create the GitHub release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "build/libs/duskward-$VERSION.jar" \
-            --verify-tag --title "Duskward $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
-      - name: Check for CurseForge token
-        id: curseforge
-        env:
-          TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
-        run: |
-          if [ -n "$TOKEN" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "GitHub release $GITHUB_REF_NAME already exists."
           else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            gh release create "$GITHUB_REF_NAME" dist/duskward-*.jar \
+              --verify-tag --title "Duskward $GITHUB_REF_NAME" --notes-file release-notes.md
           fi
-      - name: Publish to CurseForge
-        if: steps.curseforge.outputs.enabled == 'true'
+      - name: Publish 1.20.1 fabric
+        if: steps.stores.outputs.fabric_1_20_1 != ''
         uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
         with:
-          curseforge-id: 1879285
-          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: build/libs/duskward-${{ steps.version.outputs.version }}.jar
-          changelog-file: ${{ runner.temp }}/notes.md
+          curseforge-id: ${{ contains(steps.stores.outputs.fabric_1_20_1, 'cf') && env.CURSEFORGE_PROJECT_ID || '' }}
+          curseforge-token: ${{ contains(steps.stores.outputs.fabric_1_20_1, 'cf') && secrets.CURSEFORGE_TOKEN || '' }}
+          modrinth-id: ${{ contains(steps.stores.outputs.fabric_1_20_1, 'mr') && vars.MODRINTH_PROJECT_ID || '' }}
+          modrinth-token: ${{ contains(steps.stores.outputs.fabric_1_20_1, 'mr') && secrets.MODRINTH_TOKEN || '' }}
+          files: dist/duskward-fabric-${{ steps.release.outputs.version }}+1.20.1.jar
+          version: ${{ steps.release.outputs.version }}+1.20.1-fabric
+          changelog-file: release-notes.md
           loaders: fabric
-          game-versions: '1.20.1'
-          dependencies: fabric-api(required)
+          game-versions: 1.20.1
+          java: 17
+          dependencies: fabric-api(required){curseforge:306612}
+      - name: Publish 1.20.1 forge
+        if: steps.stores.outputs.forge_1_20_1 != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ contains(steps.stores.outputs.forge_1_20_1, 'cf') && env.CURSEFORGE_PROJECT_ID || '' }}
+          curseforge-token: ${{ contains(steps.stores.outputs.forge_1_20_1, 'cf') && secrets.CURSEFORGE_TOKEN || '' }}
+          modrinth-id: ${{ contains(steps.stores.outputs.forge_1_20_1, 'mr') && vars.MODRINTH_PROJECT_ID || '' }}
+          modrinth-token: ${{ contains(steps.stores.outputs.forge_1_20_1, 'mr') && secrets.MODRINTH_TOKEN || '' }}
+          files: dist/duskward-forge-${{ steps.release.outputs.version }}+1.20.1.jar
+          version: ${{ steps.release.outputs.version }}+1.20.1-forge
+          changelog-file: release-notes.md
+          loaders: forge
+          game-versions: 1.20.1
+          java: 17
+      - name: Publish 1.21.1 fabric
+        if: steps.stores.outputs.fabric_1_21_1 != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ contains(steps.stores.outputs.fabric_1_21_1, 'cf') && env.CURSEFORGE_PROJECT_ID || '' }}
+          curseforge-token: ${{ contains(steps.stores.outputs.fabric_1_21_1, 'cf') && secrets.CURSEFORGE_TOKEN || '' }}
+          modrinth-id: ${{ contains(steps.stores.outputs.fabric_1_21_1, 'mr') && vars.MODRINTH_PROJECT_ID || '' }}
+          modrinth-token: ${{ contains(steps.stores.outputs.fabric_1_21_1, 'mr') && secrets.MODRINTH_TOKEN || '' }}
+          files: dist/duskward-fabric-${{ steps.release.outputs.version }}+1.21.1.jar
+          version: ${{ steps.release.outputs.version }}+1.21.1-fabric
+          changelog-file: release-notes.md
+          loaders: fabric
+          game-versions: 1.21.1
+          java: 21
+          dependencies: fabric-api(required){curseforge:306612}
+      - name: Publish 1.21.1 neoforge
+        if: steps.stores.outputs.neoforge_1_21_1 != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ contains(steps.stores.outputs.neoforge_1_21_1, 'cf') && env.CURSEFORGE_PROJECT_ID || '' }}
+          curseforge-token: ${{ contains(steps.stores.outputs.neoforge_1_21_1, 'cf') && secrets.CURSEFORGE_TOKEN || '' }}
+          modrinth-id: ${{ contains(steps.stores.outputs.neoforge_1_21_1, 'mr') && vars.MODRINTH_PROJECT_ID || '' }}
+          modrinth-token: ${{ contains(steps.stores.outputs.neoforge_1_21_1, 'mr') && secrets.MODRINTH_TOKEN || '' }}
+          files: dist/duskward-neoforge-${{ steps.release.outputs.version }}+1.21.1.jar
+          version: ${{ steps.release.outputs.version }}+1.21.1-neoforge
+          changelog-file: release-notes.md
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+      - name: Publish 1.21.11 fabric
+        if: steps.stores.outputs.fabric_1_21_11 != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ contains(steps.stores.outputs.fabric_1_21_11, 'cf') && env.CURSEFORGE_PROJECT_ID || '' }}
+          curseforge-token: ${{ contains(steps.stores.outputs.fabric_1_21_11, 'cf') && secrets.CURSEFORGE_TOKEN || '' }}
+          modrinth-id: ${{ contains(steps.stores.outputs.fabric_1_21_11, 'mr') && vars.MODRINTH_PROJECT_ID || '' }}
+          modrinth-token: ${{ contains(steps.stores.outputs.fabric_1_21_11, 'mr') && secrets.MODRINTH_TOKEN || '' }}
+          files: dist/duskward-fabric-${{ steps.release.outputs.version }}+1.21.11.jar
+          version: ${{ steps.release.outputs.version }}+1.21.11-fabric
+          changelog-file: release-notes.md
+          loaders: fabric
+          game-versions: 1.21.11
+          java: 21
+          dependencies: fabric-api(required){curseforge:306612}
+      - name: Publish 1.21.11 neoforge
+        if: steps.stores.outputs.neoforge_1_21_11 != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ contains(steps.stores.outputs.neoforge_1_21_11, 'cf') && env.CURSEFORGE_PROJECT_ID || '' }}
+          curseforge-token: ${{ contains(steps.stores.outputs.neoforge_1_21_11, 'cf') && secrets.CURSEFORGE_TOKEN || '' }}
+          modrinth-id: ${{ contains(steps.stores.outputs.neoforge_1_21_11, 'mr') && vars.MODRINTH_PROJECT_ID || '' }}
+          modrinth-token: ${{ contains(steps.stores.outputs.neoforge_1_21_11, 'mr') && secrets.MODRINTH_TOKEN || '' }}
+          files: dist/duskward-neoforge-${{ steps.release.outputs.version }}+1.21.11.jar
+          version: ${{ steps.release.outputs.version }}+1.21.11-neoforge
+          changelog-file: release-notes.md
+          loaders: neoforge
+          game-versions: 1.21.11
+          java: 21
+      - name: Publish 26.4.1 fabric
+        if: steps.stores.outputs.fabric_26_4_1 != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ contains(steps.stores.outputs.fabric_26_4_1, 'cf') && env.CURSEFORGE_PROJECT_ID || '' }}
+          curseforge-token: ${{ contains(steps.stores.outputs.fabric_26_4_1, 'cf') && secrets.CURSEFORGE_TOKEN || '' }}
+          modrinth-id: ${{ contains(steps.stores.outputs.fabric_26_4_1, 'mr') && vars.MODRINTH_PROJECT_ID || '' }}
+          modrinth-token: ${{ contains(steps.stores.outputs.fabric_26_4_1, 'mr') && secrets.MODRINTH_TOKEN || '' }}
+          files: dist/duskward-fabric-${{ steps.release.outputs.version }}+26.4.1.jar
+          version: ${{ steps.release.outputs.version }}+26.4.1-fabric
+          changelog-file: release-notes.md
+          loaders: fabric
+          game-versions: 26.4.1
+          java: 25
+          dependencies: fabric-api(required){curseforge:306612}
+      - name: Publish 26.4.1 neoforge
+        if: steps.stores.outputs.neoforge_26_4_1 != ''
+        uses: Kir-Antipov/mc-publish@c23376546a97f5ba7984e94445da359459b14419 # v3.3.2
+        with:
+          curseforge-id: ${{ contains(steps.stores.outputs.neoforge_26_4_1, 'cf') && env.CURSEFORGE_PROJECT_ID || '' }}
+          curseforge-token: ${{ contains(steps.stores.outputs.neoforge_26_4_1, 'cf') && secrets.CURSEFORGE_TOKEN || '' }}
+          modrinth-id: ${{ contains(steps.stores.outputs.neoforge_26_4_1, 'mr') && vars.MODRINTH_PROJECT_ID || '' }}
+          modrinth-token: ${{ contains(steps.stores.outputs.neoforge_26_4_1, 'mr') && secrets.MODRINTH_TOKEN || '' }}
+          files: dist/duskward-neoforge-${{ steps.release.outputs.version }}+26.4.1.jar
+          version: ${{ steps.release.outputs.version }}+26.4.1-neoforge
+          changelog-file: release-notes.md
+          loaders: neoforge
+          game-versions: 26.4.1
+          java: 25

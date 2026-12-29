@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DDD",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "duskward:duskslate"
+    }
+  },
+  "result": {
+    "id": "duskward:duskslate_wall",
+    "count": 6
+  }
+}

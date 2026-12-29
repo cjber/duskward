@@ -2,7 +2,7 @@
 
 # Duskward
 
-Duskward is a Fabric mod for Minecraft 1.20.1 that adds a dimension which is peaceful by day and grows more dangerous with every consecutive night you stay there. Light a Duskslate portal with a Night Ember, kill Duskwraiths for Dusk Essence and charge Dawn Lanterns to see how many nights you can last.
+Duskward adds a dimension which is peaceful by day and grows more dangerous with every consecutive night you stay there. Light a Duskslate portal with a Night Ember, kill Duskwraiths for Dusk Essence and charge Dawn Lanterns to see how many nights you can last.
 
 [![CI](https://github.com/cjber/duskward/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/duskward/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/duskward)](https://github.com/cjber/duskward/releases)
@@ -118,25 +118,33 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 Before each wave, Duskward counts nearby Duskward mobs for each player, leaving out Duskwraiths sent for a player who hides. With 78 mobs and a cap of 80, the wave makes at most two spawn attempts for that player. Riders, summoned enemies and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
 ## Install
 
-Needs Minecraft 1.20.1 with [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). Put the jar in your `mods` folder.
+Choose the Duskward jar for your Minecraft version and loader. Put it in the `mods` folder. For Fabric, install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer and the matching [Fabric API](https://modrinth.com/mod/fabric-api).
+
+| Minecraft Java Edition | Loaders | Java |
+| --- | --- | --- |
+| 1.20.1 | Fabric or Forge | 17 |
+| 1.21.1 | Fabric or NeoForge | 21 |
+| 1.21.11 | Fabric or NeoForge | 21 |
+| 26.4.1 | Fabric or NeoForge | 25 |
 
 ## Compatibility
 
-- Minecraft 1.20.1 only, with Java 17 or newer and Fabric API.
 - Works in singleplayer and on multiplayer servers. Install the mod on the server and on every client that joins it, because the block, item and dimension registry entries must match on both sides.
 - Streaks and return points are saved per player and survive a save and reload.
-- If you remove Duskward, keep Fabric API installed. The world then loads without the mod's blocks and portals. With both removed, Minecraft cannot open the world until you install Fabric API again.
+- On Fabric 1.20.1, keep Fabric API installed if you remove Duskward. The world then loads without the mod's blocks and portals. With both removed, Minecraft cannot open the world until you install Fabric API again.
 - The Duskward shares the Overworld day and night clock. Sleeping or running `/time` in the Overworld also changes the time in the Duskward. A bed in the Duskward sets your respawn point but cannot skip the night.
 - Vanilla hostile spawning is disabled in the Duskward and replaced by the mod's spawner. Other mods that change monster spawning may conflict.
 
 ## Development
 
+Run Gradle with Java 25. Install the Java version in the table for the game tests. Use the Minecraft version for shared unit tests and the loader plus version for a jar or a headless server. For example, to work on Forge 1.20.1, run
+
 ```sh
-./gradlew spotlessApply
-./gradlew spotlessCheck build   # format, compile, unit tests, jar in build/libs
-./gradlew runGametest           # headless Fabric server game tests
-scripts/capture.sh              # rebuild docs/screenshots on Xvfb
+./gradlew --no-daemon :1.20.1:test
+./gradlew --no-daemon :forge:1.20.1:build :forge:1.20.1:runGameTest
 ```
+
+The mod jar is in `forge/versions/1.20.1/build/libs`. The shared source is in `src`. Loader entry points and metadata are in `fabric`, `forge` and `neoforge`. The gallery uses `scripts/capture.sh` on Fabric 1.20.1.
 
 [Contributing](https://github.com/cjber/.github/blob/main/CONTRIBUTING.md) ·
 [Security](https://github.com/cjber/.github/blob/main/SECURITY.md) · [MIT licence](LICENSE)

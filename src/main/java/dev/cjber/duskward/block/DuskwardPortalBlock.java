@@ -46,11 +46,21 @@ public final class DuskwardPortalBlock extends Block {
   @SuppressWarnings("deprecation")
   public BlockState updateShape(
       BlockState state,
+      //? if >=1.21.11 {
+      /*net.minecraft.world.level.LevelReader level,
+      net.minecraft.world.level.ScheduledTickAccess ticks,
+      BlockPos pos,
+      Direction direction,
+      BlockPos neighborPos,
+      BlockState neighborState,
+      RandomSource random) {
+      *///?} else {
       Direction direction,
       BlockState neighborState,
       LevelAccessor level,
       BlockPos pos,
       BlockPos neighborPos) {
+    //?}
     Direction.Axis axis = state.getValue(AXIS);
     Direction.Axis changed = direction.getAxis();
     if ((changed.isVertical() || changed == axis)
@@ -58,13 +68,27 @@ public final class DuskwardPortalBlock extends Block {
         && !(neighborState.is(ModBlocks.DUSKWARD_PORTAL) && neighborState.getValue(AXIS) == axis)) {
       return Blocks.AIR.defaultBlockState();
     }
+    //? if >=1.21.11 {
+    /*return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
+    *///?} else {
     return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+    //?}
   }
 
   @Override
   @SuppressWarnings("deprecation")
+  //? if >=1.21.11 {
+  /*public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
+      net.minecraft.world.entity.InsideBlockEffectApplier effects, boolean moving) {
+  *///?} else {
   public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-    if (!level.isClientSide && !entity.isPassenger() && entity.canChangeDimensions()) {
+    //?}
+    //? if <=1.20.1 {
+    /*boolean allowed = entity.canChangeDimensions();
+    *///?} else {
+    boolean allowed = entity.canUsePortal(false);
+    //?}
+    if (!level.isClientSide() && !entity.isPassenger() && allowed) {
       DuskwardTracker.portalInside(level, entity);
     }
   }

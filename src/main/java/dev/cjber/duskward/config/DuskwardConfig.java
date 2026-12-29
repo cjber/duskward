@@ -9,7 +9,6 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Saved settings for Duskward. Every field has a default and is clamped on load, so the mod works
@@ -60,8 +59,7 @@ public final class DuskwardConfig {
     return active;
   }
 
-  public static DuskwardConfig load() {
-    Path dir = FabricLoader.getInstance().getConfigDir();
+  public static DuskwardConfig load(Path dir) {
     migrateLegacyFile(dir);
     Path path = dir.resolve(FILE_NAME);
     if (!Files.exists(path)) {

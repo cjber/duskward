@@ -29,6 +29,9 @@ public final class DuskwardHud {
     if (bar == null) {
       bar =
           new ServerBossEvent(
+              //? if >=26.1 {
+              /*UUID.randomUUID(),
+              *///?}
               Component.translatable("boss.duskward.night", night),
               BossEvent.BossBarColor.PURPLE,
               BossEvent.BossBarOverlay.PROGRESS);

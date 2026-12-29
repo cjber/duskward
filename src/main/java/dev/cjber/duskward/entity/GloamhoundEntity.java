@@ -53,26 +53,59 @@ public final class GloamhoundEntity extends Monster {
   }
 
   @Override
+  //? if >=1.21.11 {
+  /*public boolean doHurtTarget(net.minecraft.server.level.ServerLevel world, Entity target) {
+    boolean hit = super.doHurtTarget(world, target);
+    *///?} else {
   public boolean doHurtTarget(Entity target) {
     boolean hit = super.doHurtTarget(target);
+    //?}
     if (hit && target instanceof LivingEntity living) {
-      living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOW_TICKS, 1), this);
+      //? if >=1.21.11 {
+      /*var slowness = MobEffects.SLOWNESS;
+      *///?} else {
+      var slowness = MobEffects.MOVEMENT_SLOWDOWN;
+      //?}
+      living.addEffect(new MobEffectInstance(slowness, SLOW_TICKS, 1), this);
     }
     return hit;
   }
 
+  //? if >=1.21.11 {
+  /*private static final net.minecraft.world.entity.animal.wolf.WolfSoundVariant WOLF =
+      SoundEvents.WOLF_SOUNDS.get(net.minecraft.world.entity.animal.wolf.WolfSoundVariants.SoundSet.CLASSIC);
+  *///?}
+
   @Override
   protected SoundEvent getAmbientSound() {
+    //? if >=26.1 {
+    /*return WOLF.adultSounds().growlSound().orElseThrow().value();
+    *///?} elif >=1.21.11 {
+    /*return WOLF.growlSound().value();
+    *///?} else {
     return SoundEvents.WOLF_GROWL;
+    //?}
   }
 
   @Override
   protected SoundEvent getHurtSound(DamageSource source) {
+    //? if >=26.1 {
+    /*return WOLF.adultSounds().hurtSound().orElseThrow().value();
+    *///?} elif >=1.21.11 {
+    /*return WOLF.hurtSound().value();
+    *///?} else {
     return SoundEvents.WOLF_HURT;
+    //?}
   }
 
   @Override
   protected SoundEvent getDeathSound() {
+    //? if >=26.1 {
+    /*return WOLF.adultSounds().deathSound().orElseThrow().value();
+    *///?} elif >=1.21.11 {
+    /*return WOLF.deathSound().value();
+    *///?} else {
     return SoundEvents.WOLF_DEATH;
+    //?}
   }
 }

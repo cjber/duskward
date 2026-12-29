@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+- Choose Fabric or Forge for Minecraft 1.20.1, or Fabric or NeoForge for 1.21.1, 1.21.11 and 26.4.1.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added
