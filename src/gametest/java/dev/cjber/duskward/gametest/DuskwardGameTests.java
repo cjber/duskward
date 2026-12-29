@@ -1,7 +1,7 @@
 package dev.cjber.duskward.gametest;
 
 import static dev.cjber.duskward.gametest.TestCompat.*;
-//? if >=26.4.1 {
+//? if >=26.3 {
 /*import static net.minecraft.world.entity.EntityTypes.BLAZE;
 import static net.minecraft.world.entity.EntityTypes.EVOKER;
 import static net.minecraft.world.entity.EntityTypes.PILLAGER;
@@ -108,7 +108,7 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
-//? if <26.4.1 {
+//? if <26.3 {
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 //?}
 import net.minecraft.world.phys.AABB;
@@ -386,7 +386,7 @@ public final class DuskwardGameTests {
   }
 
   private static boolean consumedEmber(InteractionResult result, ItemStack ember) {
-    //? if >=26.4.1 {
+    //? if >=26.3 {
     /*// NeoForge returns the item's result directly. Vanilla records the updated stack too.
     return result instanceof InteractionResult.Success success
         && success.wasItemInteraction()
@@ -741,10 +741,14 @@ public final class DuskwardGameTests {
   private static RandomState reportedSeedState(ServerLevel duskward) {
     NoiseBasedChunkGenerator generator =
         (NoiseBasedChunkGenerator) duskward.getChunkSource().getGenerator();
-    //? if >=26.4.1 {
+    //? if >=26.4 {
     /*return RandomState.createForGenerator(
         duskward.registryAccess().lookupOrThrow(Registries.NOISE),
         2173160255171980908L, generator, duskward);
+    *///?} elif >=26.3 {
+    /*return RandomState.create(
+        duskward.registryAccess().lookupOrThrow(Registries.NOISE),
+        2173160255171980908L, generator.generatorSettings().value());
     *///?} else {
     return RandomState.create(
         generator.generatorSettings().value(),
@@ -784,7 +788,7 @@ public final class DuskwardGameTests {
           duskward.setBlockAndUpdate(bedFoot.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
         }
       }
-      //? if >=26.4.1 {
+      //? if >=26.3 {
       /*Block redBed = Blocks.BED.red();
       *///?} else {
       Block redBed = Blocks.RED_BED;
@@ -855,7 +859,7 @@ public final class DuskwardGameTests {
       helper.fail("Duskward isDay was " + day + " at time " + time);
     }
     actionBar.clear();
-    //? if >=26.4.1 {
+    //? if >=26.3 {
     /*var bed = duskward.getBlockState(bedFoot);
     var result = player.startSleepInBed(
         (BedBlock) bed.getBlock(), bed, bedRule(duskward, bedFoot), bedFoot);
@@ -1870,7 +1874,7 @@ public final class DuskwardGameTests {
     level.setBlock(corner.below(), Blocks.AIR.defaultBlockState(), 3);
     level.setBlock(corner.below(2), Blocks.STONE.defaultBlockState(), 3);
     if (!ModFeatures.WAYSTONE.place(
-        //? if <26.4.1 {
+        //? if <26.3 {
         NoneFeatureConfiguration.INSTANCE,
         //?}
         level,

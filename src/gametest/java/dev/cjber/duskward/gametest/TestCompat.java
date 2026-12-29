@@ -71,7 +71,7 @@ final class TestCompat {
     } finally {
       channel.finishAndReleaseAll();
     }
-    *///?} elif >=26.4.1 {
+    *///?} elif >=26.3 {
     /*// The built-in mock reports creative even in survival. Mob.setTarget rejects it.
     ServerLevel level = helper.getLevel();
     var profile = new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player");
@@ -155,7 +155,7 @@ final class TestCompat {
   }
 
   static void setDayTime(ServerLevel level, long ticks) {
-    //? if >=26.4.1 {
+    //? if >=26.3 {
     /*level.clockManager().setTotalTicks(
         level.registryAccess().getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD), ticks);
     *///?} else {
@@ -188,7 +188,7 @@ final class TestCompat {
   }
 
   static boolean forceChunk(ServerLevel level, ChunkPos chunk, boolean force) {
-    //? if >=26.4.1 {
+    //? if >=26.3 {
     /*return level.setChunkForced(chunk.x(), chunk.z(), force);
     *///?} else {
     return level.setChunkForced(chunk.x, chunk.z, force);
@@ -216,7 +216,7 @@ final class TestCompat {
   }
 
   static Set<String> tags(Entity entity) {
-    //? if >=26.4.1 {
+    //? if >=26.3 {
     /*return entity.entityTags();
     *///?} else {
     return entity.getTags();

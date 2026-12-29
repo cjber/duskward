@@ -78,8 +78,10 @@ public final class GloamhoundEntity extends Monster {
 
   @Override
   protected SoundEvent getAmbientSound() {
-    //? if >=26.1 {
+    //? if >=26.4 {
     /*return WOLF.adultSounds().growlSound().orElseThrow().value();
+    *///?} elif >=26.3 {
+    /*return WOLF.adultSounds().growlSound().value();
     *///?} elif >=1.21.11 {
     /*return WOLF.growlSound().value();
     *///?} else {
@@ -89,8 +91,10 @@ public final class GloamhoundEntity extends Monster {
 
   @Override
   protected SoundEvent getHurtSound(DamageSource source) {
-    //? if >=26.1 {
+    //? if >=26.4 {
     /*return WOLF.adultSounds().hurtSound().orElseThrow().value();
+    *///?} elif >=26.3 {
+    /*return WOLF.adultSounds().hurtSound().value();
     *///?} elif >=1.21.11 {
     /*return WOLF.hurtSound().value();
     *///?} else {
@@ -100,8 +104,10 @@ public final class GloamhoundEntity extends Monster {
 
   @Override
   protected SoundEvent getDeathSound() {
-    //? if >=26.1 {
+    //? if >=26.4 {
     /*return WOLF.adultSounds().deathSound().orElseThrow().value();
+    *///?} elif >=26.3 {
+    /*return WOLF.adultSounds().deathSound().value();
     *///?} elif >=1.21.11 {
     /*return WOLF.deathSound().value();
     *///?} else {

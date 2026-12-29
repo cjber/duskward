@@ -6,11 +6,12 @@ plugins {
 }
 
 def minecraftVersion = stonecutter.current.version
-apply plugin: minecraftVersion == '26.4.1' ? 'dev.architectury.loom-no-remap' : 'dev.architectury.loom'
-apply plugin: 'architectury-plugin'
-apply plugin: 'com.gradleup.shadow'
 def versionProps = new Properties()
 rootProject.file("versions/${minecraftVersion}/gradle.properties").withInputStream { versionProps.load(it) }
+def remap = versionProps.mappings != 'none'
+apply plugin: remap ? 'dev.architectury.loom' : 'dev.architectury.loom-no-remap'
+apply plugin: 'architectury-plugin'
+apply plugin: 'com.gradleup.shadow'
 
 group = 'dev.cjber.duskward.fabric'
 version = "${rootProject.mod_version}+${minecraftVersion}"
@@ -32,26 +33,20 @@ configurations {
 
 dependencies {
     minecraft "com.mojang:minecraft:${versionProps.minecraft_version}"
-    if (versionProps.getProperty('mappings', 'mojmap') != 'none') {
+    if (remap) {
         mappings loom.officialMojangMappings()
-    }
-    if (minecraftVersion == '26.4.1') {
-        implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
-        implementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_api_version}"
-    } else {
         modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
         modImplementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_api_version}"
+        common(project(path: ":${minecraftVersion}", configuration: 'namedElements')) { transitive = false }
+        shadowCommon(project(path: ":${minecraftVersion}", configuration: 'transformProductionFabric')) { transitive = false }
+    } else {
+        implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_api_version}"
+        common(project(path: ":${minecraftVersion}")) { transitive = false }
+        shadowCommon(project(path: ":${minecraftVersion}")) { transitive = false }
     }
     testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
-
-    if (minecraftVersion == '26.4.1') {
-        common(project(path: ":${minecraftVersion}")) { transitive = false }
-        shadowCommon(project(path: ":${minecraftVersion}")) { transitive = false }
-    } else {
-        common(project(path: ":${minecraftVersion}", configuration: 'namedElements')) { transitive = false }
-        shadowCommon(project(path: ":${minecraftVersion}", configuration: 'transformProductionFabric')) { transitive = false }
-    }
 }
 
 

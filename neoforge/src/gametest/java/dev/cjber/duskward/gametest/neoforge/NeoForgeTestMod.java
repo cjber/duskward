@@ -87,7 +87,7 @@ public final class NeoForgeTestMod {
             int maxTicks, boolean skyAccess, Consumer<GameTestHelper> body) {
         Identifier empty = Identifier.fromNamespaceAndPath("minecraft", "empty");
 *///?}
-//? if >=26.4.1 {
+//? if >=26.3 {
 /*        TestData data = new TestData(environment, net.minecraft.world.level.Level.OVERWORLD,
                 empty, maxTicks, 0, true, Rotation.NONE, false, 1, 1, skyAccess, 0);
 *///?} elif >=1.21.11 {

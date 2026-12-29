@@ -1,6 +1,7 @@
 // Token renames introduced for Minecraft 1.21.11 and kept in 26.x.
-def modern = stonecutter.current.version == '1.21.11' || stonecutter.current.version == '26.4.1'
-stonecutter.replacements.regex(stonecutter.current.version == '26.4.1') {
+def mc26 = stonecutter.current.version.startsWith('26.')
+def modern = stonecutter.current.version == '1.21.11' || mc26
+stonecutter.replacements.regex(mc26) {
     replace('\\bwithinManhattan\\b', 'withinBoxByManhattanDistance', '\\bwithinBoxByManhattanDistance\\b', 'withinManhattan')
 }
 stonecutter.replacements.regex(modern) {
@@ -17,6 +18,8 @@ def packMetadata = [
     // The server requires supported_formats for a range including 75. The client accepts that
     // field only when the range starts at 64 or earlier. Cover both resources (75) and data (94.1).
     '1.21.11': '{"pack":{"description":"Duskward resources","pack_format":75,"supported_formats":[64,94],"min_format":[64,0],"max_format":[94,1]}}\n',
+    '26.3': '{"pack":{"description":"Duskward resources","min_format":[97,1],"max_format":[121,0]}}\n',
+    '26.4': '{"pack":{"description":"Duskward resources","min_format":[104,0],"max_format":[129,0]}}\n',
     '26.4.1': '{"pack":{"description":"Duskward resources","min_format":[104,0],"max_format":[129,0]}}\n'
 ]
 def packText = packMetadata[stonecutter.current.version]

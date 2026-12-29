@@ -2,12 +2,12 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import java.util.zip.ZipFile
 
-def latest = stonecutter.current.version == '26.4.1'
+def mc26 = stonecutter.current.version.startsWith('26.')
 def modernPath = { String path ->
-    latest ? path.replace('/configured_feature/', '/feature/') : path
+    mc26 ? path.replace('/configured_feature/', '/feature/') : path
 }
 
-// 26.4.1 uses a single condition and an item modifier in place of the old arrays.
+// Minecraft 26 uses a single condition and an item modifier in place of the old arrays.
 def condition
 condition = { node ->
     switch (node.condition) {
@@ -44,13 +44,13 @@ def convertBiome = { biome ->
     biome.carvers = []
     biome.attributes = [
         'minecraft:audio/ambient_sounds': [mood: effects.remove('mood_sound')],
-        'minecraft:visual/ambient_particles': latest ? [modifier: 'append', argument: particles] : particles
+        'minecraft:visual/ambient_particles': mc26 ? [modifier: 'append', argument: particles] : particles
     ]
     ['fog_color', 'sky_color', 'water_fog_color'].each { key ->
         biome.attributes['minecraft:visual/' + key] = String.format('#%06x', effects.remove(key))
     }
     effects.water_color = String.format('#%06x', effects.water_color)
-    if (latest) {
+    if (mc26) {
         biome.attributes['minecraft:gameplay/natural_mob_spawns'] = [
             modifier: 'overlay',
             argument: [spawn_costs: biome.remove('spawn_costs'), spawns_by_category: biome.remove('spawners')]
@@ -81,7 +81,7 @@ def convertModern = { String path, data, vanilla, patch ->
         // Use this game's density functions and aquifers, retaining the Gloam surface and caves.
         def surface = data.surface_rule
         data = vanilla('worldgen/noise_settings/overworld')
-        if (latest) {
+        if (mc26) {
             convertState(surface)
             def material = vanilla('worldgen/material_rule/overworld')
             // Keep the bedrock floor, ore veins and final stone fallback around our surface rules.
@@ -91,15 +91,15 @@ def convertModern = { String path, data, vanilla, patch ->
         } else {
             data.surface_rule = surface
         }
-    } else if (latest && path.contains('/loot_table/')) {
+    } else if (mc26 && path.contains('/loot_table/')) {
         convertLoot(data)
-    } else if (latest && path.contains('/worldgen/feature/')) {
+    } else if (mc26 && path.contains('/worldgen/feature/')) {
         if (data.type == 'minecraft:random_patch') {
             data = [type: 'minecraft:simple_block', to_place: [id: patch.feature.feature.config.to_place.state.Name]]
         } else {
             data.remove('config')
         }
-    } else if (latest && path.endsWith('/placed_feature/duskbloom_patch.json')) {
+    } else if (mc26 && path.endsWith('/placed_feature/duskbloom_patch.json')) {
         // Patch placement now follows the biome filter, as in vanilla patch_grass_plain.
         def spread = { n -> [type: 'minecraft:trapezoid', min: -n, max: n, plateau: 0] }
         data.placement.addAll([
@@ -135,7 +135,7 @@ def converted = tasks.register('modernDataMain', Sync) {
                 f.text = JsonOutput.toJson(data) + '\n'
             }
         }
-        if (latest) {
+        if (mc26) {
             // Both terrain heightmaps read this tag. Slabs, walls and stairs already enter
             // through the corresponding vanilla tags.
             def motion = new File(destinationDir, 'data/minecraft/tags/block/blocks_motion_no_leaves.json')

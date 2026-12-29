@@ -116,15 +116,18 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `lanternWardsDarkness` | true | Prevents new Duskwraith hits from applying Darkness to players inside the ward. |
 
 Before each wave, Duskward counts nearby Duskward mobs for each player, leaving out Duskwraiths sent for a player who hides. With 78 mobs and a cap of 80, the wave makes at most two spawn attempts for that player. Riders, summoned enemies and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
+
 ## Install
 
-Choose the Duskward jar for your Minecraft version and loader. Put it in the `mods` folder. For Fabric, install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer and the matching [Fabric API](https://modrinth.com/mod/fabric-api).
+Put the Duskward jar that matches your exact Minecraft version and loader in the `mods` folder. For Fabric, install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer and the matching [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
 | Minecraft Java Edition | Loaders | Java |
 | --- | --- | --- |
 | 1.20.1 | Fabric or Forge | 17 |
 | 1.21.1 | Fabric or NeoForge | 21 |
 | 1.21.11 | Fabric or NeoForge | 21 |
+| 26.3 | Fabric or NeoForge | 25 |
+| 26.4 | Fabric | 25 |
 | 26.4.1 | Fabric or NeoForge | 25 |
 
 ## Compatibility

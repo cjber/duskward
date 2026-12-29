@@ -11,7 +11,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-//? if >=26.1 {
+//? if >=26.4 {
 /*import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,7 +32,7 @@ public final class NeoForgeClientEvents {
   }
 
   @SubscribeEvent
-  //? if >=26.1 {
+  //? if >=26.4 {
   /*public static void registerProviders(RegisterEvent event) {
     event.register(ClientRegistries.ENTITY_RENDERER, registry -> {
       registry.register(EntityType.getKey(ModEntities.DUSKWRAITH), DuskwardMobRenderer.DUSKWRAITH);

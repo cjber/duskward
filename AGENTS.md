@@ -11,6 +11,8 @@ https://peon.gg/requests/25.
 | 1.20.1 | Fabric or Forge | 17 |
 | 1.21.1 | Fabric or NeoForge | 21 |
 | 1.21.11 | Fabric or NeoForge | 21 |
+| 26.3 | Fabric or NeoForge | 25 |
+| 26.4 | Fabric | 25 |
 | 26.4.1 | Fabric or NeoForge | 25 |
 
 Gradle runs on Java 25. The unit tests and game tests use the Java version in the table.
@@ -25,18 +27,19 @@ uv run tools/make_art.py           # redraw the icon and animated portal texture
 uv run tools/make_gloam_art.py     # redraw the Gloam blocks, Gloamhound and Dusk Mote
 ```
 
-CI checks formatting and the capture mod, then runs the shared unit tests, loader build and
-headless server game tests for each pair. Find each jar in `<loader>/versions/<minecraft>/build/libs`.
+CI and release use `.github/cells.json` for the loader and Minecraft pairs. Each pair runs the shared
+unit tests, loader build and headless server game tests. Fabric 1.20.1 also checks formatting and
+compiles the capture mod. Find each jar in `<loader>/versions/<minecraft>/build/libs`.
 
 ## Release
 
 Set `mod_version` in `gradle.properties`, put the release notes under a dated version heading in
 CHANGELOG.md and push a signed tag matching `vx.y.z` after merge. The release workflow checks the tag,
-builds the loader jars and attaches them to the GitHub release. Each store file targets one loader and
-Minecraft version. CurseForge project 1879285 uses `CURSEFORGE_TOKEN` and `CURSEFORGE_CORE_API_KEY`.
-Modrinth uses the `MODRINTH_PROJECT_ID` variable and `MODRINTH_TOKEN` secret.
+signature, notes and CurseForge version lists. It checks each jar before attaching the jars to the
+GitHub release. It uploads one file at a time to CurseForge project 1879285, skipping files already
+listed. Set `CURSEFORGE_TOKEN` for uploads and `CURSEFORGE_CORE_API_KEY` for file listings.
 The store description is in `docs/store.md`. Metadata and gallery titles are in `docs/store.json`.
-The store drift workflow compares them with the live pages.
+The store drift workflow compares them with the CurseForge page.
 
 ## Conventions
 

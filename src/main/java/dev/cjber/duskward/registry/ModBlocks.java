@@ -1,6 +1,6 @@
 package dev.cjber.duskward.registry;
 
-//? if >=26.1 {
+//? if >=26.4 {
 /*import static net.minecraft.world.level.block.sounds.BlockSoundSets.GRASS;
 import static net.minecraft.world.level.block.sounds.BlockSoundSets.LANTERN;
 import static net.minecraft.world.level.block.sounds.BlockSoundSets.STONE;
