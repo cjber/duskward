@@ -25,9 +25,8 @@ heading in CHANGELOG.md, merge, then push a signed tag: `git tag -s vx.y.z -m vx
 `release.yml` checks the tag against `gradle.properties` and the `fabric.mod.json` version placeholder,
 builds the jar, publishes the GitHub release with the changelog notes and the jar attached, and uploads
 to CurseForge project 1879285 when the `CURSEFORGE_TOKEN` secret is set. The store description is
-`docs/store.md`; `docs/store.json` holds the store name, summary, Modrinth categories, loaders, game versions,
-licence, sides and the gallery list (file and title). `store-drift.yml` compares this copy with the live store pages and reports any difference in the `store-drift` issue. The Modrinth project id is `modrinth_project_id` in `docs/store.json` and the `MODRINTH_PROJECT_ID` repository variable; `release.yml` publishes each release there only while the project is approved, unlisted, private or archived.
-
+`docs/store.md`; `docs/store.json` holds the store name, summary, categories, loaders, game versions,
+licence, sides and the gallery list (file and title). `store-drift.yml` compares this copy with the live store pages and reports any difference in the `store-drift` issue.
 ## Conventions
 
 - Common code (`src/main`) never imports client classes; client-only code lives in `src/client`.
