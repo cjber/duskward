@@ -15,6 +15,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Rotation;
 *///?}
 import dev.cjber.duskward.gametest.DuskwardGameTests;
+import java.util.Set;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -25,15 +28,31 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 @Mod("duskward_test")
 public final class NeoForgeTestMod {
     public NeoForgeTestMod(IEventBus modBus) {
+        DuskwardGameTests.enableDropCancellation();
         modBus.addListener(this::onRegisterGameTests);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, (LivingDropsEvent event) -> {
-//? if >=26.3 {
-/*            var tags = event.getEntity().entityTags();
-*///?} else {
-            var tags = event.getEntity().getTags();
-//?}
-            if (tags.contains(DuskwardGameTests.CANCEL_DROPS_TAG)) event.setCanceled(true);
+            if (tags(event.getEntity()).contains(DuskwardGameTests.CANCEL_DROPS_TAG)) {
+                event.setCanceled(true);
+                event.getEntity().addTag(DuskwardGameTests.DROPS_CANCELLED_TAG);
+            }
         });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (LivingDropsEvent event) -> {
+            if (tags(event.getEntity()).contains(DuskwardGameTests.CANCEL_DROPS_LATE_TAG)) {
+                if (event.getDrops().stream().anyMatch(drop -> drop.getItem().is(Items.AMETHYST_SHARD))) {
+                    event.getEntity().addTag(DuskwardGameTests.BONUS_SEEN_IN_DROPS_TAG);
+                }
+                event.setCanceled(true);
+                event.getEntity().addTag(DuskwardGameTests.DROPS_CANCELLED_TAG);
+            }
+        });
+    }
+
+    private static Set<String> tags(Entity entity) {
+//? if >=26.3 {
+/*        return entity.entityTags();
+*///?} else {
+        return entity.getTags();
+//?}
     }
 
 //? if <1.21.11 {

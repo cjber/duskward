@@ -35,6 +35,7 @@ import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.world.DuskwardAdvancements;
 import dev.cjber.duskward.world.DuskwardDimension;
 import dev.cjber.duskward.world.DuskwardHud;
+import dev.cjber.duskward.world.DuskwardMessages;
 import dev.cjber.duskward.world.DuskwardPortalHelper;
 import dev.cjber.duskward.world.DuskwardSpawner;
 import dev.cjber.duskward.world.DuskwardState;
@@ -117,6 +118,14 @@ import net.minecraft.world.phys.Vec3;
 
 public final class DuskwardGameTests {
   public static final String CANCEL_DROPS_TAG = "duskward_test.cancel_drops";
+  public static final String CANCEL_DROPS_LATE_TAG = "duskward_test.cancel_drops_late";
+  public static final String DROPS_CANCELLED_TAG = "duskward_test.drops_cancelled";
+  public static final String BONUS_SEEN_IN_DROPS_TAG = "duskward_test.bonus_seen_in_drops";
+  private static boolean dropCancellationActive;
+
+  public static void enableDropCancellation() {
+    dropCancellationActive = true;
+  }
 
   private static ServerLevel requireDuskward(GameTestHelper helper) {
     ServerLevel duskward = helper.getLevel().getServer().getLevel(DuskwardDimension.LEVEL_KEY);
@@ -1321,6 +1330,14 @@ public final class DuskwardGameTests {
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Streak changed during the night");
     }
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        overworld,
+        "duskward",
+        0,
+        DuskwardMessages.status(true, true, 0, 0));
     setDayTime(overworld, 22700);
     player.setGameMode(GameType.SURVIVAL);
     Mob hostile =
@@ -1343,15 +1360,45 @@ public final class DuskwardGameTests {
     if (DuskwardTracker.dayTime(overworld) != 22960 || DuskwardTracker.isEncounterNight(duskward)) {
       helper.fail("The kill should finish only the Duskward encounter");
     }
+    // Overworld time is still night, while the Duskward encounter already ended. Running /duskward
+    // from another dimension must still report the player's Duskward day state.
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        overworld,
+        "duskward",
+        1,
+        DuskwardMessages.status(true, false, 1, 1));
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        overworld,
+        "duskward status",
+        1,
+        DuskwardMessages.status(true, false, 1, 1));
     setDayTime(overworld, 1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (state.getNights(player.getUUID()) != 1) {
       helper.fail("Survived night did not raise streak: " + state.getNights(player.getUUID()));
     }
-    if (statusResult(overworld, player, "duskward") != 1
-        || statusResult(overworld, player, "duskward status") != 1) {
-      helper.fail("Both status commands should return one survived night");
-    }
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        duskward,
+        "duskward",
+        1,
+        DuskwardMessages.status(true, false, 1, 1));
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        duskward,
+        "duskward status",
+        1,
+        DuskwardMessages.status(true, false, 1, 1));
     DuskwardTracker.tickServer(helper.getLevel().getServer());
     if (state.getNights(player.getUUID()) != 1) {
       helper.fail("Streak reset while still in the Duskward");
@@ -1378,6 +1425,14 @@ public final class DuskwardGameTests {
     if (state.getBest(player.getUUID()) != 1) {
       helper.fail("Best streak was lost when the streak reset: " + state.getBest(player.getUUID()));
     }
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        duskward,
+        "duskward",
+        0,
+        DuskwardMessages.status(false, false, 0, 1));
     setDayTime(overworld, 1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     setDayTime(overworld, 14000);
@@ -1595,52 +1650,177 @@ public final class DuskwardGameTests {
     helper.succeed();
   }
 
+  private static void assertStatus(
+      GameTestHelper helper,
+      ServerLevel overworld,
+      ServerPlayer player,
+      ServerLevel commandLevel,
+      String command,
+      int expectedResult,
+      Component expectedMessage) {
+    List<Component> messages = new ArrayList<>();
+    int result = statusResult(overworld, player, commandLevel, command, messages);
+    if (result != expectedResult) {
+      helper.fail(command + " returned " + result + " instead of " + expectedResult);
+    }
+    if (!List.of(expectedMessage).equals(messages)) {
+      helper.fail(command + " sent " + messages + " instead of " + expectedMessage);
+    }
+  }
+
   public void lateMobsSpawnAndBonusLootDrops(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     withTickingChunks(
         helper,
         duskward,
-        List.of(surface.offset(-1, 1, 1), surface.offset(1, 1, 1)),
+        List.of(surface.offset(-1, 1, 1), surface.offset(0, 1, 1), surface.offset(1, 1, 1)),
         () -> checkLateMobsAndLoot(helper, duskward, surface));
   }
 
   private static void checkLateMobsAndLoot(
       GameTestHelper helper, ServerLevel duskward, BlockPos surface) {
-    DuskwardConfig config = new DuskwardConfig();
-    MobKind[] lateKinds = {MobKind.PHANTOM, MobKind.PILLAGER, MobKind.EVOKER};
-    for (int i = 0; i < lateKinds.length; i++) {
-      Mob mob =
-          DuskwardSpawner.spawnMobAt(
-              duskward, lateKinds[i], surface.offset(-1 + i, 1, 1), 11, config, duskward.getRandom());
-      if (mob == null) {
-        helper.fail("Could not spawn late-night mob " + lateKinds[i]);
+    ServerLevel overworld = helper.getLevel();
+    DuskwardState state = DuskwardState.get(overworld.getServer());
+    DuskwardConfig active = DuskwardConfig.active();
+    double originalBaseDrop = active.bonusDropBaseChance;
+    double originalMaxDrop = active.bonusDropMaxChance;
+    int originalKillTicks = active.killProgressTicks;
+    long originalTime = DuskwardTracker.dayTime(overworld);
+    BlockPos dropPos = surface.offset(0, 1, 1);
+    AABB dropBox = new AABB(dropPos).inflate(3.0);
+    ServerPlayer player = serverPlayer(helper);
+    try {
+      setDayTime(overworld, 1000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      setDayTime(overworld, 14000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+
+      DuskwardConfig config = new DuskwardConfig();
+      MobKind[] lateKinds = {MobKind.PHANTOM, MobKind.PILLAGER, MobKind.EVOKER};
+      for (int i = 0; i < lateKinds.length; i++) {
+        Mob mob =
+            DuskwardSpawner.spawnMobAt(
+                duskward,
+                lateKinds[i],
+                surface.offset(-1 + i, 1, 1),
+                11,
+                config,
+                duskward.getRandom());
+        if (mob == null) {
+          helper.fail("Could not spawn late-night mob " + lateKinds[i]);
+        }
+        if (!tags(mob).contains(DuskwardSpawner.MOB_TAG)
+            || !tags(mob).contains(DuskwardSpawner.nightTag(11))
+            || DuskwardSpawner.storedNight(mob) != 11) {
+          helper.fail("Spawned " + lateKinds[i] + " is missing its mob or night tag");
+        }
+        mob.discard();
       }
-      if (!tags(mob).contains(DuskwardSpawner.MOB_TAG)
-          || !tags(mob).contains(DuskwardSpawner.nightTag(11))
-          || DuskwardSpawner.storedNight(mob) != 11) {
-        helper.fail("Spawned " + lateKinds[i] + " is missing its mob or night tag");
+
+      Entity moved =
+          DuskwardPortalHelper.teleport(
+              player, duskward, Vec3.atBottomCenterOf(surface.above()), 0.0F, 0.0F);
+      if (moved == null || moved.level() != duskward) {
+        helper.fail("Mock player could not enter the Duskward for bonus loot test");
       }
-      mob.discard();
+      player.setGameMode(GameType.SURVIVAL);
+      active.bonusDropBaseChance = 1.0;
+      active.bonusDropMaxChance = 1.0;
+      active.killProgressTicks = 200;
+
+      // Normal kill: awards kill credit and drops the guaranteed bonus shard.
+      assertKillLoot(
+          helper, duskward, overworld, state, player, dropPos, dropBox, null, true, false);
+      if (dropCancellationActive) {
+        // Early cancellation: keeps kill credit without spawning a bonus shard.
+        assertKillLoot(
+            helper,
+            duskward,
+            overworld,
+            state,
+            player,
+            dropPos,
+            dropBox,
+            CANCEL_DROPS_TAG,
+            false,
+            false);
+        // Late cancellation: proves the bonus shard goes through the event's drop collection.
+        assertKillLoot(
+            helper,
+            duskward,
+            overworld,
+            state,
+            player,
+            dropPos,
+            dropBox,
+            CANCEL_DROPS_LATE_TAG,
+            false,
+            true);
+      }
+    } finally {
+      duskward.getEntitiesOfClass(ItemEntity.class, dropBox).forEach(Entity::discard);
+      active.bonusDropBaseChance = originalBaseDrop;
+      active.bonusDropMaxChance = originalMaxDrop;
+      active.killProgressTicks = originalKillTicks;
+      setDayTime(overworld, 1000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      setDayTime(overworld, originalTime);
+      player.setGameMode(GameType.SPECTATOR);
+      DuskwardTracker.tickServer(overworld.getServer());
+      overworld.getServer().getPlayerList().remove(player);
     }
+  }
+
+  private static void assertKillLoot(
+      GameTestHelper helper,
+      ServerLevel duskward,
+      ServerLevel overworld,
+      DuskwardState state,
+      ServerPlayer player,
+      BlockPos dropPos,
+      AABB dropBox,
+      String cancelTag,
+      boolean expectShard,
+      boolean expectShardInEventDrops) {
+    duskward.getEntitiesOfClass(ItemEntity.class, dropBox).forEach(Entity::discard);
     Mob dropSource =
         DuskwardSpawner.spawnMobAt(
-            duskward, MobKind.ZOMBIE, surface.offset(0, 1, 1), 5, config, duskward.getRandom());
+            duskward, MobKind.ZOMBIE, dropPos, 5, new DuskwardConfig(), duskward.getRandom());
     if (dropSource == null) {
       helper.fail("Could not spawn bonus loot test zombie");
     }
-    DuskwardSpawner.dropBonusLoot(duskward, dropSource);
+    if (cancelTag != null) {
+      dropSource.addTag(cancelTag);
+    }
+    long before = state.encounterTime(DuskwardTracker.dayTime(overworld));
+    hurt(duskward, dropSource, duskward.damageSources().playerAttack(player), 2.0F);
+    hurt(duskward, dropSource, duskward.damageSources().fall(), 1000.0F);
+    if (dropSource.isAlive()) {
+      helper.fail("Bonus loot test zombie did not die");
+    }
+    long after = state.encounterTime(DuskwardTracker.dayTime(overworld));
+    if (after != before + 200) {
+      helper.fail(
+          "Kill credit changed encounter time from " + before + " to " + after
+              + " for tag " + cancelTag);
+    }
+    if (cancelTag != null && !tags(dropSource).contains(DROPS_CANCELLED_TAG)) {
+      helper.fail("Drop canceller did not run for " + cancelTag);
+    }
+    if (expectShardInEventDrops && !tags(dropSource).contains(BONUS_SEEN_IN_DROPS_TAG)) {
+      helper.fail("Bonus shard was not added to the event drop collection for " + cancelTag);
+    }
     List<ItemEntity> drops =
         duskward.getEntitiesOfClass(
-            ItemEntity.class,
-            dropSource.getBoundingBox().inflate(1.5),
-            item -> item.getItem().is(Items.AMETHYST_SHARD));
-    if (drops.isEmpty()) {
-      helper.fail("Bonus loot did not drop an amethyst shard");
+            ItemEntity.class, dropBox, item -> item.getItem().is(Items.AMETHYST_SHARD));
+    int expectedCount = expectShard ? 1 : 0;
+    if (drops.size() != expectedCount) {
+      helper.fail(
+          "Expected " + expectedCount + " amethyst shard(s) for tag " + cancelTag
+              + ", found " + drops.size());
     }
-    for (ItemEntity drop : drops) {
-      drop.discard();
-    }
+    duskward.getEntitiesOfClass(ItemEntity.class, dropBox).forEach(Entity::discard);
     dropSource.discard();
   }
 

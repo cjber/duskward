@@ -64,12 +64,12 @@ public final class DuskwardSpawner {
     return 1;
   }
 
-  public static void dropBonusLoot(ServerLevel level, Mob mob) {
+  public static ItemEntity bonusLoot(ServerLevel level, Mob mob) {
     ItemEntity drop =
         new ItemEntity(
             level, mob.getX(), mob.getY() + 0.5, mob.getZ(), new ItemStack(Items.AMETHYST_SHARD));
     drop.setDefaultPickUpDelay();
-    level.addFreshEntity(drop);
+    return drop;
   }
 
   public static int spawnCycleForPlayer(

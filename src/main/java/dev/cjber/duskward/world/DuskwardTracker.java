@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -24,6 +25,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -76,6 +78,13 @@ public final class DuskwardTracker {
   }
 
   public static void onDeath(LivingEntity entity, DamageSource source) {
+    if (entity.level() instanceof ServerLevel level) {
+      onDeath(entity, source, level::addFreshEntity);
+    }
+  }
+
+  public static void onDeath(
+      LivingEntity entity, DamageSource source, Consumer<ItemEntity> drops) {
     if (!(entity instanceof Mob mob)
         || !(mob.level() instanceof ServerLevel level)
         || !DuskwardDimension.isDuskward(level)) {
@@ -95,13 +104,13 @@ public final class DuskwardTracker {
         PENDING_HUNT_TICKS.merge(player.getUUID(), saved, Integer::sum);
       }
     }
-    if (!DuskwardSpawner.tags(mob).contains(DuskwardSpawner.MOB_TAG)) {
+    if (drops == null || !DuskwardSpawner.tags(mob).contains(DuskwardSpawner.MOB_TAG)) {
       return;
     }
     int night = DuskwardSpawner.storedNight(mob);
     float chance = Escalation.bonusDropChance(night, config);
     if (chance > 0.0F && level.getRandom().nextFloat() < chance) {
-      DuskwardSpawner.dropBonusLoot(level, mob);
+      drops.accept(DuskwardSpawner.bonusLoot(level, mob));
     }
   }
 

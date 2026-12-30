@@ -79,12 +79,16 @@ public final class DuskwardForge {
         DuskwardTracker.onEntityUnload(event.getEntity(), level);
       }
     });
-    // The kill counts even when another mod cancels its drops.
+    // The kill counts even when another mod cancels its drops; bonus loot joins the event drops.
     events.addListener(
         EventPriority.NORMAL,
         true,
         LivingDropsEvent.class,
-        event -> DuskwardTracker.onDeath(event.getEntity(), event.getSource()));
+        event ->
+            DuskwardTracker.onDeath(
+                event.getEntity(),
+                event.getSource(),
+                event.isCanceled() ? null : event.getDrops()::add));
     events.addListener((ServerStoppedEvent event) -> DuskwardTracker.resetCaches());
   }
 

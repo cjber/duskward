@@ -141,8 +141,38 @@ final class TestCompat {
     *///?}
   }
 
-  static int statusResult(ServerLevel level, ServerPlayer player, String command) {
-    var source = player.createCommandSourceStack();
+  static int statusResult(
+      ServerLevel level,
+      ServerPlayer player,
+      ServerLevel commandLevel,
+      String command,
+      List<Component> messages) {
+    var source =
+        player
+            .createCommandSourceStack()
+            .withLevel(commandLevel)
+            .withSource(
+                new net.minecraft.commands.CommandSource() {
+                  @Override
+                  public void sendSystemMessage(Component component) {
+                    messages.add(component);
+                  }
+
+                  @Override
+                  public boolean acceptsSuccess() {
+                    return true;
+                  }
+
+                  @Override
+                  public boolean acceptsFailure() {
+                    return true;
+                  }
+
+                  @Override
+                  public boolean shouldInformAdmins() {
+                    return false;
+                  }
+                });
     var commands = level.getServer().getCommands();
     //? if >=1.21 {
     int[] result = {0};
