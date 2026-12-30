@@ -55,7 +55,11 @@ tasks.withType(JavaExec).configureEach {
 if (rootProject.hasProperty('clientCheck') && project.path.count(':') > 1) {
     loom.mods.remove(loom.mods.getByName('duskward_gametest'))
     loom.runs.named('server') { runDir "${rootProject.clientCheck}/server" }
-    loom.runs.named('client') { runDir "${rootProject.clientCheck}/client" }
+    loom.runs.named('client') {
+        runDir "${rootProject.clientCheck}/client"
+        // Minecraft 26.4 skips software Vulkan unless told otherwise, and CI has no GPU.
+        property 'renderpearl.vulkan.allowcpudevice', 'true'
+    }
     // On CI, Loom opens the client on a display of its own, out of the script's reach.
     tasks.named('runClient') { useXvfb = false }
 }
