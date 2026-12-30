@@ -38,6 +38,10 @@ Duskward's own mobs carry the nights: Gloamhounds from night 2 and Duskwraiths f
 
 Night 5 in the Duskward: a Duskwraith and Gloamhounds in the yard.
 
+![A fight on night 5 with the night bar at the top, the time a kill saved in the action bar and the /duskward status reply in chat](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-hud.png)
+
+The night bar, the time a kill takes off the night and the reply to `/duskward status`.
+
 ![Night 11 in the Duskward, with Duskwraiths and Gloamhounds around the return portal](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-escalation.png)
 
 Night 11 at the return portal, where a longer streak brings Duskwraiths and Gloamhounds in numbers.

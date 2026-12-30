@@ -46,6 +46,11 @@
       "featured": false
     },
     {
+      "file": "docs/screenshots/duskward-hud.png",
+      "title": "The night bar, the time a kill takes off the night and the reply to `/duskward status`.",
+      "featured": false
+    },
+    {
       "file": "docs/screenshots/duskward-escalation.png",
       "title": "Night 11 at the return portal, where a longer streak brings Duskwraiths and Gloamhounds in numbers.",
       "featured": false
