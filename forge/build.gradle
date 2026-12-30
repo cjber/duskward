@@ -110,7 +110,8 @@ tasks.withType(JavaExec).configureEach {
             eula.parentFile.mkdirs()
             eula.text = 'eula=true\n'
             // The Forge test server reads the world preset from server.properties. Use the
-            // classic_flat layers so the test structures sit above the terrain.
+            // classic_flat layers so the test structures sit above the terrain, and one seed so every run
+            // tests the same Duskward.
             def settings = groovy.json.JsonOutput.toJson([
                 biome: 'minecraft:plains', features: false, lakes: false,
                 layers: [[block: 'minecraft:bedrock', height: 1],
@@ -118,7 +119,7 @@ tasks.withType(JavaExec).configureEach {
                          [block: 'minecraft:grass_block', height: 1]]
             ])
             new File(runDir, 'server.properties').text =
-                "level-type=minecraft:flat\ngenerate-structures=false\ngenerator-settings=${settings}\n"
+                "level-seed=0\nlevel-type=minecraft:flat\ngenerate-structures=false\ngenerator-settings=${settings}\n"
             delete new File(runDir, 'world')
         }
     }
