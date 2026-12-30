@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "f4daa0295a970baaa3f0d816a148a1317c3f659aae9c69924888f5d9c1eb0a5b",
+  "input_digest": "95a58491fc6544f60b74920a27096469523cf8b5e8ee866bde6ad36767391055",
   "digest_scheme": 4,
-  "source_commit": "88a5a7ad2cd726daf23dc1765935b133c3227496",
+  "source_commit": "93f775790e64421b9f99fb55c25f7c7698bd7907",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/duskward/actions/runs/52644844796",
-    "finished_at": "2026-12-30T00:32:04Z"
+    "where": "local",
+    "finished_at": "2026-12-30T02:10:52Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-30T00:33:44Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-30T02:11:14Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery shows entry, building, night waves, the night bar with a kill and the status reply, the Dawn Lantern, the Waystone and surviving until dawn. The frame hint is a brief action bar message, left out of the gallery."
+      "note": "The scenes show entry, the frame hint, terrain, building, waves at two streaks, both mobs, lantern charge, kill and status feedback, and dawn."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/duskward-dawn.png",
       "kind": "capture",
-      "sha256": "9ea8d2e64ae780f91e8875007c304e155792a18a4f11ee47cca7d77f46518549",
+      "sha256": "54a209818e579716768b285d3f9ddbe64e2f37baf48cab90bc8c2d88c154e3a7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "First Dawn toast and the night 1 message are readable over the return portal, with the sun rising behind."
+      "note": "First Dawn and the survival message are legible above the return portal and hotbar."
     },
     {
       "path": "docs/screenshots/duskward-duskslate.png",
       "kind": "capture",
-      "sha256": "166ae64bc44dff72396a628bd9c02ebb9a0946b06fa0dfebaf2627ce074bf8f5",
+      "sha256": "d73665c35b3bdf05b0329c0f746d548d804e4b220c35f50b8761464e304cdf46",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Duskslate gatehouse with stairs, slabs and walls on the Gloam against an orange sunset."
+      "note": "The sunset separates the stepped roof and wall posts from the sky. Lamps mark the path to the gatehouse."
     },
     {
       "path": "docs/screenshots/duskward-escalation.png",
       "kind": "capture",
-      "sha256": "a559127653cf7b49ee99ae06b0afaeaa3c521d78b5c60e34adaba9bec4c3f7d2",
+      "sha256": "6cea47de5c7d098ecee3e0d912398039bf404776fb1b89d1e3ce531efe0ae172",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,28 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Three Duskwraiths and several Gloamhounds surround the lit return portal; all are readable in the dark."
+      "note": "The wider return portal view shows several wraiths and hounds approaching from both sides."
+    },
+    {
+      "path": "docs/screenshots/duskward-hint.png",
+      "kind": "capture",
+      "sha256": "329306dda1731e16f7405f7104b9e5e19bcde5e52296930de8894bdf333374ea",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Cobblestone blocks the opening. The held Ember and the complete size hint above the hotbar are clear."
     },
     {
       "path": "docs/screenshots/duskward-hud.png",
       "kind": "capture",
-      "sha256": "0fdf2f4b549cb68e69e5264643d6737cbb4661852ffb43cceb8632af32223188",
+      "sha256": "68995bedb9e5af02c03881456b51af1350d9950f9a8323c74b1aa8fca2a8c091",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Live fight on night 5 with the night bar, the action bar line for a kill and the status reply all readable. The kill drops a shard and experience."
+      "note": "Night 5, the ten seconds saved by a kill and both streak counts are readable in separate areas."
     },
     {
       "path": "docs/screenshots/duskward-lantern.png",
       "kind": "capture",
-      "sha256": "2d4e14800a6cd4444cb7b28e9a2f0edf8ba5ca41bdc85519ab8190fac42a2dca",
+      "sha256": "95849b55a75aa7b75ee2931f9db67888846308a11117fa59cabe013ebd378cf1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Charged Dawn Lantern on a Duskslate plinth, framed Dusk Essence on its side and a Duskwraith at the right edge."
+      "note": "The bright square charge symbol stands out on the pillar beside framed essence and a nearby wraith."
     },
     {
       "path": "docs/screenshots/duskward-night.png",
       "kind": "capture",
-      "sha256": "2e37b3125130f4ab77d735f55e830fa68ebb144fcf37413d0d296bf54cfd099a",
+      "sha256": "6644aa3e357f40f1e8e093a7676dd47dce4c5f19e098784813692f6061a91363",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Two Duskwraiths and several Gloamhounds stand clearly lit in the gatehouse yard."
+      "note": "Lanterns pick out the Night 5 wave against the gatehouse walls."
     },
     {
       "path": "docs/screenshots/duskward-portal.png",
       "kind": "capture",
-      "sha256": "4af2d70005994ea33d936334f6fa6caaeb9ab60d1ece3273048b510c0f10e35c",
+      "sha256": "9d3ec4308679d634993203832c822b8c82a79d0b121e0fb4a53994fe4e5b45c3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lit portal in a stepped Duskslate frame at dusk fills the centre, with the Night Ember in an item frame at the left."
+      "note": "The lit frame at dusk is clearer at thumbnail size than the angled dawn view. The path and framed Ember lead to the opening."
     },
     {
       "path": "docs/screenshots/duskward-waystone.png",
       "kind": "capture",
-      "sha256": "17ce91d25aa9eb42cc34372dfe780bec413670de58d4e5d5a9c0ca9f5736b54b",
+      "sha256": "b9f0b7034afe9c180dd535a6486d0e837afb4d03e114238f00383764d945f1dc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Waystone lantern among Duskslate pillars, Duskblooms in the foreground and Spires across the water."
+      "note": "Duskblooms flank the ruined Waystone. Spires appear across the water under the violet sky."
     },
     {
       "path": "docs/screenshots/duskward-wraith.png",
       "kind": "capture",
-      "sha256": "3e4f918f7743949926beefe2ba9ad073960ed0b3d9f3c869207229b411bbffa4",
+      "sha256": "f5322aaee748b02b6c9ddc35d99815064417c387a2b43f0820f15ac669a7c7ef",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,7 +176,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A Duskwraith fills the centre, with a second one at its shoulder and Gloamhounds around it."
+      "note": "The close view shows the pale hands and eyes of the Duskwraith beside a shorter Gloamhound."
     },
     {
       "path": "media/icon-400.png",
@@ -169,7 +185,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Voxel Dawn Lantern with a clean silhouette and clear margins on a plain dark background."
+      "note": "Square voxel Dawn Lantern with a bright central face, dark handle and clean margins."
     }
   ]
 }
