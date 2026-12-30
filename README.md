@@ -2,7 +2,7 @@
 
 # Duskward
 
-Duskward is a Fabric mod for Minecraft 1.20.1 that adds a dimension which is peaceful by day and grows more dangerous with every consecutive night you stay there. Light a Duskslate portal with a Night Ember, kill Duskwraiths for Dusk Essence and charge Dawn Lanterns to see how many nights you can last.
+Duskward adds a dimension which is peaceful by day and grows more dangerous with every consecutive night you stay there. Light a Duskslate portal with a Night Ember, kill Duskwraiths for Dusk Essence and charge Dawn Lanterns to see how many nights you can last.
 
 [![CI](https://github.com/cjber/duskward/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/duskward/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/duskward)](https://github.com/cjber/duskward/releases)
@@ -25,6 +25,10 @@ A Waystone on the Gloam at dusk, with Duskblooms underfoot and Spires on the hor
 
 Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform is built on land near the centre of the dimension and has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame. A frame that will not light tells you in the action bar what it needs. Mining a side, top or bottom block of the frame puts the portal out, including the return portal, so keep a Night Ember with you to light it again.
 
+![Night Ember frame hint above the hotbar with cobblestone in the opening](docs/screenshots/duskward-hint.png)
+
+The Night Ember shows the frame dimensions when a block obstructs the opening.
+
 ## Build with Duskslate
 
 Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutter recipes. Mining it needs a diamond pickaxe.
@@ -44,6 +48,10 @@ Duskward's own mobs carry the nights: Gloamhounds from night 2 and Duskwraiths f
 ![Night 5 in the Duskward, with a Duskwraith and Gloamhounds in the lantern-lit yard of a Duskslate gatehouse](docs/screenshots/duskward-night.png)
 
 Night 5 in the Duskward: a Duskwraith and Gloamhounds in the yard.
+
+![A fight on night 5 with the night bar at the top, the time a kill saved in the action bar and the /duskward status reply in chat](docs/screenshots/duskward-hud.png)
+
+The night bar, the time a kill takes off the night and the reply to `/duskward status`.
 
 ![Night 11 in the Duskward, with Duskwraiths and Gloamhounds around the return portal](docs/screenshots/duskward-escalation.png)
 
@@ -73,9 +81,9 @@ A charged Dawn Lantern on night 6, with Dusk Essence in a frame beside it and a 
 
 Advancements cover entering the Duskward, lighting a portal, getting Duskslate, holding a Dawn Lantern and surviving 1, 7 and 14 nights.
 
-![Sunrise over the return portal in the Duskward with the First Dawn advancement](docs/screenshots/duskward-dawn.png)
+![Sunrise over the return portal with the message confirming survival of night 1](docs/screenshots/duskward-dawn.png)
 
-Dawn after the first night survived, with the First Dawn advancement.
+Dawn breaks over the return portal after the first night.
 
 ## Configuration
 
@@ -116,27 +124,38 @@ The mod writes `config/duskward.json` with defaults on first start and works wit
 | `lanternWardsDarkness` | true | Prevents new Duskwraith hits from applying Darkness to players inside the ward. |
 
 Before each wave, Duskward counts nearby Duskward mobs for each player, leaving out Duskwraiths sent for a player who hides. With 78 mobs and a cap of 80, the wave makes at most two spawn attempts for that player. Riders, summoned enemies and mobs moving into range can push the count above 80. The next wave skips that player if the count is still at or above the cap.
+
 ## Install
 
-Needs Minecraft 1.20.1 with [Fabric Loader](https://fabricmc.net/use/) and [Fabric API](https://modrinth.com/mod/fabric-api). Put the jar in your `mods` folder.
+Put the Duskward jar that matches your exact Minecraft version and loader in the `mods` folder. For Fabric, install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer and the matching [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
+
+| Minecraft Java Edition | Loaders | Java |
+| --- | --- | --- |
+| 1.20.1 | Fabric or Forge | 17 |
+| 1.21.1 | Fabric or NeoForge | 21 |
+| 1.21.11 | Fabric or NeoForge | 21 |
+| 26.3 | Fabric or NeoForge | 25 |
+| 26.4 | Fabric | 25 |
+| 26.4.1 | Fabric or NeoForge | 25 |
 
 ## Compatibility
 
-- Minecraft 1.20.1 only, with Java 17 or newer and Fabric API.
 - Works in singleplayer and on multiplayer servers. Install the mod on the server and on every client that joins it, because the block, item and dimension registry entries must match on both sides.
 - Streaks and return points are saved per player and survive a save and reload.
-- If you remove Duskward, keep Fabric API installed. The world then loads without the mod's blocks and portals. With both removed, Minecraft cannot open the world until you install Fabric API again.
+- On Fabric 1.20.1, keep Fabric API installed if you remove Duskward. The world then loads without the mod's blocks and portals. With both removed, Minecraft cannot open the world until you install Fabric API again.
 - The Duskward shares the Overworld day and night clock. Sleeping or running `/time` in the Overworld also changes the time in the Duskward. A bed in the Duskward sets your respawn point but cannot skip the night.
 - Vanilla hostile spawning is disabled in the Duskward and replaced by the mod's spawner. Other mods that change monster spawning may conflict.
 
 ## Development
 
+Run Gradle with Java 25. Install the Java version in the table for the game tests. Use the Minecraft version for shared unit tests and the loader plus version for a jar or a headless server. For example, to work on Forge 1.20.1, run
+
 ```sh
-./gradlew spotlessApply
-./gradlew spotlessCheck build   # format, compile, unit tests, jar in build/libs
-./gradlew runGametest           # headless Fabric server game tests
-scripts/capture.sh              # rebuild docs/screenshots on Xvfb
+./gradlew --no-daemon :1.20.1:test
+./gradlew --no-daemon :forge:1.20.1:build :forge:1.20.1:runGameTest
 ```
+
+The mod jar is in `forge/versions/1.20.1/build/libs`. The shared source is in `src`. Loader entry points and metadata are in `fabric`, `forge` and `neoforge`. The gallery uses `scripts/capture.sh` on Fabric 1.20.1.
 
 [Contributing](https://github.com/cjber/.github/blob/main/CONTRIBUTING.md) ·
 [Security](https://github.com/cjber/.github/blob/main/SECURITY.md) · [MIT licence](LICENSE)

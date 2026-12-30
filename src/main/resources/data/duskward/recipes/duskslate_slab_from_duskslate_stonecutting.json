@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": {
-    "item": "duskward:duskslate"
-  },
-  "result": "duskward:duskslate_slab",
-  "count": 2
-}

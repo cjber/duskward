@@ -7,10 +7,17 @@
     "worldgen"
   ],
   "loaders": [
-    "fabric"
+    "fabric",
+    "forge",
+    "neoforge"
   ],
   "game_versions": [
-    "1.20.1"
+    "1.20.1",
+    "1.21.1",
+    "1.21.11",
+    "26.3",
+    "26.4",
+    "26.4.1"
   ],
   "license": "MIT",
   "client_side": "required",
@@ -29,6 +36,11 @@
       "featured": false
     },
     {
+      "file": "docs/screenshots/duskward-hint.png",
+      "title": "The Night Ember shows the frame dimensions when a block obstructs the opening.",
+      "featured": false
+    },
+    {
       "file": "docs/screenshots/duskward-duskslate.png",
       "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset, before night falls.",
       "featured": false
@@ -36,6 +48,11 @@
     {
       "file": "docs/screenshots/duskward-night.png",
       "title": "Night 5 in the Duskward: a Duskwraith and Gloamhounds in the yard.",
+      "featured": false
+    },
+    {
+      "file": "docs/screenshots/duskward-hud.png",
+      "title": "The night bar, the time a kill takes off the night and the reply to `/duskward status`.",
       "featured": false
     },
     {
@@ -55,7 +72,7 @@
     },
     {
       "file": "docs/screenshots/duskward-dawn.png",
-      "title": "Dawn after the first night survived, with the First Dawn advancement.",
+      "title": "Dawn breaks over the return portal after the first night.",
       "featured": false
     }
   ]

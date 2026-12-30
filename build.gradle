@@ -1,111 +1,60 @@
 plugins {
-	id 'fabric-loom' version "${loom_version}"
-	id 'com.diffplug.spotless' version '8.12.0'
+    id 'dev.architectury.loom' apply false
+    id 'dev.architectury.loom-no-remap' apply false
+    id 'architectury-plugin' apply false
 }
 
+def minecraftVersion = stonecutter.current.version
+def versionProps = new Properties()
+rootProject.file("versions/${minecraftVersion}/gradle.properties").withInputStream { versionProps.load(it) }
+def remap = versionProps.mappings != 'none'
+apply plugin: remap ? 'dev.architectury.loom' : 'dev.architectury.loom-no-remap'
+apply plugin: 'architectury-plugin'
+
+group = 'dev.cjber.duskward.common'
+version = "${rootProject.mod_version}+${minecraftVersion}"
 base {
-	archivesName = project.archives_base_name
+    archivesName = "duskward-common-${minecraftVersion}"
 }
 
-loom {
-	splitEnvironmentSourceSets()
-
-	mods {
-		"duskward" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
+architectury {
+    common(versionProps.getProperty('platforms').split(',') as List)
 }
 
-// The screenshot client for scripts/capture.sh. No published jar includes it.
 sourceSets {
-	capture {
-		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-		compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
-		runtimeClasspath += output + compileClasspath + sourceSets.main.runtimeClasspath
-		runtimeClasspath += sourceSets.client.runtimeClasspath
-	}
-}
-
-loom {
-	mods {
-		"duskward_capture" {
-			sourceSet sourceSets.capture
-		}
-	}
-	runs {
-		captureClient {
-			client()
-			name 'Duskward Capture Client'
-			source sourceSets.capture
-			runDir 'run'
-		}
-	}
-}
-
-tasks.named('check') {
-	dependsOn 'captureClasses'
-}
-
-fabricApi {
-	configureTests {
-		createSourceSet = true
-		modId = "duskward-gametest"
-		enableGameTests = true
-		enableClientGameTests = false
-		eula = true
-	}
+    gametest {
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + compileClasspath + configurations.runtimeClasspath
+    }
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-
-	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+    minecraft "com.mojang:minecraft:${versionProps.minecraft_version}"
+    if (remap) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    }
+    testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:6.1.3'
 }
 
-test {
-	useJUnitPlatform()
+if (versionProps.getProperty('legacy_data') == 'true') {
+    apply from: rootProject.file('gradle/legacy_data.gradle')
 }
 
-tasks.register('runGametest') {
-	dependsOn 'runGameTest'
-}
-
-processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
+if (minecraftVersion == '1.21.11' || minecraftVersion.startsWith('26.')) {
+    apply from: rootProject.file('gradle/modern_data.gradle')
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 17
-	it.options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror']
+    options.release = Integer.parseInt(versionProps.java_version)
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
 }
 
-java {
-	sourceCompatibility = JavaVersion.VERSION_17
-	targetCompatibility = JavaVersion.VERSION_17
+test {
+    useJUnitPlatform()
 }
 
-jar {
-	def projectName = project.name
-	inputs.property "projectName", projectName
-
-	from("LICENSE") {
-		rename { "${it}_$projectName" }
-	}
-}
-
-spotless {
-	java {
-		target 'src/*/java/**/*.java'
-		googleJavaFormat('2.0.0')
-	}
-}
+apply from: rootProject.file('gradle/modern.gradle')

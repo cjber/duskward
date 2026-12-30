@@ -3,39 +3,51 @@ package dev.cjber.duskward.registry;
 import dev.cjber.duskward.Duskward;
 import dev.cjber.duskward.entity.DuskwraithEntity;
 import dev.cjber.duskward.entity.GloamhoundEntity;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.function.BiConsumer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
-// FabricEntityTypeBuilder.build() avoids the vanilla builder's data fixer lookup by entity id.
 public final class ModEntities {
-  public static final EntityType<DuskwraithEntity> DUSKWRAITH =
-      Registry.register(
-          BuiltInRegistries.ENTITY_TYPE,
-          new ResourceLocation(Duskward.MOD_ID, "duskwraith"),
-          FabricEntityTypeBuilder.create(MobCategory.MONSTER, DuskwraithEntity::new)
-              .dimensions(EntityDimensions.scalable(0.6F, 1.95F))
-              .trackRangeChunks(8)
-              .build());
-
-  public static final EntityType<GloamhoundEntity> GLOAMHOUND =
-      Registry.register(
-          BuiltInRegistries.ENTITY_TYPE,
-          new ResourceLocation(Duskward.MOD_ID, "gloamhound"),
-          FabricEntityTypeBuilder.create(MobCategory.MONSTER, GloamhoundEntity::new)
-              .dimensions(EntityDimensions.scalable(0.7F, 0.9F))
-              .trackRangeChunks(8)
-              .build());
+  public static EntityType<DuskwraithEntity> DUSKWRAITH;
+  public static EntityType<GloamhoundEntity> GLOAMHOUND;
 
   private ModEntities() {}
 
-  public static void init() {
-    FabricDefaultAttributeRegistry.register(DUSKWRAITH, DuskwraithEntity.createAttributes());
-    FabricDefaultAttributeRegistry.register(GLOAMHOUND, GloamhoundEntity.createAttributes());
+  public record Monster<T extends Entity>(
+      ResourceLocation id, EntityType.EntityFactory<T> factory, float width, float height) {
+    public EntityType.Builder<T> builder() {
+      return EntityType.Builder.of(factory, MobCategory.MONSTER)
+          .sized(width, height)
+          .clientTrackingRange(8);
+    }
+
+    public EntityType<T> build() {
+      //? if >=1.21.11 {
+      /*return builder().build(net.minecraft.resources.ResourceKey.create(
+          net.minecraft.core.registries.Registries.ENTITY_TYPE, id));
+      *///?} else {
+      return builder().build(id.toString());
+      //?}
+    }
+  }
+
+  @FunctionalInterface
+  public interface Factory {
+    <T extends Entity> EntityType<T> create(Monster<T> monster);
+  }
+
+  public static void register(BiConsumer<ResourceLocation, EntityType<?>> registry) {
+    register(registry, Monster::build);
+  }
+
+  public static void register(BiConsumer<ResourceLocation, EntityType<?>> registry, Factory factory) {
+    var wraith = new Monster<>(Duskward.id("duskwraith"), DuskwraithEntity::new, 0.6F, 1.95F);
+    DUSKWRAITH = factory.create(wraith);
+    registry.accept(wraith.id(), DUSKWRAITH);
+    var hound = new Monster<>(Duskward.id("gloamhound"), GloamhoundEntity::new, 0.7F, 0.9F);
+    GLOAMHOUND = factory.create(hound);
+    registry.accept(hound.id(), GLOAMHOUND);
   }
 }

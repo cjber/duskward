@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "duskward",
+	"version": "${version}",
+	"name": "Duskward",
+	"description": "A dimension that is peaceful by day and grows more dangerous with every consecutive night you stay.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"homepage": "https://github.com/cjber/duskward",
+		"sources": "https://github.com/cjber/duskward",
+		"issues": "https://github.com/cjber/duskward/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/duskward/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.duskward.fabric.DuskwardFabric"
+		],
+		"client": [
+			"dev.cjber.duskward.fabric.DuskwardFabricClient"
+		]
+	},
+	"mixins": [
+		"duskward.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	}
+}

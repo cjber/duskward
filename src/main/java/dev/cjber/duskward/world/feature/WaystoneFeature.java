@@ -1,6 +1,13 @@
 package dev.cjber.duskward.world.feature;
 
+//? if >=26.1 {
+/*import com.mojang.serialization.MapCodec;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+*///?} else {
 import com.mojang.serialization.Codec;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+//?}
 import dev.cjber.duskward.block.DawnLanternBlock;
 import dev.cjber.duskward.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
@@ -10,18 +17,31 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * A ruined Duskslate shrine that exists only in the Duskward: a paved square, broken corner pillars
  * and a lit Dawn Lantern on a stone block, a place to hold a night.
  */
+//? if >=26.1 {
+/*public final class WaystoneFeature implements Feature {
+  private static final MapCodec<WaystoneFeature> CODEC = MapCodec.unit(WaystoneFeature::new);
+
+  @Override
+  public MapCodec<WaystoneFeature> codec() {
+    return CODEC;
+  }
+*///?} else {
 public final class WaystoneFeature extends Feature<NoneFeatureConfiguration> {
+  //?}
   private static final int RADIUS = 2;
   private static final int LANTERN_CHARGE = 12;
   private static final int MAX_FOUNDATION = 6;
 
+  //? if >=26.1 {
+  /*@Override
+  public boolean place(
+      WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+  *///?} else {
   public WaystoneFeature(Codec<NoneFeatureConfiguration> codec) {
     super(codec);
   }
@@ -31,7 +51,8 @@ public final class WaystoneFeature extends Feature<NoneFeatureConfiguration> {
     WorldGenLevel level = context.level();
     BlockPos origin = context.origin();
     RandomSource random = context.random();
-    if (!level.getBlockState(origin.below()).is(ModBlocks.GLOAM_TURF)) {
+    //?}
+    if (level.getBlockState(origin.below()).getBlock() != ModBlocks.GLOAM_TURF) {
       return false;
     }
     // Check every column before clearing a site, so steep slopes stay untouched.

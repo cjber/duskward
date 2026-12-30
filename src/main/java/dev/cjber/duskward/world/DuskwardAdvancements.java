@@ -1,8 +1,6 @@
 package dev.cjber.duskward.world;
 
 import dev.cjber.duskward.Duskward;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Grants the mod's advancements from server-side milestones. */
@@ -17,14 +15,15 @@ public final class DuskwardAdvancements {
   private DuskwardAdvancements() {}
 
   public static void award(ServerPlayer player, String path) {
-    if (player.getServer() == null) {
+    var server = player.level().getServer();
+    if (server == null) {
       return;
     }
-    Advancement advancement =
-        player
-            .getServer()
-            .getAdvancements()
-            .getAdvancement(new ResourceLocation(Duskward.MOD_ID, path));
+    //? if <=1.20.1 {
+    /*var advancement = server.getAdvancements().getAdvancement(Duskward.id(path));
+    *///?} else {
+    var advancement = server.getAdvancements().get(Duskward.id(path));
+    //?}
     if (advancement != null) {
       player.getAdvancements().award(advancement, "done");
     }

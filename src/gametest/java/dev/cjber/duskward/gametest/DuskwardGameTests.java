@@ -1,6 +1,26 @@
 package dev.cjber.duskward.gametest;
 
+import static dev.cjber.duskward.gametest.TestCompat.*;
+//? if >=26.3 {
+/*import static net.minecraft.world.entity.EntityTypes.BLAZE;
+import static net.minecraft.world.entity.EntityTypes.EVOKER;
+import static net.minecraft.world.entity.EntityTypes.PILLAGER;
+import static net.minecraft.world.entity.EntityTypes.SKELETON;
+import static net.minecraft.world.entity.EntityTypes.VILLAGER;
+import static net.minecraft.world.entity.EntityTypes.WITCH;
+import static net.minecraft.world.entity.EntityTypes.ZOMBIE;
+*///?} else {
+import static net.minecraft.world.entity.EntityType.BLAZE;
+import static net.minecraft.world.entity.EntityType.EVOKER;
+import static net.minecraft.world.entity.EntityType.PILLAGER;
+import static net.minecraft.world.entity.EntityType.SKELETON;
+import static net.minecraft.world.entity.EntityType.VILLAGER;
+import static net.minecraft.world.entity.EntityType.WITCH;
+import static net.minecraft.world.entity.EntityType.ZOMBIE;
+//?}
+
 import com.mojang.authlib.GameProfile;
+import dev.cjber.duskward.Duskward;
 import dev.cjber.duskward.block.DawnLanternBlock;
 import dev.cjber.duskward.block.DuskwardPortalBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
@@ -15,6 +35,7 @@ import dev.cjber.duskward.registry.ModItems;
 import dev.cjber.duskward.world.DuskwardAdvancements;
 import dev.cjber.duskward.world.DuskwardDimension;
 import dev.cjber.duskward.world.DuskwardHud;
+import dev.cjber.duskward.world.DuskwardMessages;
 import dev.cjber.duskward.world.DuskwardPortalHelper;
 import dev.cjber.duskward.world.DuskwardSpawner;
 import dev.cjber.duskward.world.DuskwardState;
@@ -24,17 +45,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+//? if <1.21.11 {
 import net.minecraft.network.PacketSendListener;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.Packet;
@@ -46,7 +64,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -57,17 +75,18 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+//? if >=1.21.11 {
+/*import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.npc.villager.Villager;
+*///?} else {
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
+//?}
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BedBlock;
@@ -75,25 +94,39 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
-import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.WallSide;
-import net.minecraft.world.level.chunk.ChunkStatus;
+//? if >=1.21 {
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+//?} else {
+/*import net.minecraft.world.level.chunk.ChunkStatus;
+*///?}
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
+//? if <26.3 {
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.portal.PortalInfo;
-import net.minecraft.world.level.storage.loot.LootTable;
+//?}
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class DuskwardGameTests implements FabricGameTest {
+public final class DuskwardGameTests {
+  public static final String CANCEL_DROPS_TAG = "duskward_test.cancel_drops";
+  public static final String CANCEL_DROPS_LATE_TAG = "duskward_test.cancel_drops_late";
+  public static final String DROPS_CANCELLED_TAG = "duskward_test.drops_cancelled";
+  public static final String BONUS_SEEN_IN_DROPS_TAG = "duskward_test.bonus_seen_in_drops";
+  private static boolean dropCancellationActive;
+
+  public static void enableDropCancellation() {
+    dropCancellationActive = true;
+  }
+
   private static ServerLevel requireDuskward(GameTestHelper helper) {
     ServerLevel duskward = helper.getLevel().getServer().getLevel(DuskwardDimension.LEVEL_KEY);
     if (duskward == null) {
@@ -102,7 +135,6 @@ public class DuskwardGameTests implements FabricGameTest {
     return duskward;
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_recipes")
   public void ingredientsTeachRecipes(GameTestHelper helper) {
     learnRecipes(helper, Items.AMETHYST_SHARD, "duskslate", "night_ember");
     learnRecipes(
@@ -119,17 +151,17 @@ public class DuskwardGameTests implements FabricGameTest {
   }
 
   private static void learnRecipes(GameTestHelper helper, Item ingredient, String... paths) {
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     try {
       for (String path : paths) {
-        if (player.getRecipeBook().contains(new ResourceLocation("duskward", path))) {
+        if (knowsRecipe(player, Duskward.id(path))) {
           helper.fail("Already knew " + path + " before receiving " + ingredient);
         }
       }
       player.getInventory().add(new ItemStack(ingredient));
       player.inventoryMenu.broadcastChanges();
       for (String path : paths) {
-        if (!player.getRecipeBook().contains(new ResourceLocation("duskward", path))) {
+        if (!knowsRecipe(player, Duskward.id(path))) {
           helper.fail("Did not learn " + path + " from " + ingredient);
         }
       }
@@ -138,7 +170,6 @@ public class DuskwardGameTests implements FabricGameTest {
     }
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_dimension")
   public void dimensionExists(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     if (!duskward.dimensionType().hasSkyLight()) {
@@ -147,16 +178,31 @@ public class DuskwardGameTests implements FabricGameTest {
     if (duskward.dimensionType().hasFixedTime()) {
       helper.fail("Duskward has fixed time and cannot cycle day and night");
     }
+    //? if >=1.21.11 {
+    /*if (duskward.dimensionType().skybox()
+        != net.minecraft.world.level.dimension.DimensionType.Skybox.OVERWORLD) {
+      helper.fail("Duskward should have the Overworld sky");
+    }
+    if (!bedRule(duskward, BlockPos.ZERO).canSetSpawn(duskward)) {
+      helper.fail("Duskward beds should set spawn");
+    }
+    if (canStartRaid(duskward, BlockPos.ZERO)) {
+      helper.fail("Duskward should not allow raids");
+    }
+    *///?} else {
     if (!duskward.dimensionType().natural()) {
       helper.fail("Duskward is not natural");
     }
     if (!duskward.dimensionType().bedWorks()) {
       helper.fail("Duskward beds should work");
     }
+    if (duskward.dimensionType().hasRaids()) {
+      helper.fail("Duskward should not allow raids");
+    }
+    //?}
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
   public void portalFrameLights(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     for (int dx = 1; dx <= 4; dx++) {
@@ -208,7 +254,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
   public void portalGoesOutWhenFrameBreaks(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
@@ -244,7 +289,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
   public void portalFillsFrameHoldingTallSeagrass(GameTestHelper helper) {
     BlockPos origin = new BlockPos(2, 2, 5);
     clearPortalTestArea(helper);
@@ -261,7 +305,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_portal")
   public void frameRefusalTellsPlayerWhatItNeeds(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     List<Component> actionBar = new ArrayList<>();
@@ -293,7 +336,7 @@ public class DuskwardGameTests implements FabricGameTest {
       ItemStack ember = new ItemStack(ModItems.NIGHT_EMBER);
       actionBar.clear();
       InteractionResult lit = useEmber(player, ember, litClick);
-      if (lit != InteractionResult.CONSUME) {
+      if (!consumedEmber(lit, ember)) {
         helper.fail("Valid frame use returned " + lit);
       }
       if (!actionBar.isEmpty()) {
@@ -319,8 +362,11 @@ public class DuskwardGameTests implements FabricGameTest {
       BlockPos neighbour = origin.offset(3, 0, 0);
       buildFrame(helper, neighbour, axis, 2, 3, false);
       InteractionResult shared = useEmber(player, ember, portalPos(helper, neighbour, axis, -1, 0));
-      if (shared != InteractionResult.CONSUME || !actionBar.isEmpty()) {
+      if (!consumedEmber(shared, ember) || !actionBar.isEmpty()) {
         helper.fail("Frame beside a lit portal returned " + shared + " and sent " + actionBar);
+      }
+      if (ember.getDamageValue() != 2) {
+        helper.fail("Lighting the second frame left damage at " + ember.getDamageValue());
       }
       assertPortalState(helper, neighbour, axis, true, "Frame beside a lit portal did not light");
       assertPortalState(helper, origin, axis, true, "Lighting a neighbour put out the portal");
@@ -354,6 +400,18 @@ public class DuskwardGameTests implements FabricGameTest {
       clearPortalTestArea(helper);
     }
     helper.succeed();
+  }
+
+  private static boolean consumedEmber(InteractionResult result, ItemStack ember) {
+    //? if >=26.3 {
+    /*// NeoForge returns the item's result directly. Vanilla records the updated stack too.
+    return result instanceof InteractionResult.Success success
+        && success.wasItemInteraction()
+        && success.swingSource() == InteractionResult.CONSUME.swingSource()
+        && (success.heldItemTransformedTo() == null || success.heldItemTransformedTo() == ember);
+    *///?} else {
+    return result == InteractionResult.CONSUME;
+    //?}
   }
 
   private static InteractionResult useEmber(
@@ -469,10 +527,6 @@ public class DuskwardGameTests implements FabricGameTest {
     }
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "duskward_portal",
-      timeoutTicks = 2000)
   public void arrivalPortalGoesOutAndRestores(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
@@ -482,22 +536,29 @@ public class DuskwardGameTests implements FabricGameTest {
     // The pane and the floor are in different chunks, and drops are hidden until theirs has loaded.
     BlockPos pane = surface.offset(1, 1, -2);
     BlockPos floor = surface.offset(2, 0, 2);
-    for (BlockPos pos : List.of(pane, floor)) {
-      duskward.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
-    }
+    withTickingChunks(
+        helper, duskward, List.of(pane, floor), () -> checkArrivalRestores(helper, duskward, surface));
+  }
+
+  private static void withTickingChunks(
+      GameTestHelper helper, ServerLevel level, List<BlockPos> positions, Runnable check) {
+    List<ChunkPos> forced =
+        positions.stream()
+            .map(TestCompat::chunkAt)
+            .distinct()
+            .filter(chunk -> forceTickingChunk(level, chunk))
+            .toList();
     helper
         .startSequence()
         .thenWaitUntil(() ->
             helper.assertTrue(
-                duskward.isPositionEntityTicking(pane) && duskward.isPositionEntityTicking(floor),
-                "Arrival platform is not ticking"))
+                positions.stream().allMatch(level::isPositionEntityTicking),
+                "Waiting for entity ticking at " + positions))
         .thenExecute(() -> {
           try {
-            checkArrivalRestores(helper, duskward, surface);
+            check.run();
           } finally {
-            for (BlockPos pos : List.of(pane, floor)) {
-              duskward.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
-            }
+            forced.forEach(chunk -> forceChunk(level, chunk, false));
           }
         })
         .thenSucceed();
@@ -569,7 +630,6 @@ public class DuskwardGameTests implements FabricGameTest {
     }
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
   public void arrivalPlatformIsBuilt(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     DuskwardState state = DuskwardState.get(helper.getLevel().getServer());
@@ -619,7 +679,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
   public void arrivalColumnFindsDryLand(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     NoiseBasedChunkGenerator generator =
@@ -660,7 +719,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_arrival")
   public void arrivalColumnStaysInsideWorldBorder(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     RandomState randomState = reportedSeedState(duskward);
@@ -700,10 +758,20 @@ public class DuskwardGameTests implements FabricGameTest {
   private static RandomState reportedSeedState(ServerLevel duskward) {
     NoiseBasedChunkGenerator generator =
         (NoiseBasedChunkGenerator) duskward.getChunkSource().getGenerator();
+    //? if >=26.4 {
+    /*return RandomState.createForGenerator(
+        duskward.registryAccess().lookupOrThrow(Registries.NOISE),
+        2173160255171980908L, generator, duskward);
+    *///?} elif >=26.3 {
+    /*return RandomState.create(
+        duskward.registryAccess().lookupOrThrow(Registries.NOISE),
+        2173160255171980908L, generator.generatorSettings().value());
+    *///?} else {
     return RandomState.create(
         generator.generatorSettings().value(),
         duskward.registryAccess().lookupOrThrow(Registries.NOISE),
         2173160255171980908L);
+    //?}
   }
 
   private static boolean isDryAt(
@@ -712,19 +780,18 @@ public class DuskwardGameTests implements FabricGameTest {
       RandomState randomState,
       int x,
       int z) {
-    return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState)
+    return generator.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState)
         >= generator.getSeaLevel();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_sleep")
   public void sleepInDuskwardKeepsSpawnButNotNight(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
-    long originalTime = overworld.getDayTime();
+    long originalTime = DuskwardTracker.dayTime(overworld);
     BlockPos bedFoot = new BlockPos(104, 300, 104);
     BlockPos bedHead = bedFoot.east();
     BlockPos stand = bedFoot.south();
-    ChunkPos chunk = new ChunkPos(bedFoot);
+    ChunkPos chunk = chunkAt(bedFoot);
     boolean forced = forceTickingChunk(duskward, chunk);
     List<Component> actionBar = new ArrayList<>();
     Zombie zombie = null;
@@ -738,28 +805,50 @@ public class DuskwardGameTests implements FabricGameTest {
           duskward.setBlockAndUpdate(bedFoot.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
         }
       }
-      BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+      //? if >=26.3 {
+      /*Block redBed = Blocks.BED.red();
+      *///?} else {
+      Block redBed = Blocks.RED_BED;
+      //?}
+      BlockState bed = redBed.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
       duskward.setBlockAndUpdate(bedFoot, bed.setValue(BedBlock.PART, BedPart.FOOT));
       duskward.setBlockAndUpdate(bedHead, bed.setValue(BedBlock.PART, BedPart.HEAD));
       ServerPlayer player = actionBarPlayer(duskward, actionBar);
-      player.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0.0F, 0.0F);
+      moveTo(player, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0.0F, 0.0F);
       if (player.isCreative()) {
         helper.fail("Sleeper is still in creative mode");
       }
-      overworld.setDayTime(14000);
+      setDayTime(overworld, 14000);
       duskward.updateSkyBrightness();
-      zombie = EntityType.ZOMBIE.create(duskward);
+      zombie = create(ZOMBIE, duskward);
       if (zombie == null) {
         helper.fail("Could not create a Zombie");
       }
       zombie.setNoAi(true);
-      zombie.moveTo(bedFoot.getX() + 0.5, bedFoot.getY(), bedFoot.getZ() - 0.5, 0.0F, 0.0F);
+      moveTo(zombie, bedFoot.getX() + 0.5, bedFoot.getY(), bedFoot.getZ() - 0.5, 0.0F, 0.0F);
       duskward.addFreshEntity(zombie);
-      if (!zombie.isPreventingPlayerRest(player)) {
+      //? if >=1.21.11 {
+      /*boolean preventsRest = zombie.isPreventingPlayerRest(duskward, player);
+      *///?} else {
+      boolean preventsRest = zombie.isPreventingPlayerRest(player);
+      //?}
+      if (!preventsRest) {
         helper.fail("Zombie beside the bed does not prevent rest");
       }
-      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 14000, false);
-      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 1000, true);
+      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 14000, false, true);
+      assertSleepBlocked(helper, duskward, overworld, player, bedFoot, actionBar, 1000, true, true);
+      //? if >=26.4 {
+      /*zombie.discard();
+      zombie = null;
+      // Half a bed breaks when its other half changes type, so clear the old bed first.
+      duskward.setBlockAndUpdate(bedHead, Blocks.AIR.defaultBlockState());
+      BlockState strawBed =
+          Blocks.STRAW_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
+      duskward.setBlockAndUpdate(bedFoot, strawBed.setValue(BedBlock.PART, BedPart.FOOT));
+      duskward.setBlockAndUpdate(bedHead, strawBed.setValue(BedBlock.PART, BedPart.HEAD));
+      assertSleepBlocked(helper, duskward, overworld, player, bedHead, actionBar, 14000, false, false);
+      assertSleepBlocked(helper, duskward, overworld, player, bedHead, actionBar, 1000, true, false);
+      *///?}
     } finally {
       if (zombie != null) {
         zombie.discard();
@@ -768,10 +857,10 @@ public class DuskwardGameTests implements FabricGameTest {
           BlockPos.betweenClosed(bedFoot.offset(-1, -1, -1), bedFoot.offset(2, 2, 2))) {
         duskward.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
       }
-      overworld.setDayTime(originalTime);
+      setDayTime(overworld, originalTime);
       duskward.updateSkyBrightness();
       if (forced) {
-        duskward.setChunkForced(chunk.x, chunk.z, false);
+        forceChunk(duskward, chunk, false);
       }
     }
     helper.succeed();
@@ -782,26 +871,67 @@ public class DuskwardGameTests implements FabricGameTest {
       ServerLevel duskward,
       ServerLevel overworld,
       ServerPlayer player,
-      BlockPos bedFoot,
+      BlockPos bedPos,
       List<Component> actionBar,
       long time,
-      boolean expectDay) {
-    overworld.setDayTime(time);
+      boolean expectDay,
+      boolean expectSpawn) {
+    setDayTime(overworld, time);
     duskward.updateSkyBrightness();
-    if (duskward.isDay() != expectDay) {
-      helper.fail("Duskward isDay was " + duskward.isDay() + " at time " + time);
-    }
+    //? if >=1.21.11 {
+    /*boolean day = duskward.isBrightOutside();
+    player.setRespawnPosition(null, false);
+    *///?} else {
+    boolean day = duskward.isDay();
     player.setRespawnPosition(duskward.dimension(), null, 0.0F, false, false);
+    //?}
+    if (day != expectDay) {
+      helper.fail("Duskward isDay was " + day + " at time " + time);
+    }
     actionBar.clear();
-    var result = player.startSleepInBed(bedFoot);
+    //? if >=26.4 {
+    /*var bed = duskward.getBlockState(bedPos);
+    var bedBlock = (net.minecraft.world.level.block.AbstractBedBlock) bed.getBlock();
+    var result = player.startSleepInBed(bedBlock, bed, bedBlock.getBedRule(duskward, bedPos), bedPos);
+    *///?} elif >=26.3 {
+    /*var bed = duskward.getBlockState(bedPos);
+    var result = player.startSleepInBed(
+        (BedBlock) bed.getBlock(), bed, bedRule(duskward, bedPos), bedPos);
+    *///?} else {
+    var result = player.startSleepInBed(bedPos);
+    //?}
+    if (player.isSleeping()) {
+      player.stopSleepInBed(true, false);
+      helper.fail("Player slept in the Duskward at time " + time);
+    }
+    //? if >=1.21.11 {
+    /*var problem = result.left().orElse(null);
+    if (problem == null
+        || problem.message() == null
+        || !(problem.message().getContents() instanceof TranslatableContents contents)
+        || !contents.getKey().equals("message.duskward.no_sleep")) {
+      helper.fail(
+          "Sleeping in the Duskward at time " + time + " returned " + result
+              + " instead of message.duskward.no_sleep");
+    }
+    var respawn = player.getRespawnConfig();
+    if (expectSpawn) {
+      boolean correctSpawn = respawn != null
+          && duskward.dimension().equals(respawn.respawnData().dimension())
+          && bedPos.equals(respawn.respawnData().pos());
+      if (!correctSpawn) {
+        helper.fail("Sleeping in the Duskward at time " + time + " did not set the respawn point");
+      }
+    } else if (respawn != null) {
+      helper.fail("Sleeping in a straw bed at time " + time + " should not set the respawn point");
+    }
+    *///?} else {
     if (result.left().orElse(null) != Player.BedSleepingProblem.OTHER_PROBLEM) {
       helper.fail("Sleeping in the Duskward at time " + time + " returned " + result);
     }
-    if (player.isSleeping()) {
-      helper.fail("Player slept in the Duskward at time " + time);
-    }
-    if (!duskward.dimension().equals(player.getRespawnDimension())
-        || !bedFoot.equals(player.getRespawnPosition())) {
+    boolean correctSpawn = duskward.dimension().equals(player.getRespawnDimension())
+        && bedPos.equals(player.getRespawnPosition());
+    if (!correctSpawn) {
       helper.fail("Sleeping in the Duskward at time " + time + " did not set the respawn point");
     }
     if (actionBar.size() != 1
@@ -810,6 +940,7 @@ public class DuskwardGameTests implements FabricGameTest {
       helper.fail(
           "Sleeping in the Duskward at time " + time + " did not send the no-sleep message");
     }
+    //?}
   }
 
   private static ServerPlayer actionBarPlayer(ServerLevel level, List<Component> actionBar) {
@@ -819,22 +950,36 @@ public class DuskwardGameTests implements FabricGameTest {
     worldData.setGameType(GameType.ADVENTURE);
     ServerPlayer player;
     try {
-      player =
-          new ServerPlayer(
-              level.getServer(), level, new GameProfile(UUID.randomUUID(), "action_bar"));
+      var profile = new GameProfile(UUID.randomUUID(), "action_bar");
+      //? if >=1.21 {
+      player = new ServerPlayer(level.getServer(), level, profile,
+          net.minecraft.server.level.ClientInformation.createDefault());
+      //?} else {
+      /*player = new ServerPlayer(level.getServer(), level, profile);
+      *///?}
     } finally {
       worldData.setGameType(originalWorldMode);
     }
     player.connection =
         new ServerGamePacketListenerImpl(
-            level.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
+            level.getServer(), new Connection(PacketFlow.SERVERBOUND), player
+            //? if >=1.21 {
+            , net.minecraft.server.network.CommonListenerCookie.createInitial(player.getGameProfile(), false)
+            //?}
+            ) {
           @Override
           public void send(Packet<?> packet) {
             recordActionBar(packet, actionBar);
           }
 
           @Override
-          public void send(Packet<?> packet, PacketSendListener listener) {
+          public void send(Packet<?> packet,
+              //? if >=1.21.11 {
+              /*io.netty.channel.ChannelFutureListener listener
+              *///?} else {
+              PacketSendListener listener
+              //?}
+              ) {
             recordActionBar(packet, actionBar);
           }
         };
@@ -848,18 +993,17 @@ public class DuskwardGameTests implements FabricGameTest {
     }
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_simultaneous_arrival")
   public void simultaneousArrivalPlacesPlayersApart(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
     helper.setBlock(2, 1, 2, Blocks.STONE);
     helper.setBlock(3, 1, 2, Blocks.STONE);
-    ServerPlayer first = helper.makeMockServerPlayerInLevel();
-    ServerPlayer second = helper.makeMockServerPlayerInLevel();
+    ServerPlayer first = serverPlayer(helper);
+    ServerPlayer second = serverPlayer(helper);
     BlockPos firstStand = helper.absolutePos(new BlockPos(2, 2, 2));
     BlockPos secondStand = helper.absolutePos(new BlockPos(3, 2, 2));
-    first.moveTo(firstStand.getX() + 0.5, firstStand.getY(), firstStand.getZ() + 0.5);
-    second.moveTo(secondStand.getX() + 0.5, secondStand.getY(), secondStand.getZ() + 0.5);
+    moveTo(first, Vec3.atBottomCenterOf(firstStand));
+    moveTo(second, Vec3.atBottomCenterOf(secondStand));
     BlockPos surface = DuskwardPortalHelper.ensureArrival(overworld.getServer());
     if (surface == null) {
       helper.fail("Arrival platform was not built");
@@ -882,14 +1026,13 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_return_landing")
   public void returnLandingFindsSupportedFloor(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
     helper.setBlock(2, 1, 2, Blocks.STONE);
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     BlockPos stand = helper.absolutePos(new BlockPos(2, 2, 2));
-    player.moveTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+    moveTo(player, Vec3.atBottomCenterOf(stand));
     DuskwardConfig config = new DuskwardConfig();
     DuskwardPortalHelper.sendThroughPortal(player, overworld, config);
     if (player.level() != duskward) {
@@ -944,18 +1087,38 @@ public class DuskwardGameTests implements FabricGameTest {
     }
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_spawner")
   public void spawnerScalesAndDawnClears(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
-    DuskwardConfig config = new DuskwardConfig();
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     BlockPos spawnPos = surface.offset(-1, 1, 0);
-    helper.getLevel().setDayTime(14000);
+    ChunkPos chunk = chunkAt(spawnPos);
+    forceTickingChunk(duskward, chunk);
+    // Fabric reports a mob as loaded only once its chunk is.
+    helper
+        .startSequence()
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                duskward.isPositionEntityTicking(spawnPos), "Spawn chunk is not ticking"))
+        .thenExecute(() -> {
+          try {
+            assertSpawnsScaleAndClear(helper, duskward, surface);
+          } finally {
+            forceChunk(duskward, chunk, false);
+          }
+        })
+        .thenSucceed();
+  }
+
+  private static void assertSpawnsScaleAndClear(
+      GameTestHelper helper, ServerLevel duskward, BlockPos surface) {
+    DuskwardConfig config = new DuskwardConfig();
+    BlockPos spawnPos = surface.offset(-1, 1, 0);
+    setDayTime(helper.getLevel(), 14000);
     Mob night1 =
-        DuskwardSpawner.spawnMobAt(duskward, MobKind.ZOMBIE, spawnPos, 1, config, duskward.random);
+        DuskwardSpawner.spawnMobAt(duskward, MobKind.ZOMBIE, spawnPos, 1, config, duskward.getRandom());
     Mob night6 =
         DuskwardSpawner.spawnMobAt(
-            duskward, MobKind.ZOMBIE, surface.offset(-2, 1, 0), 6, config, duskward.random);
+            duskward, MobKind.ZOMBIE, surface.offset(-2, 1, 0), 6, config, duskward.getRandom());
     if (night1 == null || night6 == null) {
       helper.fail("Could not spawn test zombies");
     }
@@ -970,43 +1133,41 @@ public class DuskwardGameTests implements FabricGameTest {
     if (night6.getAttributeValue(Attributes.ATTACK_DAMAGE) <= 3.0) {
       helper.fail("Night 6 zombie damage did not scale");
     }
-    if (!night1.getTags().contains(DuskwardSpawner.MOB_TAG)
-        || !night6.getTags().contains(DuskwardSpawner.MOB_TAG)) {
+    if (!tags(night1).contains(DuskwardSpawner.MOB_TAG)
+        || !tags(night6).contains(DuskwardSpawner.MOB_TAG)) {
       helper.fail("Spawned mobs were not tagged");
     }
-    Zombie clearTarget = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE, 1, 3, 1);
+    Zombie clearTarget = helper.spawn(ZOMBIE, 1, 3, 1);
     clearTarget.addTag(DuskwardSpawner.MOB_TAG);
     DuskwardSpawner.clearAll(helper.getLevel());
     if (!clearTarget.isRemoved()) {
       helper.fail("clearAll did not discard a tagged mob");
     }
     Mob nightLoad =
-        net.minecraft.world.entity.EntityType.ZOMBIE.spawn(
-            duskward, spawnPos, net.minecraft.world.entity.MobSpawnType.EVENT);
+        ZOMBIE.spawn(
+            duskward, spawnPos,
+            //? if >=1.21.11 {
+            /*net.minecraft.world.entity.EntitySpawnReason.EVENT
+            *///?} else {
+            net.minecraft.world.entity.MobSpawnType.EVENT
+            //?}
+            );
     if (nightLoad == null) {
       helper.fail("Could not spawn night load zombie");
     }
-    net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD
-        .invoker()
-        .onLoad(nightLoad, duskward);
-    if (!nightLoad.getTags().contains(DuskwardSpawner.MOB_TAG)) {
+    if (!tags(nightLoad).contains(DuskwardSpawner.MOB_TAG)) {
       helper.fail("Hostile loaded at night was not tagged for dawn cleanup");
     }
-    helper.getLevel().setDayTime(1000);
+    setDayTime(helper.getLevel(), 1000);
     Mob dayMob =
-        DuskwardSpawner.spawnMobAt(duskward, MobKind.ZOMBIE, spawnPos, 1, config, duskward.random);
+        DuskwardSpawner.spawnMobAt(duskward, MobKind.ZOMBIE, spawnPos, 1, config, duskward.getRandom());
     if (dayMob == null) {
       helper.fail("Could not spawn day zombie");
     }
-    net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD
-        .invoker()
-        .onLoad(dayMob, duskward);
     if (dayMob.isRemoved()) {
       helper.fail("Hostile mob was removed by the entity load callback instead of the day tick");
     }
-    net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_WORLD_TICK
-        .invoker()
-        .onStartTick(duskward);
+    DuskwardTracker.discardPendingMobs(duskward);
     if (!dayMob.isRemoved()) {
       helper.fail("Hostile mob survived in the Duskward during the day");
     }
@@ -1014,15 +1175,13 @@ public class DuskwardGameTests implements FabricGameTest {
     night6.discard();
     nightLoad.discard();
     dayMob.discard();
-    helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_cave")
   public void waveSpawnsUnderTheRoof(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     BlockPos center = helper.absolutePos(new BlockPos(3, 2, 3));
-    player.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+    moveTo(player, Vec3.atBottomCenterOf(center));
     for (int x = 0; x <= 6; x++) {
       for (int z = 0; z <= 6; z++) {
         helper.setBlock(x, 1, z, ModBlocks.DUSKSLATE);
@@ -1061,15 +1220,15 @@ public class DuskwardGameTests implements FabricGameTest {
     }
     helper.setBlock(3, 5, 3, Blocks.AIR);
     assertWaveHeight(helper, player, config, center.getY() + 4);
+    level.getServer().getPlayerList().remove(player);
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_wave_limits")
   public void wavesKeepToTheirNearbyLimits(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     BlockPos center = helper.absolutePos(new BlockPos(3, 2, 3));
-    player.moveTo(center.getX() + 0.5, center.getY(), center.getZ() + 0.5);
+    moveTo(player, Vec3.atBottomCenterOf(center));
     for (int x = 0; x <= 6; x++) {
       for (int z = 0; z <= 6; z++) {
         helper.setBlock(x, 1, z, ModBlocks.DUSKSLATE);
@@ -1111,23 +1270,24 @@ public class DuskwardGameTests implements FabricGameTest {
       }
     } finally {
       taggedMobs(level, player).forEach(Mob::discard);
+      level.getServer().getPlayerList().remove(player);
     }
     helper.succeed();
   }
 
-  private static final Set<net.minecraft.world.entity.EntityType<?>> RANGED_MOBS =
+  private static final Set<EntityType<?>> RANGED_MOBS =
       Set.of(
-          net.minecraft.world.entity.EntityType.SKELETON,
-          net.minecraft.world.entity.EntityType.WITCH,
-          net.minecraft.world.entity.EntityType.BLAZE,
-          net.minecraft.world.entity.EntityType.PILLAGER,
-          net.minecraft.world.entity.EntityType.EVOKER);
+          SKELETON,
+          WITCH,
+          BLAZE,
+          PILLAGER,
+          EVOKER);
 
   private static List<Mob> taggedMobs(ServerLevel level, ServerPlayer player) {
     return level.getEntitiesOfClass(
         Mob.class,
         player.getBoundingBox().inflate(6),
-        mob -> mob.getTags().contains(DuskwardSpawner.MOB_TAG));
+        mob -> tags(mob).contains(DuskwardSpawner.MOB_TAG));
   }
 
   private static void assertWaveHeight(
@@ -1145,18 +1305,17 @@ public class DuskwardGameTests implements FabricGameTest {
     }
     wave.forEach(Mob::discard);
     if (spawned != 2 || inside != 2) {
-      helper.fail("Expected both enemies at " + expectedY + ", found " + inside);
+      helper.fail("Expected both enemies at " + expectedY + ", spawned " + spawned + ", found " + inside + " at that height");
     }
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_streak")
   public void streakTracksNightsAndLeavingResets(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     Vec3 target = new Vec3(surface.getX() + 0.5, surface.getY() + 1.0, surface.getZ() + 0.5);
     Entity moved =
-        FabricDimensions.teleport(player, duskward, new PortalInfo(target, Vec3.ZERO, 0.0F, 0.0F));
+        DuskwardPortalHelper.teleport(player, duskward, target, 0.0F, 0.0F);
     if (moved == null || moved.level() != duskward) {
       helper.fail("Mock player could not enter the Duskward");
     }
@@ -1164,49 +1323,99 @@ public class DuskwardGameTests implements FabricGameTest {
     state.resetNights(player.getUUID());
 
     ServerLevel overworld = helper.getLevel();
-    overworld.setDayTime(1000);
+    setDayTime(overworld, 1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
-    overworld.setDayTime(14000);
+    setDayTime(overworld, 14000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("Streak changed during the night");
     }
-    overworld.setDayTime(22700);
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        overworld,
+        "duskward",
+        0,
+        DuskwardMessages.status(true, true, 0, 0));
+    setDayTime(overworld, 22700);
     player.setGameMode(GameType.SURVIVAL);
     Mob hostile =
         DuskwardSpawner.spawnMobAt(
-            duskward, MobKind.ZOMBIE, surface.above(), 1, new DuskwardConfig(), duskward.random);
+            duskward, MobKind.ZOMBIE, surface.above(), 1, new DuskwardConfig(), duskward.getRandom());
     if (hostile == null) {
       helper.fail("Could not spawn a hostile for the hunt");
       return;
     }
-    hostile.hurt(duskward.damageSources().playerAttack(player), 2.0F);
-    hostile.hurt(duskward.damageSources().fall(), 1000.0F);
+    // The Forge and NeoForge test mods cancel this mob's drops. The kill still counts.
+    hostile.addTag(CANCEL_DROPS_TAG);
+    hurt(duskward, hostile, duskward.damageSources().playerAttack(player), 2.0F);
+    hurt(duskward, hostile, duskward.damageSources().fall(), 1000.0F);
     DuskwardTracker.tickDuskwardLevel(duskward);
-    if (state.encounterTime(overworld.getDayTime()) != 22900) {
+    if (state.encounterTime(DuskwardTracker.dayTime(overworld)) != 22900) {
       helper.fail("Expected exactly 200 ticks for the indirect kill");
     }
-    overworld.setDayTime(22960);
+    setDayTime(overworld, 22960);
     DuskwardTracker.tickDuskwardLevel(duskward);
-    if (overworld.getDayTime() != 22960 || DuskwardTracker.isEncounterNight(duskward)) {
+    if (DuskwardTracker.dayTime(overworld) != 22960 || DuskwardTracker.isEncounterNight(duskward)) {
       helper.fail("The kill should finish only the Duskward encounter");
     }
-    overworld.setDayTime(1000);
+    // Overworld time is still night, while the Duskward encounter already ended. Running /duskward
+    // from another dimension must still report the player's Duskward day state.
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        overworld,
+        "duskward",
+        1,
+        DuskwardMessages.status(true, false, 1, 1));
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        overworld,
+        "duskward status",
+        1,
+        DuskwardMessages.status(true, false, 1, 1));
+    setDayTime(overworld, 1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (state.getNights(player.getUUID()) != 1) {
       helper.fail("Survived night did not raise streak: " + state.getNights(player.getUUID()));
     }
-    var commands = overworld.getServer().getCommands();
-    var source = player.createCommandSourceStack();
-    if (commands.performPrefixedCommand(source, "duskward") != 1
-        || commands.performPrefixedCommand(source, "duskward status") != 1) {
-      helper.fail("Both status commands should return one survived night");
-    }
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        duskward,
+        "duskward",
+        1,
+        DuskwardMessages.status(true, false, 1, 1));
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        duskward,
+        "duskward status",
+        1,
+        DuskwardMessages.status(true, false, 1, 1));
     DuskwardTracker.tickServer(helper.getLevel().getServer());
     if (state.getNights(player.getUUID()) != 1) {
       helper.fail("Streak reset while still in the Duskward");
     }
+    //? if >=1.21.11 {
+    /*// This player never used a portal in, so the way out is the world spawn, which can be in any dimension.
+    var worldSpawn = overworld.getRespawnData();
+    overworld.setRespawnData(net.minecraft.world.level.storage.LevelData.RespawnData.of(
+        net.minecraft.world.level.Level.NETHER, new BlockPos(5000, 64, 5000), 0.0F, 0.0F));
+    *///?}
     DuskwardPortalHelper.sendThroughPortal(player, duskward, new DuskwardConfig());
+    //? if >=1.21.11 {
+    /*overworld.setRespawnData(worldSpawn);
+    if (player.getX() > 1000) {
+      helper.fail("Return used the Nether's spawn position in the Overworld");
+    }
+    *///?}
     if (player.level().dimension().equals(DuskwardDimension.LEVEL_KEY)) {
       helper.fail("Player did not leave the Duskward");
     }
@@ -1216,16 +1425,24 @@ public class DuskwardGameTests implements FabricGameTest {
     if (state.getBest(player.getUUID()) != 1) {
       helper.fail("Best streak was lost when the streak reset: " + state.getBest(player.getUUID()));
     }
-    overworld.setDayTime(1000);
+    assertStatus(
+        helper,
+        overworld,
+        player,
+        duskward,
+        "duskward",
+        0,
+        DuskwardMessages.status(false, false, 0, 1));
+    setDayTime(overworld, 1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
-    overworld.setDayTime(14000);
+    setDayTime(overworld, 14000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     Entity reentered =
-        FabricDimensions.teleport(player, duskward, new PortalInfo(target, Vec3.ZERO, 0.0F, 0.0F));
+        DuskwardPortalHelper.teleport(player, duskward, target, 0.0F, 0.0F);
     if (reentered == null || reentered.level() != duskward) {
       helper.fail("Mock player could not re-enter the Duskward");
     }
-    overworld.setDayTime(1000);
+    setDayTime(overworld, 1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (state.getNights(player.getUUID()) != 0) {
       helper.fail("A late entrant was credited with surviving the night");
@@ -1234,28 +1451,11 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "duskward_spectator",
-      timeoutTicks = 2000)
   public void spectatorForfeitsNightWithoutLosingStreak(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos floor = new BlockPos(8, 179, 8);
-    var chunk = new net.minecraft.world.level.ChunkPos(floor);
-    boolean forced = forceTickingChunk(duskward, chunk);
-    helper
-        .startSequence()
-        .thenWaitUntil(() ->
-            helper.assertTrue(
-                duskward.isPositionEntityTicking(floor), "Wave platform is not ticking"))
-        .thenExecute(() -> {
-          try {
-            checkSpectatorWaves(helper, duskward, floor);
-          } finally {
-            if (forced) duskward.setChunkForced(chunk.x, chunk.z, false);
-          }
-        })
-        .thenSucceed();
+    withTickingChunks(
+        helper, duskward, List.of(floor), () -> checkSpectatorWaves(helper, duskward, floor));
   }
 
   private static void checkSpectatorWaves(
@@ -1266,7 +1466,7 @@ public class DuskwardGameTests implements FabricGameTest {
     int originalSpawnMinRadius = config.spawnMinRadius;
     int originalSpawnMaxRadius = config.spawnMaxRadius;
     int waveTicks = Escalation.spawnIntervalTicks(1, config);
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     Iterable<BlockPos> platform =
         BlockPos.betweenClosed(floor.offset(-3, 0, -3), floor.offset(3, 0, 3));
     try {
@@ -1275,17 +1475,16 @@ public class DuskwardGameTests implements FabricGameTest {
       platform.forEach(pos -> duskward.setBlock(pos, Blocks.STONE.defaultBlockState(), 3));
       Vec3 target = Vec3.atBottomCenterOf(floor.above());
       Entity moved =
-          FabricDimensions.teleport(
-              player, duskward, new PortalInfo(target, Vec3.ZERO, 0.0F, 0.0F));
+          DuskwardPortalHelper.teleport(player, duskward, target, 0.0F, 0.0F);
       if (moved == null || moved.level() != duskward) {
         helper.fail("Mock player could not enter the Duskward");
       }
       state.resetNights(player.getUUID());
       state.removeParticipant(player.getUUID());
-      overworld.setDayTime(1000);
+      setDayTime(overworld, 1000);
       DuskwardTracker.tickDuskwardLevel(duskward);
       setMode(helper, player, GameType.SPECTATOR);
-      overworld.setDayTime(14000);
+      setDayTime(overworld, 14000);
       tickWave(duskward, waveTicks);
       if (state.isParticipant(player.getUUID()) || DuskwardHud.hasBar(player.getUUID())) {
         helper.fail("Spectator joined the night");
@@ -1293,13 +1492,13 @@ public class DuskwardGameTests implements FabricGameTest {
       if (DuskwardSpawner.countNearby(duskward, player, config.spawnCapRadius) != 0) {
         helper.fail("Spectator night spawned nearby enemies");
       }
-      overworld.setDayTime(1000);
+      setDayTime(overworld, 1000);
       DuskwardTracker.tickDuskwardLevel(duskward);
       if (state.isParticipant(player.getUUID()) || state.getNights(player.getUUID()) != 0) {
         helper.fail("Spectator earned credit for the night");
       }
       setMode(helper, player, GameType.SURVIVAL);
-      overworld.setDayTime(14000);
+      setDayTime(overworld, 14000);
       tickWave(duskward, waveTicks);
       if (!state.isParticipant(player.getUUID()) || !DuskwardHud.hasBar(player.getUUID())) {
         helper.fail("Survivor did not join the night with a boss bar");
@@ -1307,12 +1506,12 @@ public class DuskwardGameTests implements FabricGameTest {
       if (DuskwardSpawner.countNearby(duskward, player, config.spawnCapRadius) <= 0) {
         helper.fail("Survivor night did not spawn nearby enemies");
       }
-      overworld.setDayTime(1000);
+      setDayTime(overworld, 1000);
       DuskwardTracker.tickDuskwardLevel(duskward);
       if (state.isParticipant(player.getUUID()) || state.getNights(player.getUUID()) != 1) {
         helper.fail("Surviving a full night did not earn one night");
       }
-      overworld.setDayTime(14000);
+      setDayTime(overworld, 14000);
       DuskwardTracker.tickDuskwardLevel(duskward);
       if (!state.isParticipant(player.getUUID())) {
         helper.fail("Survivor did not join the following night");
@@ -1325,7 +1524,7 @@ public class DuskwardGameTests implements FabricGameTest {
         helper.fail("Switching to Spectator kept the night or lost the streak");
       }
       setMode(helper, player, GameType.SURVIVAL);
-      overworld.setDayTime(1000);
+      setDayTime(overworld, 1000);
       DuskwardTracker.tickDuskwardLevel(duskward);
       if (state.getNights(player.getUUID()) != 1 || state.getBest(player.getUUID()) != 1) {
         helper.fail("Spectator night changed the streak: " + state.getNights(player.getUUID()));
@@ -1350,20 +1549,19 @@ public class DuskwardGameTests implements FabricGameTest {
 
   private static void setMode(GameTestHelper helper, ServerPlayer player, GameType mode) {
     player.setGameMode(mode);
-    // The mock player overrides isSpectator() to always return false.
+    // Some versions of the mock player always return false from isSpectator().
     if (player.gameMode.getGameModeForPlayer() != mode) {
       helper.fail("Mock player did not switch to " + mode);
     }
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_disconnect")
   public void disconnectRemovesParticipantAndKeepsCompletedNights(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
     DuskwardState state = DuskwardState.get(overworld.getServer());
 
-    ServerPlayer disconnected = helper.makeMockServerPlayerInLevel();
-    ServerPlayer guest = helper.makeMockServerPlayerInLevel();
+    ServerPlayer disconnected = serverPlayer(helper);
+    ServerPlayer guest = serverPlayer(helper);
     for (ServerPlayer player : List.of(disconnected, guest)) {
       DuskwardPortalHelper.sendThroughPortal(player, overworld, new DuskwardConfig());
       if (player.level() != duskward) {
@@ -1393,7 +1591,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_blocks")
   public void duskslateBuildingSetCraftsAndRegisters(GameTestHelper helper) {
     Map<String, Item> expectedItems =
         Map.of(
@@ -1401,15 +1598,22 @@ public class DuskwardGameTests implements FabricGameTest {
             "duskslate_stairs", ModItems.DUSKSLATE_STAIRS,
             "duskslate_slab", ModItems.DUSKSLATE_SLAB,
             "duskslate_wall", ModItems.DUSKSLATE_WALL);
+    var registries = helper.getLevel().registryAccess();
+    //? if >=1.21.11 {
+    /*var blocks = registries.lookupOrThrow(Registries.BLOCK);
+    var items = registries.lookupOrThrow(Registries.ITEM);
+    *///?} else {
+    var blocks = registries.registryOrThrow(Registries.BLOCK);
+    var items = registries.registryOrThrow(Registries.ITEM);
+    //?}
     for (Map.Entry<String, Item> entry : expectedItems.entrySet()) {
-      ResourceLocation id = new ResourceLocation("duskward", entry.getKey());
-      if (!BuiltInRegistries.BLOCK.containsKey(id)
-          || !BuiltInRegistries.ITEM.containsKey(id)
-          || BuiltInRegistries.ITEM.get(id) != entry.getValue()) {
+      ResourceLocation id = Duskward.id(entry.getKey());
+      if (!blocks.containsKey(id)
+          || !items.containsKey(id)
+          || !id.equals(items.getKey(entry.getValue()))) {
         helper.fail("Missing registered block or item for " + id);
       }
     }
-    RecipeManager recipes = helper.getLevel().getRecipeManager();
     Map<String, Item> expectedRecipes =
         Map.of(
             "duskslate_stairs", ModItems.DUSKSLATE_STAIRS,
@@ -1419,19 +1623,17 @@ public class DuskwardGameTests implements FabricGameTest {
             "duskslate_slab_from_duskslate_stonecutting", ModItems.DUSKSLATE_SLAB,
             "duskslate_wall_from_duskslate_stonecutting", ModItems.DUSKSLATE_WALL);
     for (Map.Entry<String, Item> entry : expectedRecipes.entrySet()) {
-      ResourceLocation id = new ResourceLocation("duskward", entry.getKey());
-      Recipe<?> recipe =
-          recipes.byKey(id).orElseThrow(() -> new AssertionError("Missing recipe " + id));
-      ItemStack result = recipe.getResultItem(helper.getLevel().registryAccess());
+      ResourceLocation id = Duskward.id(entry.getKey());
+      ItemStack result = recipeResult(helper.getLevel(), id);
       if (!result.is(entry.getValue()) || result.getCount() < 1) {
         helper.fail("Recipe " + id + " has wrong result " + result);
       }
     }
     if (!ModBlocks.DUSKSLATE_SLAB.defaultBlockState().is(BlockTags.SLABS)
         || !ModBlocks.DUSKSLATE_STAIRS.defaultBlockState().is(BlockTags.STAIRS)
-        || !ModItems.DUSKSLATE_SLAB.getDefaultInstance().is(ItemTags.SLABS)
-        || !ModItems.DUSKSLATE_STAIRS.getDefaultInstance().is(ItemTags.STAIRS)
-        || !ModItems.DUSKSLATE_WALL.getDefaultInstance().is(ItemTags.WALLS)) {
+        || !ModItems.DUSKSLATE_SLAB.getDefaultInstance().is(TagKey.create(Registries.ITEM, Duskward.id("minecraft", "slabs")))
+        || !ModItems.DUSKSLATE_STAIRS.getDefaultInstance().is(TagKey.create(Registries.ITEM, Duskward.id("minecraft", "stairs")))
+        || !ModItems.DUSKSLATE_WALL.getDefaultInstance().is(TagKey.create(Registries.ITEM, Duskward.id("minecraft", "walls")))) {
       helper.fail("Duskslate building blocks or items are missing their vanilla tags");
     }
     ServerLevel level = helper.getLevel();
@@ -1441,93 +1643,224 @@ public class DuskwardGameTests implements FabricGameTest {
     level.setBlockAndUpdate(right, ModBlocks.DUSKSLATE_WALL.defaultBlockState());
     level.setBlockAndUpdate(middle, ModBlocks.DUSKSLATE_WALL.defaultBlockState());
     level.setBlockAndUpdate(left, Blocks.COBBLESTONE_WALL.defaultBlockState());
-    if (level.getBlockState(middle).getValue(WallBlock.WEST_WALL) == WallSide.NONE
-        || level.getBlockState(right).getValue(WallBlock.WEST_WALL) == WallSide.NONE) {
+    if (level.getBlockState(middle).getValue(BlockStateProperties.WEST_WALL) == WallSide.NONE
+        || level.getBlockState(right).getValue(BlockStateProperties.WEST_WALL) == WallSide.NONE) {
       helper.fail("Duskslate walls did not connect to adjacent walls");
     }
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_late_mobs")
+  private static void assertStatus(
+      GameTestHelper helper,
+      ServerLevel overworld,
+      ServerPlayer player,
+      ServerLevel commandLevel,
+      String command,
+      int expectedResult,
+      Component expectedMessage) {
+    List<Component> messages = new ArrayList<>();
+    int result = statusResult(overworld, player, commandLevel, command, messages);
+    if (result != expectedResult) {
+      helper.fail(command + " returned " + result + " instead of " + expectedResult);
+    }
+    if (!List.of(expectedMessage).equals(messages)) {
+      helper.fail(command + " sent " + messages + " instead of " + expectedMessage);
+    }
+  }
+
   public void lateMobsSpawnAndBonusLootDrops(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
-    DuskwardConfig config = new DuskwardConfig();
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
-    MobKind[] lateKinds = {MobKind.PHANTOM, MobKind.PILLAGER, MobKind.EVOKER};
-    for (int i = 0; i < lateKinds.length; i++) {
-      Mob mob =
-          DuskwardSpawner.spawnMobAt(
-              duskward, lateKinds[i], surface.offset(-1 + i, 1, 1), 11, config, duskward.random);
-      if (mob == null) {
-        helper.fail("Could not spawn late-night mob " + lateKinds[i]);
+    withTickingChunks(
+        helper,
+        duskward,
+        List.of(surface.offset(-1, 1, 1), surface.offset(0, 1, 1), surface.offset(1, 1, 1)),
+        () -> checkLateMobsAndLoot(helper, duskward, surface));
+  }
+
+  private static void checkLateMobsAndLoot(
+      GameTestHelper helper, ServerLevel duskward, BlockPos surface) {
+    ServerLevel overworld = helper.getLevel();
+    DuskwardState state = DuskwardState.get(overworld.getServer());
+    DuskwardConfig active = DuskwardConfig.active();
+    double originalBaseDrop = active.bonusDropBaseChance;
+    double originalMaxDrop = active.bonusDropMaxChance;
+    int originalKillTicks = active.killProgressTicks;
+    long originalTime = DuskwardTracker.dayTime(overworld);
+    BlockPos dropPos = surface.offset(0, 1, 1);
+    AABB dropBox = new AABB(dropPos).inflate(3.0);
+    ServerPlayer player = serverPlayer(helper);
+    try {
+      setDayTime(overworld, 1000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      setDayTime(overworld, 14000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+
+      DuskwardConfig config = new DuskwardConfig();
+      MobKind[] lateKinds = {MobKind.PHANTOM, MobKind.PILLAGER, MobKind.EVOKER};
+      for (int i = 0; i < lateKinds.length; i++) {
+        Mob mob =
+            DuskwardSpawner.spawnMobAt(
+                duskward,
+                lateKinds[i],
+                surface.offset(-1 + i, 1, 1),
+                11,
+                config,
+                duskward.getRandom());
+        if (mob == null) {
+          helper.fail("Could not spawn late-night mob " + lateKinds[i]);
+        }
+        if (!tags(mob).contains(DuskwardSpawner.MOB_TAG)
+            || !tags(mob).contains(DuskwardSpawner.nightTag(11))
+            || DuskwardSpawner.storedNight(mob) != 11) {
+          helper.fail("Spawned " + lateKinds[i] + " is missing its mob or night tag");
+        }
+        mob.discard();
       }
-      if (!mob.getTags().contains(DuskwardSpawner.MOB_TAG)
-          || !mob.getTags().contains(DuskwardSpawner.nightTag(11))
-          || DuskwardSpawner.storedNight(mob) != 11) {
-        helper.fail("Spawned " + lateKinds[i] + " is missing its mob or night tag");
+
+      Entity moved =
+          DuskwardPortalHelper.teleport(
+              player, duskward, Vec3.atBottomCenterOf(surface.above()), 0.0F, 0.0F);
+      if (moved == null || moved.level() != duskward) {
+        helper.fail("Mock player could not enter the Duskward for bonus loot test");
       }
-      mob.discard();
+      player.setGameMode(GameType.SURVIVAL);
+      active.bonusDropBaseChance = 1.0;
+      active.bonusDropMaxChance = 1.0;
+      active.killProgressTicks = 200;
+
+      // Normal kill: awards kill credit and drops the guaranteed bonus shard.
+      assertKillLoot(
+          helper, duskward, overworld, state, player, dropPos, dropBox, null, true, false);
+      if (dropCancellationActive) {
+        // Early cancellation: keeps kill credit without spawning a bonus shard.
+        assertKillLoot(
+            helper,
+            duskward,
+            overworld,
+            state,
+            player,
+            dropPos,
+            dropBox,
+            CANCEL_DROPS_TAG,
+            false,
+            false);
+        // Late cancellation: proves the bonus shard goes through the event's drop collection.
+        assertKillLoot(
+            helper,
+            duskward,
+            overworld,
+            state,
+            player,
+            dropPos,
+            dropBox,
+            CANCEL_DROPS_LATE_TAG,
+            false,
+            true);
+      }
+    } finally {
+      duskward.getEntitiesOfClass(ItemEntity.class, dropBox).forEach(Entity::discard);
+      active.bonusDropBaseChance = originalBaseDrop;
+      active.bonusDropMaxChance = originalMaxDrop;
+      active.killProgressTicks = originalKillTicks;
+      setDayTime(overworld, 1000);
+      DuskwardTracker.tickDuskwardLevel(duskward);
+      setDayTime(overworld, originalTime);
+      player.setGameMode(GameType.SPECTATOR);
+      DuskwardTracker.tickServer(overworld.getServer());
+      overworld.getServer().getPlayerList().remove(player);
     }
+  }
+
+  private static void assertKillLoot(
+      GameTestHelper helper,
+      ServerLevel duskward,
+      ServerLevel overworld,
+      DuskwardState state,
+      ServerPlayer player,
+      BlockPos dropPos,
+      AABB dropBox,
+      String cancelTag,
+      boolean expectShard,
+      boolean expectShardInEventDrops) {
+    duskward.getEntitiesOfClass(ItemEntity.class, dropBox).forEach(Entity::discard);
     Mob dropSource =
         DuskwardSpawner.spawnMobAt(
-            duskward, MobKind.ZOMBIE, surface.offset(0, 1, 1), 5, config, duskward.random);
+            duskward, MobKind.ZOMBIE, dropPos, 5, new DuskwardConfig(), duskward.getRandom());
     if (dropSource == null) {
       helper.fail("Could not spawn bonus loot test zombie");
     }
-    DuskwardSpawner.dropBonusLoot(duskward, dropSource);
+    if (cancelTag != null) {
+      dropSource.addTag(cancelTag);
+    }
+    long before = state.encounterTime(DuskwardTracker.dayTime(overworld));
+    hurt(duskward, dropSource, duskward.damageSources().playerAttack(player), 2.0F);
+    hurt(duskward, dropSource, duskward.damageSources().fall(), 1000.0F);
+    if (dropSource.isAlive()) {
+      helper.fail("Bonus loot test zombie did not die");
+    }
+    long after = state.encounterTime(DuskwardTracker.dayTime(overworld));
+    if (after != before + 200) {
+      helper.fail(
+          "Kill credit changed encounter time from " + before + " to " + after
+              + " for tag " + cancelTag);
+    }
+    if (cancelTag != null && !tags(dropSource).contains(DROPS_CANCELLED_TAG)) {
+      helper.fail("Drop canceller did not run for " + cancelTag);
+    }
+    if (expectShardInEventDrops && !tags(dropSource).contains(BONUS_SEEN_IN_DROPS_TAG)) {
+      helper.fail("Bonus shard was not added to the event drop collection for " + cancelTag);
+    }
     List<ItemEntity> drops =
         duskward.getEntitiesOfClass(
-            ItemEntity.class,
-            dropSource.getBoundingBox().inflate(1.5),
-            item -> item.getItem().is(Items.AMETHYST_SHARD));
-    if (drops.isEmpty()) {
-      helper.fail("Bonus loot did not drop an amethyst shard");
+            ItemEntity.class, dropBox, item -> item.getItem().is(Items.AMETHYST_SHARD));
+    int expectedCount = expectShard ? 1 : 0;
+    if (drops.size() != expectedCount) {
+      helper.fail(
+          "Expected " + expectedCount + " amethyst shard(s) for tag " + cancelTag
+              + ", found " + drops.size());
     }
-    for (ItemEntity drop : drops) {
-      drop.discard();
-    }
+    duskward.getEntitiesOfClass(ItemEntity.class, dropBox).forEach(Entity::discard);
     dropSource.discard();
-    helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_bossbar")
   public void nightBossBarTracksNightAndClears(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     Vec3 target = new Vec3(surface.getX() + 0.5, surface.getY() + 1.0, surface.getZ() + 0.5);
     Entity moved =
-        FabricDimensions.teleport(player, duskward, new PortalInfo(target, Vec3.ZERO, 0.0F, 0.0F));
+        DuskwardPortalHelper.teleport(player, duskward, target, 0.0F, 0.0F);
     if (moved == null || moved.level() != duskward) {
       helper.fail("Mock player could not enter the Duskward");
     }
-    overworld.setDayTime(1000);
+    setDayTime(overworld, 1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (DuskwardHud.hasBar(player.getUUID())) {
       helper.fail("Boss bar appeared during the day");
     }
-    overworld.setDayTime(14000);
+    setDayTime(overworld, 14000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (!DuskwardHud.hasBar(player.getUUID())) {
       helper.fail("Boss bar did not appear at night");
     }
-    overworld.setDayTime(1000);
+    setDayTime(overworld, 1000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     if (DuskwardHud.hasBar(player.getUUID())) {
       helper.fail("Boss bar stayed after dawn");
     }
-    overworld.setDayTime(14000);
+    setDayTime(overworld, 14000);
     DuskwardTracker.tickDuskwardLevel(duskward);
     DuskwardPortalHelper.sendThroughPortal(player, duskward, new DuskwardConfig());
     DuskwardTracker.tickServer(helper.getLevel().getServer());
     if (DuskwardHud.hasBar(player.getUUID())) {
       helper.fail("Boss bar stayed after leaving the Duskward");
     }
+    overworld.getServer().getPlayerList().remove(player);
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_advancements")
   public void advancementsLoadAndAwardWithStreaks(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
@@ -1541,16 +1874,11 @@ public class DuskwardGameTests implements FabricGameTest {
       "keep_the_dark_out"
     };
     for (String path : paths) {
-      if (helper
-              .getLevel()
-              .getServer()
-              .getAdvancements()
-              .getAdvancement(new ResourceLocation("duskward", path))
-          == null) {
+      if (advancement(helper, path) == null) {
         helper.fail("Missing advancement duskward:" + path);
       }
     }
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     DuskwardState state = DuskwardState.get(helper.getLevel().getServer());
     state.resetNights(player.getUUID());
     state.removeParticipant(player.getUUID());
@@ -1559,7 +1887,7 @@ public class DuskwardGameTests implements FabricGameTest {
     DuskwardAdvancements.award(player, DuskwardAdvancements.LIGHT_THE_WAY);
     assertDone(helper, player, DuskwardAdvancements.LIGHT_THE_WAY);
     state.startNight(List.of(player.getUUID()));
-    overworld.setDayTime(1000);
+    setDayTime(overworld, 1000);
     DuskwardTracker.handleDawn(duskward, state);
     if (state.getNights(player.getUUID()) != 1) {
       helper.fail("Dawn did not credit the first night");
@@ -1587,11 +1915,10 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_death")
   public void deathOnDawnTickDoesNotAwardAnotherNight(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     DuskwardState state = DuskwardState.get(overworld.getServer());
     try {
       DuskwardPortalHelper.sendThroughPortal(player, overworld, new DuskwardConfig());
@@ -1616,10 +1943,9 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_lantern")
   public void minedDawnLanternKeepsItsCharge(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    Player player = helper.makeMockPlayer();
+    Player player = survivalPlayer(helper);
     int[] charges = {Lantern.MAX_CHARGE, 7, 0};
     for (int i = 0; i < charges.length; i++) {
       int charge = charges[i];
@@ -1640,19 +1966,17 @@ public class DuskwardGameTests implements FabricGameTest {
       ItemStack lantern = drops.get(0);
       Component expectedCharge =
           Component.translatable("tooltip.duskward.lantern_charge", charge, Lantern.MAX_CHARGE);
-      if (!lantern.getTooltipLines(player, TooltipFlag.Default.NORMAL).contains(expectedCharge)) {
+      if (!tooltip(lantern, player).contains(expectedCharge)) {
         helper.fail("The mined lantern tooltip should show " + charge + " charges");
       }
       ItemStack numeric = new ItemStack(ModItems.DAWN_LANTERN);
-      numeric
-          .getOrCreateTagElement(BlockItem.BLOCK_STATE_TAG)
-          .putInt(DawnLanternBlock.CHARGE.getName(), charge);
-      if (!numeric.getTooltipLines(player, TooltipFlag.Default.NORMAL).contains(expectedCharge)) {
+      setCharge(numeric, charge);
+      if (!tooltip(numeric, player).contains(expectedCharge)) {
         helper.fail("Numeric block state should show " + charge + " charges too");
       }
       if (charge == 0
-          && !ItemStack.isSameItemSameTags(lantern, new ItemStack(ModItems.DAWN_LANTERN))) {
-        helper.fail("A spent lantern should stack with a new one, got " + lantern.getTag());
+          && !sameStack(lantern, new ItemStack(ModItems.DAWN_LANTERN))) {
+        helper.fail("A spent lantern should stack with a new one, got " + lantern);
       }
       placeOn(player, lantern, floor);
       BlockState moved = level.getBlockState(to);
@@ -1662,14 +1986,11 @@ public class DuskwardGameTests implements FabricGameTest {
       if (charge > 0 && !level.getBlockTicks().hasScheduledTick(to, ModBlocks.DAWN_LANTERN)) {
         helper.fail("A moved lantern does not burn its charge");
       }
+      level.setBlock(to, Blocks.AIR.defaultBlockState(), 3);
     }
     helper.succeed();
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "duskward_lantern_burn",
-      timeoutTicks = 1400)
   public void movingADawnLanternDoesNotDelayItsBurn(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     int period = DuskwardConfig.active().lanternTicksPerCharge;
@@ -1685,9 +2006,9 @@ public class DuskwardGameTests implements FabricGameTest {
       burn += period;
     }
     int untilBurn = (int) (burn - now);
-    long dayTime = level.getDayTime();
-    level.setDayTime(6000);
-    Player player = helper.makeMockPlayer();
+    long dayTime = DuskwardTracker.dayTime(level);
+    setDayTime(level, 6000);
+    Player player = survivalPlayer(helper);
     helper.runAfterDelay(
         untilBurn - 20,
         () -> {
@@ -1702,13 +2023,14 @@ public class DuskwardGameTests implements FabricGameTest {
                   .get(0);
           level.setBlock(first, Blocks.AIR.defaultBlockState(), 3);
           placeOn(player, lantern, floor);
-          level.setDayTime(15000);
+          setDayTime(level, 15000);
         });
     helper.runAfterDelay(
         untilBurn + 5,
         () -> {
           BlockState moved = level.getBlockState(floor.above());
-          level.setDayTime(dayTime);
+          level.setBlock(floor.above(), Blocks.AIR.defaultBlockState(), 3);
+          setDayTime(level, dayTime);
           if (!moved.is(ModBlocks.DAWN_LANTERN) || moved.getValue(DawnLanternBlock.CHARGE) != 4) {
             helper.fail("A lantern moved just before it was due to burn kept its charge: " + moved);
           }
@@ -1725,7 +2047,6 @@ public class DuskwardGameTests implements FabricGameTest {
             new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false)));
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_lantern")
   public void dawnLanternChargesDrainsAndWards(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos lantern = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -1735,11 +2056,16 @@ public class DuskwardGameTests implements FabricGameTest {
     if (DawnLanternBlock.isWarded(level, near, 12)) {
       helper.fail("An uncharged lantern warded its surroundings");
     }
-    Player player = helper.makeMockPlayer();
+    Player player = survivalPlayer(helper);
     player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DUSK_ESSENCE, 3));
     BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(lantern), Direction.UP, lantern, false);
     for (int use = 0; use < 2; use++) {
-      level.getBlockState(lantern).use(level, player, InteractionHand.MAIN_HAND, hit);
+      //? if >=1.21 {
+      level.getBlockState(lantern).useItemOn(
+          player.getMainHandItem(), level, player, InteractionHand.MAIN_HAND, hit);
+      //?} else {
+      /*level.getBlockState(lantern).use(level, player, InteractionHand.MAIN_HAND, hit);
+      *///?}
     }
     int charge = level.getBlockState(lantern).getValue(DawnLanternBlock.CHARGE);
     if (charge != Lantern.MAX_CHARGE) {
@@ -1751,16 +2077,16 @@ public class DuskwardGameTests implements FabricGameTest {
     if (!DawnLanternBlock.isWarded(level, near, 12) || DawnLanternBlock.isWarded(level, far, 12)) {
       helper.fail("The ward does not match the lantern radius");
     }
-    if (level.getBlockState(lantern).getLightEmission() == 0) {
+    if (level.getLightEmission(lantern) == 0) {
       helper.fail("A charged lantern gives no light");
     }
-    long time = level.getDayTime();
-    level.setDayTime(6000);
-    level.getBlockState(lantern).tick(level, lantern, level.random);
+    long time = DuskwardTracker.dayTime(level);
+    setDayTime(level, 6000);
+    level.getBlockState(lantern).tick(level, lantern, level.getRandom());
     if (level.getBlockState(lantern).getValue(DawnLanternBlock.CHARGE) != Lantern.MAX_CHARGE) {
       helper.fail("The lantern drained in daylight");
     }
-    level.setDayTime(time);
+    setDayTime(level, time);
     level.setBlock(lantern, ModBlocks.DAWN_LANTERN.defaultBlockState(), 3);
     if (DawnLanternBlock.isWarded(level, near, 12)) {
       helper.fail("A spent lantern still wards");
@@ -1768,7 +2094,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_waystone")
   public void waystoneBuildsFloorAndLightsLantern(GameTestHelper helper) {
     ServerLevel server = helper.getLevel();
     // A live ServerLevel would call onPlace and mask missing worldgen ticks.
@@ -1777,10 +2102,19 @@ public class DuskwardGameTests implements FabricGameTest {
             new ChunkPos(0, 0),
             UpgradeData.EMPTY,
             server,
+            //? if >=1.21.11 {
+            /*server.palettedContainerFactory(),
+            *///?} else {
             server.registryAccess().registryOrThrow(Registries.BIOME),
+            //?}
             null);
-    chunk.setStatus(ChunkStatus.CARVERS);
+    //? if >=1.21 {
+    chunk.setPersistedStatus(ChunkStatus.FEATURES.getParent());
+    WorldGenRegion level = worldGenRegion(server, chunk);
+    //?} else {
+    /*chunk.setStatus(ChunkStatus.CARVERS);
     WorldGenRegion level = new WorldGenRegion(server, List.of(chunk), ChunkStatus.FEATURES, 0);
+    *///?}
     BlockPos origin = new BlockPos(8, 64, 8);
     for (int dx = -2; dx <= 2; dx++) {
       for (int dz = -2; dz <= 2; dz++) {
@@ -1794,10 +2128,12 @@ public class DuskwardGameTests implements FabricGameTest {
     level.setBlock(corner.below(), Blocks.AIR.defaultBlockState(), 3);
     level.setBlock(corner.below(2), Blocks.STONE.defaultBlockState(), 3);
     if (!ModFeatures.WAYSTONE.place(
+        //? if <26.3 {
         NoneFeatureConfiguration.INSTANCE,
+        //?}
         level,
         server.getChunkSource().getGenerator(),
-        server.random,
+        server.getRandom(),
         origin)) {
       helper.fail("Waystone did not place on a supported site");
     }
@@ -1824,7 +2160,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_wraith")
   public void duskwraithSpawnsBlindsAndDropsEssence(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     DuskwardConfig config = new DuskwardConfig();
@@ -1835,32 +2170,25 @@ public class DuskwardGameTests implements FabricGameTest {
     }
     Mob wraith =
         DuskwardSpawner.spawnMobAt(
-            duskward, MobKind.DUSKWRAITH, surface.offset(0, 1, 1), 4, config, duskward.random);
+            duskward, MobKind.DUSKWRAITH, surface.offset(0, 1, 1), 4, config, duskward.getRandom());
     if (!(wraith instanceof DuskwraithEntity)
-        || !wraith.getTags().contains(DuskwardSpawner.MOB_TAG)) {
+        || !tags(wraith).contains(DuskwardSpawner.MOB_TAG)) {
       helper.fail("Could not spawn a tagged Duskwraith");
     }
-    Villager victim = EntityType.VILLAGER.create(duskward);
-    victim.moveTo(Vec3.atBottomCenterOf(surface.offset(1, 1, 1)));
+    Villager victim = create(VILLAGER, duskward);
+    moveTo(victim, Vec3.atBottomCenterOf(surface.offset(1, 1, 1)));
     duskward.addFreshEntity(victim);
-    wraith.doHurtTarget(victim);
+    attack(duskward, wraith, victim);
     if (!victim.hasEffect(MobEffects.DARKNESS)) {
       helper.fail("A Duskwraith hit did not apply Darkness");
     }
-    ResourceLocation table = wraith.getLootTable();
-    if (duskward.getServer().getLootData().getLootTable(table) == LootTable.EMPTY) {
+    if (!hasLoot(duskward, wraith)) {
       helper.fail("The Duskwraith has no loot table");
     }
     if (!ModEntities.DUSKWRAITH.getDescriptionId().equals("entity.duskward.duskwraith")) {
       helper.fail("Unexpected entity key " + ModEntities.DUSKWRAITH.getDescriptionId());
     }
-    ResourceLocation recipe = new ResourceLocation("duskward", "dawn_lantern");
-    ItemStack result =
-        duskward
-            .getRecipeManager()
-            .byKey(recipe)
-            .orElseThrow(() -> new AssertionError("Missing recipe " + recipe))
-            .getResultItem(duskward.registryAccess());
+    ItemStack result = recipeResult(duskward, Duskward.id("dawn_lantern"));
     if (!result.is(ModItems.DAWN_LANTERN)) {
       helper.fail("The Dawn Lantern recipe makes " + result);
     }
@@ -1869,14 +2197,13 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_wraith_ward")
   public void chargedDawnLanternWardsNewDarkness(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     DuskwardConfig config = new DuskwardConfig();
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     Mob wraith =
         DuskwardSpawner.spawnMobAt(
-            duskward, MobKind.DUSKWRAITH, surface.offset(0, 1, 1), 4, config, duskward.random);
+            duskward, MobKind.DUSKWRAITH, surface.offset(0, 1, 1), 4, config, duskward.getRandom());
     if (!(wraith instanceof DuskwraithEntity)) {
       helper.fail("Could not spawn a Duskwraith for the ward test");
       return;
@@ -1895,11 +2222,11 @@ public class DuskwardGameTests implements FabricGameTest {
         false,
         "A charged Dawn Lantern did not ward off new Darkness");
 
-    Villager alreadyBlind = EntityType.VILLAGER.create(duskward);
-    alreadyBlind.moveTo(Vec3.atBottomCenterOf(victimPos));
+    Villager alreadyBlind = create(VILLAGER, duskward);
+    moveTo(alreadyBlind, Vec3.atBottomCenterOf(victimPos));
     duskward.addFreshEntity(alreadyBlind);
     alreadyBlind.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60));
-    wraith.doHurtTarget(alreadyBlind);
+    attack(duskward, wraith, alreadyBlind);
     MobEffectInstance existing = alreadyBlind.getEffect(MobEffects.DARKNESS);
     if (existing == null || existing.getDuration() != 60) {
       helper.fail("A warded hit changed Darkness the player already had");
@@ -1946,21 +2273,17 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "duskward_wraith_walls",
-      timeoutTicks = 2000)
   public void duskwraithPassesThroughWalls(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
     BlockPos cell = new BlockPos(88, 300, 88);
-    ChunkPos chunk = new ChunkPos(cell);
-    long originalTime = overworld.getDayTime();
+    ChunkPos chunk = chunkAt(cell);
+    long originalTime = DuskwardTracker.dayTime(overworld);
     forceTickingChunk(duskward, chunk);
-    overworld.setDayTime(14000);
+    setDayTime(overworld, 14000);
     fillWraithCell(duskward, cell, Blocks.STONE.defaultBlockState());
-    Villager victim = EntityType.VILLAGER.create(duskward);
-    victim.moveTo(Vec3.atBottomCenterOf(cell));
+    Villager victim = create(VILLAGER, duskward);
+    moveTo(victim, Vec3.atBottomCenterOf(cell));
     victim.setNoAi(true);
     duskward.addFreshEntity(victim);
     Mob wraith = spawnWraith(duskward, cell.offset(6, 0, 0));
@@ -1978,32 +2301,31 @@ public class DuskwardGameTests implements FabricGameTest {
           victim.discard();
           wraith.discard();
           fillWraithCell(duskward, cell, Blocks.AIR.defaultBlockState());
-          overworld.setDayTime(originalTime);
-          duskward.setChunkForced(chunk.x, chunk.z, false);
+          setDayTime(overworld, originalTime);
+          forceChunk(duskward, chunk, false);
         })
         .thenSucceed();
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "duskward_wraith_prey",
-      timeoutTicks = 2000)
   public void duskwraithKeepsToItsPrey(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
     BlockPos cell = new BlockPos(88, 300, 88);
-    ChunkPos chunk = new ChunkPos(cell);
+    BlockPos floor = cell.offset(6, -1, 0);
+    ChunkPos chunk = chunkAt(cell);
     DuskwardConfig config = DuskwardConfig.active();
     int originalIdle = config.idleWraithTicks;
     int originalInterval = config.baseSpawnIntervalTicks;
-    long originalTime = overworld.getDayTime();
+    long originalTime = DuskwardTracker.dayTime(overworld);
     config.idleWraithTicks = 0;
     config.baseSpawnIntervalTicks = 24000;
     forceTickingChunk(duskward, chunk);
-    overworld.setDayTime(14000);
+    setDayTime(overworld, 14000);
     fillWraithCell(duskward, cell, Blocks.STONE.defaultBlockState());
-    ServerPlayer hider = helper.makeMockServerPlayerInLevel();
-    ServerPlayer hunter = helper.makeMockServerPlayerInLevel();
+    // Without prey a Duskwraith falls, and could drop out of range before it looks for the player.
+    duskward.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+    ServerPlayer hider = serverPlayer(helper);
+    ServerPlayer hunter = serverPlayer(helper);
     List<Mob> wraiths = new ArrayList<>();
     helper
         .startSequence()
@@ -2012,11 +2334,14 @@ public class DuskwardGameTests implements FabricGameTest {
                 duskward.isPositionEntityTicking(cell), "Duskwraith chunk is not ticking"))
         .thenExecute(() -> {
           placeSurvivor(hider, duskward, cell);
-          wraiths.add(spawnWraith(duskward, cell.offset(6, 0, 0)));
+          wraiths.add(spawnWraith(duskward, floor.above()));
         })
         .thenWaitUntil(() ->
             helper.assertTrue(
-                wraiths.get(0).getTarget() == hider, "Duskwraith did not sense the sealed player"))
+                wraiths.get(0).getTarget() == hider,
+                "Duskwraith did not sense the sealed player. Wraith at " + wraiths.get(0).position()
+                    + ", target " + wraiths.get(0).getTarget() + ", player at " + hider.position()
+                    + ", attackable " + wraiths.get(0).canAttack(hider)))
         .thenExecute(() -> {
           placeSurvivor(hunter, duskward, cell.offset(6, 0, 4));
           Mob sent = spawnWraith(duskward, cell.offset(6, 0, 2));
@@ -2031,8 +2356,7 @@ public class DuskwardGameTests implements FabricGameTest {
                     wraith.getTarget() == hider, "Duskwraith left its prey for a nearer player");
               }
               hunter.setGameMode(GameType.SPECTATOR);
-              FabricDimensions.teleport(
-                  hider, overworld, new PortalInfo(Vec3.atCenterOf(cell), Vec3.ZERO, 0.0F, 0.0F));
+              DuskwardPortalHelper.teleport(hider, overworld, Vec3.atCenterOf(cell), 0.0F, 0.0F);
             })
         .thenExecuteAfter(
             5,
@@ -2043,10 +2367,11 @@ public class DuskwardGameTests implements FabricGameTest {
                 wraith.discard();
               }
               fillWraithCell(duskward, cell, Blocks.AIR.defaultBlockState());
+              duskward.setBlockAndUpdate(floor, Blocks.AIR.defaultBlockState());
               config.idleWraithTicks = originalIdle;
               config.baseSpawnIntervalTicks = originalInterval;
-              overworld.setDayTime(originalTime);
-              duskward.setChunkForced(chunk.x, chunk.z, false);
+              setDayTime(overworld, originalTime);
+              forceChunk(duskward, chunk, false);
               overworld.getServer().getPlayerList().remove(hider);
               overworld.getServer().getPlayerList().remove(hunter);
             })
@@ -2055,21 +2380,26 @@ public class DuskwardGameTests implements FabricGameTest {
 
   private static Mob spawnWraith(ServerLevel level, BlockPos pos) {
     return DuskwardSpawner.spawnMobAt(
-        level, MobKind.DUSKWRAITH, pos, 1, new DuskwardConfig(), level.random);
+        level, MobKind.DUSKWRAITH, pos, 1, new DuskwardConfig(), level.getRandom());
   }
 
   /** Puts a survival player at the position who cannot be killed before the test ends. */
   private static void placeSurvivor(ServerPlayer player, ServerLevel level, BlockPos pos) {
-    FabricDimensions.teleport(
-        player, level, new PortalInfo(Vec3.atBottomCenterOf(pos), Vec3.ZERO, 0.0F, 0.0F));
+    DuskwardPortalHelper.teleport(player, level, Vec3.atBottomCenterOf(pos), 0.0F, 0.0F);
     player.setGameMode(GameType.SURVIVAL);
-    player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 24000, 4));
+    player.addEffect(new MobEffectInstance(
+        //? if >=1.21.11 {
+        /*MobEffects.RESISTANCE,
+        *///?} else {
+        MobEffects.DAMAGE_RESISTANCE,
+        //?}
+        24000, 4));
   }
 
   /** Ticks outrun world generation here, so the neighbours a ticking chunk needs load up front. */
   private static boolean forceTickingChunk(ServerLevel level, ChunkPos chunk) {
-    ChunkPos.rangeClosed(chunk, 2).forEach(pos -> level.getChunk(pos.x, pos.z));
-    return level.setChunkForced(chunk.x, chunk.z, true);
+    ChunkPos.rangeClosed(chunk, 2).forEach(pos -> level.getChunk(pos.getWorldPosition()));
+    return forceChunk(level, chunk, true);
   }
 
   /** Surrounds a two-block-high space with the given block on every side. */
@@ -2080,28 +2410,21 @@ public class DuskwardGameTests implements FabricGameTest {
     }
   }
 
-  @GameTest(
-      template = FabricGameTest.EMPTY_STRUCTURE,
-      batch = "duskward_idle_wraith",
-      timeoutTicks = 2000)
   public void idlePlayerIsFoundByDuskwraith(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
-    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    ServerPlayer player = serverPlayer(helper);
     DuskwardConfig config = DuskwardConfig.active();
     int originalIdle = config.idleWraithTicks;
     int originalKill = config.killProgressTicks;
     int originalInterval = config.baseSpawnIntervalTicks;
     int originalRadius = config.spawnMaxRadius;
-    long originalTime = overworld.getDayTime();
+    long originalTime = DuskwardTracker.dayTime(overworld);
     BlockPos surface = DuskwardPortalHelper.ensureArrival(overworld.getServer());
-    ChunkPos chunk = new ChunkPos(surface);
+    ChunkPos chunk = chunkAt(surface);
     forceTickingChunk(duskward, chunk);
-    overworld.setDayTime(1000);
-    FabricDimensions.teleport(
-        player,
-        duskward,
-        new PortalInfo(Vec3.atBottomCenterOf(surface.above()), Vec3.ZERO, 0.0F, 0.0F));
+    setDayTime(overworld, 1000);
+    DuskwardPortalHelper.teleport(player, duskward, Vec3.atBottomCenterOf(surface.above()), 0.0F, 0.0F);
     helper
         .startSequence()
         .thenWaitUntil(() ->
@@ -2116,25 +2439,25 @@ public class DuskwardGameTests implements FabricGameTest {
             // Only the arrival chunk is ticking, and the platform sits on its corner.
             config.spawnMaxRadius = 0;
             DuskwardTracker.tickDuskwardLevel(duskward);
-            overworld.setDayTime(14000);
+            setDayTime(overworld, 14000);
             assertWraithsAfter(helper, duskward, player, 19, 0);
             assertWraithsAfter(helper, duskward, player, 1, 1);
             assertWraithsAfter(helper, duskward, player, 19, 1);
             assertWraithsAfter(helper, duskward, player, 1, 3);
             DuskwardState state = DuskwardState.get(overworld.getServer());
-            long before = state.encounterTime(overworld.getDayTime());
+            long before = state.encounterTime(DuskwardTracker.dayTime(overworld));
             config.killProgressTicks = 200;
             killIdleWraith(helper, duskward, player);
             config.killProgressTicks = 0;
             helper.assertTrue(
-                state.encounterTime(overworld.getDayTime()) == before,
+                state.encounterTime(DuskwardTracker.dayTime(overworld)) == before,
                 "Killing a Duskwraith sent for an idle player shortened the night");
             assertWraithsAfter(helper, duskward, player, 19, 2);
             assertWraithsAfter(helper, duskward, player, 1, 5);
             Mob hostile =
                 DuskwardSpawner.spawnMobAt(
-                    duskward, MobKind.ZOMBIE, surface.offset(1, 1, 1), 1, config, duskward.random);
-            hostile.hurt(duskward.damageSources().playerAttack(player), 1000.0F);
+                    duskward, MobKind.ZOMBIE, surface.offset(1, 1, 1), 1, config, duskward.getRandom());
+            hurt(duskward, hostile, duskward.damageSources().playerAttack(player), 1000.0F);
             assertWraithsAfter(helper, duskward, player, 19, 5);
             assertWraithsAfter(helper, duskward, player, 1, 6);
             config.idleWraithTicks = 0;
@@ -2145,8 +2468,8 @@ public class DuskwardGameTests implements FabricGameTest {
             config.killProgressTicks = originalKill;
             config.baseSpawnIntervalTicks = originalInterval;
             config.spawnMaxRadius = originalRadius;
-            overworld.setDayTime(originalTime);
-            duskward.setChunkForced(chunk.x, chunk.z, false);
+            setDayTime(overworld, originalTime);
+            forceChunk(duskward, chunk, false);
             player.setGameMode(GameType.SPECTATOR);
             DuskwardTracker.tickServer(overworld.getServer());
             overworld.getServer().getPlayerList().remove(player);
@@ -2167,10 +2490,10 @@ public class DuskwardGameTests implements FabricGameTest {
       return;
     }
     DuskwraithEntity wraith = wraiths.get(0);
-    if (!wraith.getTags().contains(DuskwardSpawner.IDLE_WRAITH_TAG)) {
+    if (!tags(wraith).contains(DuskwardSpawner.IDLE_WRAITH_TAG)) {
       helper.fail("A Duskwraith sent for an idle player is missing its tag");
     }
-    wraith.hurt(level.damageSources().playerAttack(player), 1000.0F);
+    hurt(level, wraith, level.damageSources().playerAttack(player), 1000.0F);
     wraith.discard();
   }
 
@@ -2188,7 +2511,9 @@ public class DuskwardGameTests implements FabricGameTest {
             .size();
     helper.assertTrue(
         found == expected,
-        "Expected " + expected + " Duskwraiths hunting the idle player, found " + found);
+        "Expected " + expected + " Duskwraiths hunting the idle player, found " + found
+            + " at " + player.position() + " on " + level.getDifficulty()
+            + " at time " + DuskwardTracker.dayTime(level));
   }
 
   private static void assertHitDarkness(
@@ -2198,10 +2523,10 @@ public class DuskwardGameTests implements FabricGameTest {
       BlockPos pos,
       boolean expected,
       String message) {
-    Villager victim = EntityType.VILLAGER.create(level);
-    victim.moveTo(Vec3.atBottomCenterOf(pos));
+    Villager victim = create(VILLAGER, level);
+    moveTo(victim, Vec3.atBottomCenterOf(pos));
     level.addFreshEntity(victim);
-    attacker.doHurtTarget(victim);
+    attack(level, attacker, victim);
     boolean blinded = victim.hasEffect(MobEffects.DARKNESS);
     victim.discard();
     if (blinded != expected) {
@@ -2209,25 +2534,29 @@ public class DuskwardGameTests implements FabricGameTest {
     }
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_gloamhound")
   public void gloamhoundSlowsAndDropsLoot(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     DuskwardConfig config = new DuskwardConfig();
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
     Mob hound =
         DuskwardSpawner.spawnMobAt(
-            duskward, MobKind.GLOAMHOUND, surface.offset(0, 1, 1), 2, config, duskward.random);
+            duskward, MobKind.GLOAMHOUND, surface.offset(0, 1, 1), 2, config, duskward.getRandom());
     if (!(hound instanceof dev.cjber.duskward.entity.GloamhoundEntity)) {
       helper.fail("Could not spawn a Gloamhound");
     }
-    Villager victim = EntityType.VILLAGER.create(duskward);
-    victim.moveTo(Vec3.atBottomCenterOf(surface.offset(1, 1, 1)));
+    Villager victim = create(VILLAGER, duskward);
+    moveTo(victim, Vec3.atBottomCenterOf(surface.offset(1, 1, 1)));
     duskward.addFreshEntity(victim);
-    hound.doHurtTarget(victim);
-    if (!victim.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+    attack(duskward, hound, victim);
+    //? if >=1.21.11 {
+    /*var slowness = MobEffects.SLOWNESS;
+    *///?} else {
+    var slowness = MobEffects.MOVEMENT_SLOWDOWN;
+    //?}
+    if (!victim.hasEffect(slowness)) {
       helper.fail("A Gloamhound bite did not slow its target");
     }
-    if (duskward.getServer().getLootData().getLootTable(hound.getLootTable()) == LootTable.EMPTY) {
+    if (!hasLoot(duskward, hound)) {
       helper.fail("The Gloamhound has no loot table");
     }
     victim.discard();
@@ -2235,7 +2564,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_look")
   public void dimensionHasItsOwnSurface(GameTestHelper helper) {
     ServerLevel duskward = requireDuskward(helper);
     BlockPos surface = DuskwardPortalHelper.ensureArrival(helper.getLevel().getServer());
@@ -2244,16 +2572,12 @@ public class DuskwardGameTests implements FabricGameTest {
     for (int dx = 16; dx <= 48; dx += 8) {
       BlockPos probe = surface.offset(dx, 0, dx);
       duskward.getChunk(probe);
-      top =
-          duskward
-              .getHeightmapPos(
-                  net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, probe)
-              .below();
+      top = duskward.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, probe).below();
       BlockState state = duskward.getBlockState(top);
       if (state.is(Blocks.GRASS_BLOCK)) {
         helper.fail("The dimension surface is vanilla grass at " + top);
       }
-      for (int y = top.getY(); y >= duskward.getMinBuildHeight(); y--) {
+      for (int y = top.getY(); y >= minHeight(duskward); y--) {
         if (duskward.getBlockState(top.atY(y)).is(Blocks.DIRT)) {
           helper.fail("Vanilla dirt in the Gloam at " + top.atY(y));
         }
@@ -2273,7 +2597,6 @@ public class DuskwardGameTests implements FabricGameTest {
     helper.succeed();
   }
 
-  @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, batch = "duskward_look")
   public void duskbloomGrowsOnlyOnTurf(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     helper.setBlock(1, 1, 1, ModBlocks.GLOAM_TURF);
@@ -2293,12 +2616,7 @@ public class DuskwardGameTests implements FabricGameTest {
   }
 
   private static void assertDone(GameTestHelper helper, ServerPlayer player, String path) {
-    Advancement advancement =
-        helper
-            .getLevel()
-            .getServer()
-            .getAdvancements()
-            .getAdvancement(new ResourceLocation("duskward", path));
+    var advancement = advancement(helper, path);
     if (advancement == null) {
       helper.fail("Missing advancement duskward:" + path);
     }

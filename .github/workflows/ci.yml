@@ -1,5 +1,4 @@
 name: CI
-
 on:
   push:
     branches: [main]
@@ -11,14 +10,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}${{ github.event.pull_request.draft && '-draft' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  cells:
+    needs: workflows
+    name: test ${{ matrix.minecraft }} ${{ matrix.loader }}
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.workflows.outputs.cells) }}
+    env:
+      MC: ${{ matrix.minecraft }}
+      LOADER: ${{ matrix.loader }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,25 +34,76 @@ jobs:
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: '21'
-          distribution: 'temurin'
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
           cache: gradle
-      - run: ./gradlew --no-daemon build runGametest
+          cache-dependency-path: |
+            *.gradle
+            */build.gradle
+            gradle/*.gradle
+            gradle.properties
+            versions/*/gradle.properties
+            gradle/wrapper/gradle-wrapper.properties
+      - name: Check formatting and compile the capture mod
+        if: matrix.loader == 'fabric' && matrix.minecraft == '1.20.1'
+        run: ./gradlew --no-daemon --configure-on-demand :spotlessCheck :fabric:1.20.1:captureClasses
+      - name: Build and test the mod
+        run: ./gradlew --no-daemon --configure-on-demand ":$MC:test" ":$LOADER:$MC:build" ":$LOADER:$MC:runGameTest"
+      - name: Join a server with the client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq --no-install-recommends xvfb xauth xdotool imagemagick libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
+          scripts/client-check.sh "$LOADER" "$MC"
+      - name: Store client screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client-${{ matrix.loader }}-${{ matrix.minecraft }}
+          path: |
+            run/client-check/**/*.png
+            run/client-check/**/*.log
       - name: Store reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports
+          name: reports-${{ matrix.loader }}-${{ matrix.minecraft }}
           path: |
             **/build/reports/
             **/build/test-results/
+      - name: Collect the tested mod
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for jar in "$LOADER/versions/$MC/build/libs"/duskward-*.jar; do
+            case "$jar" in
+              *-dev.jar|*-dev-shadow.jar|*-sources.jar) continue ;;
+            esac
+            cp "$jar" dist/
+          done
+          test "$(find dist -name '*.jar' | wc -l)" -eq 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: jar
-          path: build/libs/*.jar
+          name: duskward-${{ matrix.loader }}-${{ matrix.minecraft }}
+          path: dist/*.jar
           if-no-files-found: error
 
+  # The required build check covers every Minecraft and loader pair.
+  build:
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    needs: [cells]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CELLS: ${{ needs.cells.result }}
+        run: test "$CELLS" = success
+
   workflows:
+    outputs:
+      cells: ${{ steps.matrix.outputs.cells }}
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -52,6 +111,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - id: matrix
+        run: |
+          cells=$(jq -ce . .github/cells.json)
+          echo "cells=$cells" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false

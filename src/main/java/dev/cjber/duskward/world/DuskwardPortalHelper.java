@@ -4,7 +4,6 @@ import dev.cjber.duskward.block.DuskwardPortalBlock;
 import dev.cjber.duskward.config.DuskwardConfig;
 import dev.cjber.duskward.registry.ModBlocks;
 import java.util.function.IntBinaryOperator;
-import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -25,7 +24,6 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,8 +40,34 @@ public final class DuskwardPortalHelper {
 
   private DuskwardPortalHelper() {}
 
+  //? if <=1.20.1 {
+  /*@FunctionalInterface
+  public interface Transfer {
+    Entity move(Entity entity, ServerLevel level, net.minecraft.world.level.portal.PortalInfo info);
+  }
+
+  private static Transfer transfer;
+
+  public static void setTransfer(Transfer loaderTransfer) {
+    transfer = loaderTransfer;
+  }
+  *///?}
+
+  public static Entity teleport(Entity entity, ServerLevel level, Vec3 pos, float yaw, float pitch) {
+    //? if <=1.20.1 {
+    /*return transfer.move(entity, level,
+        new net.minecraft.world.level.portal.PortalInfo(pos, Vec3.ZERO, yaw, pitch));
+    *///?} else if >=1.21.11 {
+    /*return entity.teleport(new net.minecraft.world.level.portal.TeleportTransition(
+        level, pos, Vec3.ZERO, yaw, pitch, net.minecraft.world.level.portal.TeleportTransition.DO_NOTHING));
+    *///?} else {
+    return entity.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(
+        level, pos, Vec3.ZERO, yaw, pitch, net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+    //?}
+  }
+
   public static boolean tryLight(Level level, BlockPos clicked) {
-    if (level.isClientSide || !level.getBlockState(clicked).is(ModBlocks.DUSKSLATE)) {
+    if (level.isClientSide() || !level.getBlockState(clicked).is(ModBlocks.DUSKSLATE)) {
       return false;
     }
     for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z}) {
@@ -58,7 +82,7 @@ public final class DuskwardPortalHelper {
           SoundEvents.FLINTANDSTEEL_USE,
           SoundSource.BLOCKS,
           1.0F,
-          level.random.nextFloat() * 0.4F + 0.8F);
+          level.getRandom().nextFloat() * 0.4F + 0.8F);
       return true;
     }
     return false;
@@ -214,7 +238,7 @@ public final class DuskwardPortalHelper {
             return Integer.MIN_VALUE;
           }
           budget[0]--;
-          return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
+          return generator.getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
         };
     int radius = SEARCH_RANGE / SEARCH_STEP;
     int originX = nearestInside(border.getMinX(), border.getMaxX());
@@ -235,7 +259,8 @@ public final class DuskwardPortalHelper {
 
   /** The coordinate nearest 0 whose platform fits between two world border edges. */
   private static int nearestInside(double min, double max) {
-    return Mth.clamp(0, Mth.ceil(min) + PLATFORM_CORNER, Mth.floor(max) - PLATFORM_CORNER - 1);
+    return Math.max(Mth.ceil(min) + PLATFORM_CORNER,
+        Math.min(0, Mth.floor(max) - PLATFORM_CORNER - 1));
   }
 
   private static boolean platformInsideBorder(WorldBorder border, int x, int z) {
@@ -342,7 +367,13 @@ public final class DuskwardPortalHelper {
       destination = point == null ? null : server.getLevel(point.dimension());
       if (destination == null) {
         destination = server.overworld();
+        //? if >=1.21.11 {
+        /*// The world spawn can be in any dimension. A position from another one means nothing here.
+        var worldSpawn = destination.getRespawnData();
+        BlockPos spawn = worldSpawn.dimension().equals(Level.OVERWORLD) ? worldSpawn.pos() : BlockPos.ZERO;
+        *///?} else {
         BlockPos spawn = destination.getSharedSpawnPos();
+        //?}
         destination.getChunkAt(spawn);
         target = destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
       } else {
@@ -361,17 +392,12 @@ public final class DuskwardPortalHelper {
     if (landing == null) {
       entity.setPortalCooldown(config.portalCooldownTicks);
       if (entity instanceof ServerPlayer player) {
-        player.displayClientMessage(DuskwardMessages.blocked(), true);
+        DuskwardMessages.overlay(player, DuskwardMessages.blocked());
       }
       return;
     }
-    PortalInfo info =
-        new PortalInfo(
-            landing,
-            Vec3.ZERO,
-            leaving ? entity.getYRot() : 0.0F,
-            leaving ? entity.getXRot() : 0.0F);
-    Entity result = FabricDimensions.teleport(entity, destination, info);
+    Entity result = teleport(entity, destination, landing,
+        leaving ? entity.getYRot() : 0.0F, leaving ? entity.getXRot() : 0.0F);
     if (result == null) {
       entity.setPortalCooldown(config.portalCooldownTicks);
       return;
@@ -404,7 +430,7 @@ public final class DuskwardPortalHelper {
       ServerLevel level, Entity entity, BlockPos target, int verticalReach) {
     // Land on the platform itself on entry. On return, also allow a step up or down.
     for (BlockPos pos : BlockPos.withinManhattan(target, 2, verticalReach, 2)) {
-      if (pos.getY() <= level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight() - 1) {
+      if (level.isOutsideBuildHeight(pos.getY() - 1) || level.isOutsideBuildHeight(pos.getY() + 1)) {
         continue;
       }
       level.getChunkAt(pos);
@@ -421,6 +447,7 @@ public final class DuskwardPortalHelper {
           || level.containsAnyLiquid(bounds)
           || !level.noCollision(bounds)
           || intersectsHazard(level, entity, bounds)
+          || playerAtLanding(level, bounds)
           || !level
               .getEntitiesOfClass(LivingEntity.class, bounds, LivingEntity::isAlive)
               .isEmpty()) {
@@ -429,6 +456,16 @@ public final class DuskwardPortalHelper {
       return landing;
     }
     return null;
+  }
+
+  private static boolean playerAtLanding(ServerLevel level, AABB bounds) {
+    // A same-tick transfer can precede insertion into the destination chunk's entity index.
+    for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+      if (player.level() == level && player.isAlive() && player.getBoundingBox().intersects(bounds)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static boolean intersectsHazard(ServerLevel level, Entity entity, AABB bounds) {

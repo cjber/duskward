@@ -42,7 +42,30 @@ public final class DuskwardMessages {
     return Component.translatable("message.duskward.idle_wraith");
   }
 
-  static Component noSleep() {
+  static void sound(
+      net.minecraft.server.level.ServerPlayer player,
+      net.minecraft.sounds.SoundEvent sound,
+      net.minecraft.sounds.SoundSource source,
+      float volume,
+      float pitch) {
+    //? if >=1.21.11 {
+    /*player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+        net.minecraft.core.Holder.direct(sound), source, player.getX(), player.getY(), player.getZ(),
+        volume, pitch, player.getRandom().nextLong()));
+    *///?} else {
+    player.playNotifySound(sound, source, volume, pitch);
+    //?}
+  }
+
+  public static void overlay(net.minecraft.world.entity.player.Player player, Component message) {
+    //? if >=26.1 {
+    /*player.sendOverlayMessage(message);
+    *///?} else {
+    player.displayClientMessage(message, true);
+    //?}
+  }
+
+  public static Component noSleep() {
     return Component.translatable("message.duskward.no_sleep");
   }
 

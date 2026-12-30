@@ -1,0 +1,168 @@
+plugins {
+    id 'dev.architectury.loom'
+    id 'architectury-plugin'
+    id 'com.gradleup.shadow'
+}
+
+def minecraftVersion = stonecutter.current.version
+def versionProps = new Properties()
+rootProject.file("versions/${minecraftVersion}/gradle.properties").withInputStream { versionProps.load(it) }
+
+group = 'dev.cjber.duskward.forge'
+version = "${rootProject.mod_version}+${minecraftVersion}"
+base {
+    archivesName = 'duskward-forge'
+}
+
+architectury {
+    forge()
+}
+
+configurations {
+    common
+    shadowCommon
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentForge.extendsFrom common
+}
+
+repositories {
+    maven { url 'https://maven.minecraftforge.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${versionProps.minecraft_version}"
+    if (versionProps.getProperty('mappings', 'mojmap') != 'none') {
+        mappings loom.officialMojangMappings()
+    }
+    forge "net.minecraftforge:forge:${versionProps.minecraft_version}-${versionProps.forge_loader_version}"
+    common(project(path: ":${minecraftVersion}", configuration: 'namedElements')) { transitive = false }
+    shadowCommon(project(path: ":${minecraftVersion}", configuration: 'transformProductionForge')) { transitive = false }
+}
+
+// Forge's POMs declare floating versions, so Gradle fetches maven-metadata.xml even from a restored cache.
+dependencies.components {
+    ['net.minecraftforge:accesstransformers', 'net.minecraftforge:unsafe'].each { module ->
+        withModule(module) {
+            allVariants {
+                withDependencies { dependencies ->
+                    dependencies.each { dependency ->
+                        if (dependency.group == 'org.apache.logging.log4j'
+                                && dependency.name in ['log4j-api', 'log4j-core']) {
+                            dependency.version { require '2.11.2' }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+def commonProject = evaluationDependsOn(":${minecraftVersion}")
+def commonGametest = stonecutter.current.isActive
+    ? rootProject.file('src/gametest')
+    : commonProject.layout.buildDirectory.dir('generated/stonecutter/gametest').get().asFile
+sourceSets {
+    gametest {
+        java.srcDir new File(commonGametest, 'java')
+        resources.srcDir new File(commonGametest, 'resources')
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+if (!stonecutter.current.isActive) {
+    tasks.named('compileGametestJava') {
+        dependsOn commonProject.tasks.named('stonecutterGenerateGametest')
+    }
+    tasks.named('processGametestResources') {
+        dependsOn commonProject.tasks.named('stonecutterGenerateGametest')
+    }
+}
+
+loom {
+    mods {
+        duskward {
+            sourceSet sourceSets.main
+        }
+        duskward_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            forgeTemplate 'gameTestServer'
+            environment 'gametestserver'
+            name 'Duskward Game Test Server'
+            source sourceSets.gametest
+            runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
+        }
+    }
+}
+
+loom.getForge().mixinConfigs('duskward.mixins.json')
+
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest') {
+        doFirst {
+            def runDir = layout.buildDirectory.dir('run/gametest').get().asFile
+            def eula = new File(runDir, 'eula.txt')
+            eula.parentFile.mkdirs()
+            eula.text = 'eula=true\n'
+            // The Forge test server reads the world preset from server.properties. Use the
+            // classic_flat layers so the test structures sit above the terrain, and one seed so every run
+            // tests the same Duskward.
+            def settings = groovy.json.JsonOutput.toJson([
+                biome: 'minecraft:plains', features: false, lakes: false,
+                layers: [[block: 'minecraft:bedrock', height: 1],
+                         [block: 'minecraft:dirt', height: 2],
+                         [block: 'minecraft:grass_block', height: 1]]
+            ])
+            new File(runDir, 'server.properties').text =
+                "level-seed=0\nlevel-type=minecraft:flat\ngenerate-structures=false\ngenerator-settings=${settings}\n"
+            delete new File(runDir, 'world')
+        }
+    }
+}
+
+processResources {
+    dependsOn commonProject.tasks.named('processResources')
+    from commonProject.layout.buildDirectory.dir('resources/main')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', versionProps.minecraft_version
+    inputs.property 'loader_version', versionProps.forge_loader_version
+    filesMatching('META-INF/mods.toml') {
+        expand version: project.version, minecraft_version: versionProps.minecraft_version,
+            loader_version: versionProps.forge_loader_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = Integer.parseInt(versionProps.java_version)
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
+}
+
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+}
+
+tasks.named('shadowJar') {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_duskward' } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = 'dev-shadow'
+    exclude 'fabric.mod.json', 'architectury.common.json'
+}
+
+tasks.named('remapJar') {
+    input = tasks.named('shadowJar').flatMap { it.archiveFile }
+    archiveClassifier = null
+    dependsOn tasks.named('shadowJar')
+}
+
+apply from: rootProject.file('gradle/modern.gradle')
+
+processGametestResources {
+    eachFile { details -> details.path = details.path.replace('/structure/', '/structures/') }
+}

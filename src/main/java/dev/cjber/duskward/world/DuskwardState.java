@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
@@ -72,64 +73,166 @@ public final class DuskwardState extends SavedData {
 
   public record ReturnPoint(ResourceKey<Level> dimension, double x, double y, double z) {}
 
+  //? if >=1.21.11 {
+  /*private static final com.mojang.serialization.Codec<DuskwardState> CODEC =
+      CompoundTag.CODEC.xmap(DuskwardState::load, state -> state.save(new CompoundTag()));
+  *///?}
+  // Vanilla cannot read a type without a data fixer; only the loaders patch that. Command storage holds
+  // free-form NBT, so its fixer leaves this state as it is.
+  //? if >=26.1 {
+  /*private static final net.minecraft.world.level.saveddata.SavedDataType<DuskwardState> TYPE =
+      new net.minecraft.world.level.saveddata.SavedDataType<>(
+          dev.cjber.duskward.Duskward.id(DATA_NAME),
+          DuskwardState::new,
+          CODEC,
+          net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+  *///?} else if >=1.21.11 {
+  /*private static final net.minecraft.world.level.saveddata.SavedDataType<DuskwardState> TYPE =
+      new net.minecraft.world.level.saveddata.SavedDataType<>(
+          DATA_NAME,
+          DuskwardState::new,
+          CODEC,
+          net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+  *///?} else if >=1.21 {
+  private static final SavedData.Factory<DuskwardState> TYPE =
+      new SavedData.Factory<>(
+          DuskwardState::new,
+          (tag, registries) -> load(tag),
+          net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+  //?}
+
   public static DuskwardState get(MinecraftServer server) {
-    return server
-        .overworld()
-        .getDataStorage()
-        .computeIfAbsent(DuskwardState::load, DuskwardState::new, DATA_NAME);
+    //? if >=26.1 {
+    /*return get(
+        server.overworld().getDataStorage(),
+        server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATA));
+    *///?} else {
+    return get(server.overworld().getDataStorage());
+    //?}
+  }
+
+  //? if >=26.1 {
+  /*static DuskwardState get(
+      net.minecraft.world.level.storage.SavedDataStorage storage, java.nio.file.Path legacyDataDir) {
+    DuskwardState existing = storage.get(TYPE);
+    if (existing != null) {
+      return existing;
+    }
+    java.nio.file.Path legacy = legacyDataDir.resolve(DATA_NAME + ".dat");
+    DuskwardState state = java.nio.file.Files.isRegularFile(legacy) ? readLegacy(legacy) : null;
+    if (state == null) {
+      state = new DuskwardState();
+    }
+    storage.set(TYPE, state);
+    return state;
+  }
+
+  private static DuskwardState readLegacy(java.nio.file.Path file) {
+    try {
+      CompoundTag root =
+          net.minecraft.nbt.NbtIo.readCompressed(
+              file, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
+      if (root.get("data") instanceof CompoundTag data) {
+        return load(data);
+      }
+      dev.cjber.duskward.Duskward.LOGGER.error(
+          "Legacy Duskward state {} is missing a compound 'data' tag", file);
+    } catch (Exception e) {
+      dev.cjber.duskward.Duskward.LOGGER.error(
+          "Failed to read legacy Duskward state from {}", file, e);
+    }
+    return null;
+  }
+  *///?} else {
+  static DuskwardState get(net.minecraft.world.level.storage.DimensionDataStorage storage) {
+    //? if >=1.21.11 {
+    /*return storage.computeIfAbsent(TYPE);
+    *///?} else if >=1.21 {
+    return storage.computeIfAbsent(TYPE, DATA_NAME);
+    //?} else {
+    /*return storage.computeIfAbsent(DuskwardState::load, DuskwardState::new, DATA_NAME);
+    *///?}
+  }
+  //?}
+
+  private static Iterable<Tag> list(CompoundTag tag, String key) {
+    return tag.get(key) instanceof ListTag entries ? entries : java.util.List.of();
+  }
+
+  private static String text(Tag tag) {
+    //? if >=1.21.11 {
+    /*return tag instanceof StringTag string ? string.value() : "";
+    *///?} else {
+    return tag instanceof StringTag string ? string.getAsString() : "";
+    //?}
+  }
+
+  private static Number number(CompoundTag tag, String key) {
+    if (!(tag.get(key) instanceof NumericTag value)) {
+      return 0;
+    }
+    //? if >=1.21.11 {
+    /*return value.box();
+    *///?} else {
+    return value.getAsNumber();
+    //?}
+  }
+
+  private static void readStreaks(CompoundTag tag, String key, Map<UUID, Integer> target) {
+    for (Tag value : list(tag, key)) {
+      if (value instanceof CompoundTag entry) {
+        UUID id = parseUuid(text(entry.get("Id")));
+        if (id != null) {
+          target.put(id, Math.max(0, number(entry, "Nights").intValue()));
+        }
+      }
+    }
   }
 
   public static DuskwardState load(CompoundTag tag) {
     DuskwardState state = new DuskwardState();
-    ListTag nightList = tag.getList("Nights", Tag.TAG_COMPOUND);
-    for (int i = 0; i < nightList.size(); i++) {
-      CompoundTag entry = nightList.getCompound(i);
-      UUID id = parseUuid(entry.getString("Id"));
-      if (id != null) {
-        state.nights.put(id, Math.max(0, entry.getInt("Nights")));
+    readStreaks(tag, "Nights", state.nights);
+    readStreaks(tag, "Best", state.best);
+    for (Tag value : list(tag, "Returns")) {
+      if (!(value instanceof CompoundTag entry)) {
+        continue;
       }
-    }
-    ListTag bestList = tag.getList("Best", Tag.TAG_COMPOUND);
-    for (int i = 0; i < bestList.size(); i++) {
-      CompoundTag entry = bestList.getCompound(i);
-      UUID id = parseUuid(entry.getString("Id"));
-      if (id != null) {
-        state.best.put(id, Math.max(0, entry.getInt("Nights")));
-      }
-    }
-    ListTag returnList = tag.getList("Returns", Tag.TAG_COMPOUND);
-    for (int i = 0; i < returnList.size(); i++) {
-      CompoundTag entry = returnList.getCompound(i);
-      UUID id = parseUuid(entry.getString("Id"));
-      ResourceLocation dimensionId = ResourceLocation.tryParse(entry.getString("Dimension"));
+      UUID id = parseUuid(text(entry.get("Id")));
+      ResourceLocation dimensionId = ResourceLocation.tryParse(text(entry.get("Dimension")));
       if (id != null && dimensionId != null) {
         state.returnPoints.put(
             id,
             new ReturnPoint(
                 ResourceKey.create(Registries.DIMENSION, dimensionId),
-                entry.getDouble("X"),
-                entry.getDouble("Y"),
-                entry.getDouble("Z")));
+                number(entry, "X").doubleValue(),
+                number(entry, "Y").doubleValue(),
+                number(entry, "Z").doubleValue()));
       }
     }
-    ListTag participantList = tag.getList("Participants", Tag.TAG_STRING);
-    for (int i = 0; i < participantList.size(); i++) {
-      UUID id = parseUuid(participantList.getString(i));
+    for (Tag value : list(tag, "Participants")) {
+      UUID id = parseUuid(text(value));
       if (id != null) {
         state.nightParticipants.add(id);
       }
     }
-    if (tag.contains("Arrival", Tag.TAG_COMPOUND)) {
-      CompoundTag arrival = tag.getCompound("Arrival");
-      state.arrivalSurface =
-          new BlockPos(arrival.getInt("X"), arrival.getInt("Y"), arrival.getInt("Z"));
+    if (tag.get("Arrival") instanceof CompoundTag arrival) {
+      state.arrivalSurface = new BlockPos(
+          number(arrival, "X").intValue(), number(arrival, "Y").intValue(), number(arrival, "Z").intValue());
     }
-    state.huntDay = tag.getLong("HuntDay");
-    state.huntTicks = Math.max(0, tag.getInt("HuntTicks"));
+    state.huntDay = number(tag, "HuntDay").longValue();
+    state.huntTicks = Math.max(0, number(tag, "HuntTicks").intValue());
     return state;
   }
 
+  //? if <=1.20.1 {
+  /*@Override
+  *///?} else if <1.21.11 {
   @Override
+  public CompoundTag save(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+    return save(tag);
+  }
+
+  //?}
   public CompoundTag save(CompoundTag tag) {
     ListTag nightList = new ListTag();
     for (Map.Entry<UUID, Integer> entry : nights.entrySet()) {

@@ -17,6 +17,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
+//? if >=26.1 {
+/*import net.minecraft.world.entity.EntityTypes;
+*///?}
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -36,12 +39,20 @@ public final class DuskwardSpawner {
 
   private DuskwardSpawner() {}
 
+  static java.util.Set<String> tags(Mob mob) {
+    //? if >=26.1 {
+    /*return mob.entityTags();
+    *///?} else {
+    return mob.getTags();
+    //?}
+  }
+
   public static String nightTag(int night) {
     return NIGHT_TAG_PREFIX + Math.max(1, night);
   }
 
   public static int storedNight(Mob mob) {
-    for (String tag : mob.getTags()) {
+    for (String tag : tags(mob)) {
       if (tag.startsWith(NIGHT_TAG_PREFIX)) {
         try {
           return Math.max(1, Integer.parseInt(tag.substring(NIGHT_TAG_PREFIX.length())));
@@ -53,12 +64,12 @@ public final class DuskwardSpawner {
     return 1;
   }
 
-  public static void dropBonusLoot(ServerLevel level, Mob mob) {
+  public static ItemEntity bonusLoot(ServerLevel level, Mob mob) {
     ItemEntity drop =
         new ItemEntity(
             level, mob.getX(), mob.getY() + 0.5, mob.getZ(), new ItemStack(Items.AMETHYST_SHARD));
     drop.setDefaultPickUpDelay();
-    level.addFreshEntity(drop);
+    return drop;
   }
 
   public static int spawnCycleForPlayer(
@@ -101,7 +112,11 @@ public final class DuskwardSpawner {
       DuskwardConfig config,
       RandomSource random) {
     EntityType<? extends Mob> type = entityType(kind);
+    //? if >=1.21.11 {
+    /*Mob mob = type.spawn(level, pos, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+    *///?} else {
     Mob mob = type.spawn(level, pos, net.minecraft.world.entity.MobSpawnType.EVENT);
+    //?}
     if (mob == null) {
       return null;
     }
@@ -143,8 +158,8 @@ public final class DuskwardSpawner {
       spawned++;
     }
     if (spawned > 0) {
-      player.displayClientMessage(DuskwardMessages.idleWraith(), true);
-      player.playNotifySound(SoundEvents.VEX_CHARGE, SoundSource.HOSTILE, 1.0F, 1.0F);
+      DuskwardMessages.overlay(player, DuskwardMessages.idleWraith());
+      DuskwardMessages.sound(player, SoundEvents.VEX_CHARGE, SoundSource.HOSTILE, 1.0F, 1.0F);
     }
     return spawned;
   }
@@ -212,6 +227,22 @@ public final class DuskwardSpawner {
 
   private static EntityType<? extends Mob> entityType(MobKind kind) {
     return switch (kind) {
+      //? if >=26.1 {
+      /*case ZOMBIE -> EntityTypes.ZOMBIE;
+      case SKELETON -> EntityTypes.SKELETON;
+      case SPIDER -> EntityTypes.SPIDER;
+      case CREEPER -> EntityTypes.CREEPER;
+      case HUSK -> EntityTypes.HUSK;
+      case WITCH -> EntityTypes.WITCH;
+      case DUSKWRAITH -> ModEntities.DUSKWRAITH;
+      case GLOAMHOUND -> ModEntities.GLOAMHOUND;
+      case ENDERMAN -> EntityTypes.ENDERMAN;
+      case PHANTOM -> EntityTypes.PHANTOM;
+      case BLAZE -> EntityTypes.BLAZE;
+      case PILLAGER -> EntityTypes.PILLAGER;
+      case WITHER_SKELETON -> EntityTypes.WITHER_SKELETON;
+      case EVOKER -> EntityTypes.EVOKER;
+      *///?} else {
       case ZOMBIE -> EntityType.ZOMBIE;
       case SKELETON -> EntityType.SKELETON;
       case SPIDER -> EntityType.SPIDER;
@@ -226,12 +257,13 @@ public final class DuskwardSpawner {
       case PILLAGER -> EntityType.PILLAGER;
       case WITHER_SKELETON -> EntityType.WITHER_SKELETON;
       case EVOKER -> EntityType.EVOKER;
+      //?}
     };
   }
 
   /** Counts wave mobs. Duskwraiths sent for a hider must not crowd out a nearby hunter's prey. */
   public static int countNearby(ServerLevel level, ServerPlayer player, double radius) {
-    return countNearby(level, player, radius, mob -> !mob.getTags().contains(IDLE_WRAITH_TAG));
+    return countNearby(level, player, radius, mob -> !tags(mob).contains(IDLE_WRAITH_TAG));
   }
 
   private static int countNearby(
@@ -240,7 +272,7 @@ public final class DuskwardSpawner {
         level,
         player,
         radius,
-        mob -> !mob.getTags().contains(IDLE_WRAITH_TAG) && groupOf(mob.getType()) == group);
+        mob -> !tags(mob).contains(IDLE_WRAITH_TAG) && groupOf(mob.getType()) == group);
   }
 
   /** Counts every Duskwraith, from waves and sent for a hider alike. */
@@ -254,7 +286,7 @@ public final class DuskwardSpawner {
     AABB box = player.getBoundingBox().inflate(radius);
     return level
         .getEntitiesOfClass(
-            Mob.class, box, mob -> mob.getTags().contains(MOB_TAG) && filter.test(mob))
+            Mob.class, box, mob -> tags(mob).contains(MOB_TAG) && filter.test(mob))
         .size();
   }
 
@@ -296,15 +328,19 @@ public final class DuskwardSpawner {
       BlockPos start = outside ? column.atY(surface) : column;
       int reach = outside ? 0 : config.spawnCapRadius;
       for (BlockPos pos : BlockPos.withinManhattan(start, 0, reach, 0)) {
-        if (pos.getY() <= level.getMinBuildHeight()
-            || pos.getY() >= level.getMaxBuildHeight() - 1
+        if (level.isOutsideBuildHeight(pos.getY() - 1)
+            || level.isOutsideBuildHeight(pos.getY() + 1)
             || !level.getBlockState(pos).isAir()
             || !level.getBlockState(pos.above()).isAir()) {
           continue;
         }
         BlockPos floor = pos.below();
         if (level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {
-          AABB bounds = type.getAABB(x + 0.5, pos.getY(), z + 0.5);
+          //? if <=1.20.1 {
+          /*AABB bounds = type.getAABB(x + 0.5, pos.getY(), z + 0.5);
+          *///?} else {
+          AABB bounds = type.getSpawnAABB(x + 0.5, pos.getY(), z + 0.5);
+          //?}
           if (level.isLoaded(BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ))
               && level.isLoaded(BlockPos.containing(bounds.minX, bounds.minY, bounds.maxZ))
               && level.isLoaded(BlockPos.containing(bounds.maxX, bounds.minY, bounds.minZ))
@@ -326,7 +362,7 @@ public final class DuskwardSpawner {
     level.getAllEntities().forEach(entities::add);
     int removed = 0;
     for (net.minecraft.world.entity.Entity entity : entities) {
-      if (entity instanceof Mob mob && mob.getTags().contains(MOB_TAG)) {
+      if (entity instanceof Mob mob && tags(mob).contains(MOB_TAG)) {
         mob.discard();
         removed++;
       }

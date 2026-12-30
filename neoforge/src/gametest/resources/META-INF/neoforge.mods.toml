@@ -1,0 +1,20 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "duskward_test"
+version = "1.0.0"
+displayName = "Duskward Game Tests"
+authors = "cjber"
+description = "Game tests for Duskward."
+
+[[mixins]]
+config = "duskward-gametest.mixins.json"
+
+[[dependencies.duskward_test]]
+modId = "duskward"
+type = "required"
+versionRange = "[1,)"
+ordering = "AFTER"
+side = "BOTH"

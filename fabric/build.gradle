@@ -1,0 +1,173 @@
+plugins {
+    id 'dev.architectury.loom' apply false
+    id 'dev.architectury.loom-no-remap' apply false
+    id 'architectury-plugin' apply false
+    id 'com.gradleup.shadow' apply false
+}
+
+def minecraftVersion = stonecutter.current.version
+def versionProps = new Properties()
+rootProject.file("versions/${minecraftVersion}/gradle.properties").withInputStream { versionProps.load(it) }
+def remap = versionProps.mappings != 'none'
+apply plugin: remap ? 'dev.architectury.loom' : 'dev.architectury.loom-no-remap'
+apply plugin: 'architectury-plugin'
+apply plugin: 'com.gradleup.shadow'
+
+group = 'dev.cjber.duskward.fabric'
+version = "${rootProject.mod_version}+${minecraftVersion}"
+base {
+    archivesName = 'duskward-fabric'
+}
+
+architectury {
+    fabric()
+}
+
+configurations {
+    common
+    shadowCommon
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${versionProps.minecraft_version}"
+    if (remap) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_api_version}"
+        common(project(path: ":${minecraftVersion}", configuration: 'namedElements')) { transitive = false }
+        shadowCommon(project(path: ":${minecraftVersion}", configuration: 'transformProductionFabric')) { transitive = false }
+    } else {
+        implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_api_version}"
+        common(project(path: ":${minecraftVersion}")) { transitive = false }
+        shadowCommon(project(path: ":${minecraftVersion}")) { transitive = false }
+    }
+}
+
+if (versionProps.getProperty('capture') == 'true') {
+    sourceSets {
+        capture {
+            compileClasspath += sourceSets.main.output + configurations.compileClasspath
+            runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+        }
+    }
+    loom {
+        mods {
+            duskward_capture {
+                sourceSet sourceSets.capture
+            }
+        }
+        runs {
+            capture {
+                client()
+                name 'Duskward Capture Client'
+                source sourceSets.capture
+                runDir rootProject.file('run/capture').absolutePath
+                programArgs '--width', '1920', '--height', '1080', '--username', 'Traveller'
+            }
+        }
+    }
+}
+
+def commonProject = evaluationDependsOn(":${minecraftVersion}")
+def commonGametest = stonecutter.current.isActive
+    ? rootProject.file('src/gametest')
+    : commonProject.layout.buildDirectory.dir('generated/stonecutter/gametest').get().asFile
+sourceSets {
+    gametest {
+        java.srcDir new File(commonGametest, 'java')
+        resources.srcDir new File(commonGametest, 'resources')
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + sourceSets.main.output + compileClasspath + configurations.runtimeClasspath
+    }
+}
+if (!stonecutter.current.isActive) {
+    tasks.named('compileGametestJava') {
+        dependsOn commonProject.tasks.named('stonecutterGenerateGametest')
+    }
+    tasks.named('processGametestResources') {
+        dependsOn commonProject.tasks.named('stonecutterGenerateGametest')
+    }
+}
+
+loom {
+    mods {
+        duskward {
+            sourceSet sourceSets.main
+        }
+        duskward_gametest {
+            sourceSet sourceSets.gametest
+        }
+    }
+    runs {
+        gameTest {
+            server()
+            name 'Duskward Game Test Server'
+            source sourceSets.gametest
+            runDir layout.buildDirectory.dir('run/gametest').get().asFile.absolutePath
+            property 'fabric-api.gametest', ''
+            property 'fabric-api.gametest.report-file',
+                layout.buildDirectory.file('reports/gametest.xml').get().asFile.absolutePath
+        }
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    if (name == 'runGameTest') {
+        if (rootProject.hasProperty('gametestFilter')) {
+            systemProperty 'fabric-api.gametest.filter', rootProject.property('gametestFilter')
+        }
+        doFirst {
+            def runDir = layout.buildDirectory.dir('run/gametest').get().asFile
+            def eula = new File(runDir, 'eula.txt')
+            eula.parentFile.mkdirs()
+            eula.text = 'eula=true\n'
+            new File(runDir, 'server.properties').text = 'generate-structures=false\n'
+            delete new File(runDir, 'world')
+        }
+    }
+}
+
+processResources {
+    dependsOn commonProject.tasks.named('processResources')
+    from commonProject.layout.buildDirectory.dir('resources/main')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', versionProps.minecraft_version
+    inputs.property 'java_version', versionProps.java_version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version,
+            minecraft_version: versionProps.minecraft_version,
+            java_version: versionProps.java_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = Integer.parseInt(versionProps.java_version)
+    options.compilerArgs += ['-Xlint:all,-classfile,-processing', '-Werror', '-Xmaxerrs', '300']
+}
+
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+}
+
+tasks.named('shadowJar') {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_duskward' } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = tasks.names.contains('remapJar') ? 'dev-shadow' : ''
+    exclude 'architectury.common.json'
+}
+
+if (tasks.names.contains('remapJar')) {
+    tasks.named('remapJar') {
+        input = tasks.named('shadowJar').flatMap { it.archiveFile }
+        archiveClassifier = null
+        dependsOn tasks.named('shadowJar')
+    }
+}
+
+apply from: rootProject.file('gradle/modern.gradle')

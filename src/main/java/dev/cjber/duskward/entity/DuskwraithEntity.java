@@ -84,8 +84,13 @@ public final class DuskwraithEntity extends Monster {
   }
 
   @Override
+  //? if >=1.21.11 {
+  /*public boolean doHurtTarget(net.minecraft.server.level.ServerLevel world, Entity target) {
+    boolean hit = super.doHurtTarget(world, target);
+    *///?} else {
   public boolean doHurtTarget(Entity target) {
     boolean hit = super.doHurtTarget(target);
+    //?}
     if (hit && target instanceof LivingEntity living) {
       DuskwardConfig config = DuskwardConfig.active();
       boolean warded =
@@ -100,7 +105,11 @@ public final class DuskwraithEntity extends Monster {
   }
 
   @Override
+  //? if >=1.21.11 {
+  /*public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+  *///?} else {
   public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+    //?}
     return false;
   }
 
@@ -185,8 +194,16 @@ public final class DuskwraithEntity extends Monster {
       if (attackCooldown <= 0
           && mob.isWithinMeleeAttackRange(target)
           && (sight || mob.getBoundingBox().intersects(target.getBoundingBox()))) {
+        //? if >=26.1 {
+        /*mob.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+        *///?} else {
         mob.swing(InteractionHand.MAIN_HAND);
+        //?}
+        //? if >=1.21.11 {
+        /*mob.doHurtTarget((ServerLevel) mob.level(), target);
+        *///?} else {
         mob.doHurtTarget(target);
+        //?}
         attackCooldown = ATTACK_COOLDOWN_TICKS;
       }
       glideToward(target, sight);

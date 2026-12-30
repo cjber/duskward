@@ -2,6 +2,7 @@ package dev.cjber.duskward.item;
 
 import dev.cjber.duskward.world.DuskwardAdvancements;
 import dev.cjber.duskward.world.DuskwardPortalHelper;
+import dev.cjber.duskward.world.DuskwardMessages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -24,13 +25,13 @@ public class NightEmberItem extends Item {
     if (player == null) {
       return InteractionResult.PASS;
     }
-    if (level.isClientSide) {
+    if (level.isClientSide()) {
       return InteractionResult.SUCCESS;
     }
     BlockPos clicked = context.getClickedPos();
     if (!DuskwardPortalHelper.tryLight(level, clicked)) {
       if (DuskwardPortalHelper.isUnlitFrame(level, clicked)) {
-        player.displayClientMessage(DuskwardPortalHelper.frameMessage(), true);
+        DuskwardMessages.overlay(player, DuskwardPortalHelper.frameMessage());
       }
       return InteractionResult.PASS;
     }
@@ -39,7 +40,12 @@ public class NightEmberItem extends Item {
     }
     if (!player.isCreative()) {
       ItemStack stack = context.getItemInHand();
-      stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(context.getHand()));
+      //? if <=1.20.1 {
+      /*stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(context.getHand()));
+      *///?} else {
+      stack.hurtAndBreak(1, player, context.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+          ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+      //?}
     }
     return InteractionResult.CONSUME;
   }
