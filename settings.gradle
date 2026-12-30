@@ -1,12 +1,14 @@
 pluginManagement {
+    // Gradle takes an artifact from the first repository that has its metadata. Forge's maven stays
+    // last: it lists Central and portal libraries whose jars it sometimes fails to serve.
     repositories {
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        gradlePluginPortal()
         maven { url 'https://maven.fabricmc.net/' }
         maven { url 'https://maven.architectury.dev/' }
-        maven { url 'https://maven.minecraftforge.net/' }
         maven { url 'https://maven.neoforged.net/releases/' }
         maven { url 'https://maven.kikugie.dev/releases' }
-        gradlePluginPortal()
-        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+        maven { url 'https://maven.minecraftforge.net/' }
     }
 }
 
