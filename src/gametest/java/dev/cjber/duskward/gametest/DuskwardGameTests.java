@@ -2131,6 +2131,7 @@ public final class DuskwardGameTests {
     ServerLevel duskward = requireDuskward(helper);
     ServerLevel overworld = helper.getLevel();
     BlockPos cell = new BlockPos(88, 300, 88);
+    BlockPos floor = cell.offset(6, -1, 0);
     ChunkPos chunk = chunkAt(cell);
     DuskwardConfig config = DuskwardConfig.active();
     int originalIdle = config.idleWraithTicks;
@@ -2141,6 +2142,8 @@ public final class DuskwardGameTests {
     forceTickingChunk(duskward, chunk);
     setDayTime(overworld, 14000);
     fillWraithCell(duskward, cell, Blocks.STONE.defaultBlockState());
+    // Without prey a Duskwraith falls, and could drop out of range before it looks for the player.
+    duskward.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
     ServerPlayer hider = serverPlayer(helper);
     ServerPlayer hunter = serverPlayer(helper);
     List<Mob> wraiths = new ArrayList<>();
@@ -2151,7 +2154,7 @@ public final class DuskwardGameTests {
                 duskward.isPositionEntityTicking(cell), "Duskwraith chunk is not ticking"))
         .thenExecute(() -> {
           placeSurvivor(hider, duskward, cell);
-          wraiths.add(spawnWraith(duskward, cell.offset(6, 0, 0)));
+          wraiths.add(spawnWraith(duskward, floor.above()));
         })
         .thenWaitUntil(() ->
             helper.assertTrue(
@@ -2184,6 +2187,7 @@ public final class DuskwardGameTests {
                 wraith.discard();
               }
               fillWraithCell(duskward, cell, Blocks.AIR.defaultBlockState());
+              duskward.setBlockAndUpdate(floor, Blocks.AIR.defaultBlockState());
               config.idleWraithTicks = originalIdle;
               config.baseSpawnIntervalTicks = originalInterval;
               setDayTime(overworld, originalTime);
