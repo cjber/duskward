@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
@@ -38,6 +39,8 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -218,6 +221,13 @@ public final class CaptureClient implements ClientModInitializer {
       case "mob" -> server.executeBlocking(() -> spawnMob(words));
       // player <command>: a command the player types, with its reply in chat
       case "player" -> client.player.connection.sendCommand(line.substring("player ".length()));
+      case "use" -> {
+        if (!(client.hitResult instanceof BlockHitResult hit)
+            || hit.getType() != HitResult.Type.BLOCK) {
+          throw new IllegalStateException("No block under the crosshair");
+        }
+        client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
+      }
       case "cull" -> server.executeBlocking(CaptureClient::cull);
       case "stop" -> stop(client, null);
       default ->

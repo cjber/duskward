@@ -18,6 +18,10 @@ A Waystone on the Gloam at dusk, with Duskblooms underfoot and Spires on the hor
 
 Craft a Night Ember from an amethyst shard, flint and glowstone dust. Craft Duskslate from three obsidian and an amethyst shard, which makes four blocks. Build a rectangular Duskslate frame, 2 to 4 blocks wide and 3 to 5 blocks high inside, then right-click any frame block with the Night Ember and stand in the portal for about 3 seconds. The arrival platform is built on land near the centre of the dimension and has a return portal that takes you back where you came from. The Night Ember loses one durability each time you light a frame.
 
+![Night Ember frame hint above the hotbar with cobblestone in the opening](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-hint.png)
+
+The Night Ember shows the frame dimensions when a block obstructs the opening.
+
 ## Build with Duskslate
 
 Duskslate comes as blocks, stairs, slabs and walls, with crafting and stonecutter recipes. Mining it needs a diamond pickaxe.

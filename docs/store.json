@@ -36,6 +36,11 @@
       "featured": false
     },
     {
+      "file": "docs/screenshots/duskward-hint.png",
+      "title": "The Night Ember shows the frame dimensions when a block obstructs the opening.",
+      "featured": false
+    },
+    {
       "file": "docs/screenshots/duskward-duskslate.png",
       "title": "A gatehouse of Duskslate blocks, stairs, slabs and walls on the Gloam at sunset, before night falls.",
       "featured": false
