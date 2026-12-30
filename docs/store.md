@@ -70,9 +70,9 @@ A charged Dawn Lantern on night 6, with Dusk Essence in a frame beside it and a 
 
 Advancements cover entering the Duskward, lighting a portal, getting Duskslate, holding a Dawn Lantern and surviving 1, 7 and 14 nights.
 
-![Sunrise over the return portal in the Duskward with the First Dawn advancement](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-dawn.png)
+![Sunrise over the return portal with the message confirming survival of night 1](https://raw.githubusercontent.com/cjber/duskward/main/docs/screenshots/duskward-dawn.png)
 
-Dawn after the first night survived, with the First Dawn advancement.
+Dawn breaks over the return portal after the first night.
 
 ## Compatibility
 
